@@ -22,8 +22,8 @@ export function ProjectActivity({ online, changedBy, changedAt, canEdit, request
     }
   }
 
-  return <section className="project-activity" aria-label="Proje etkinliği">
-    <h2><Users size={18}/> Projeye bakanlar{online !== null && <span className="online-pill">{online.length} çevrimiçi</span>}</h2>
+  return <section className="project-activity" aria-label="Yük listesi etkinliği">
+    <h2><Users size={18}/> Listeyi görüntüleyenler{online !== null && <span className="online-pill">{online.length} çevrimiçi</span>}</h2>
     {online === null ? <p>Çevrimiçi durumu alınıyor.</p> : online.length ? <ul className="online-list">
       {online.map((person, index) => <li key={index}><span className="online-dot" aria-hidden="true"/>{person.name}{person.you && ' (sen)'}</li>)}
     </ul> : <p>Şu anda bakan kimse yok.</p>}
@@ -34,7 +34,7 @@ export function ProjectActivity({ online, changedBy, changedAt, canEdit, request
         if (!showMembers && !busy) void loadMembers();
       }}>Görüntüleme erişimi</button>
       {showMembers && <div className="project-share-panel">
-        <p>Site’a erişimi olan bir ChatGPT hesabına bu projeyi görme izni ver.</p>
+        <p>Site’a erişimi olan bir ChatGPT hesabına bu yük listesini görüntüleme izni ver.</p>
         <form onSubmit={event => {
           event.preventDefault();
           if (!busy && email.trim()) void loadMembers('grant', email.trim());

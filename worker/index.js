@@ -25,7 +25,7 @@ async function handleProjects(request, url, env) {
 
   const id = url.pathname === projectsPath ? null : url.pathname.slice(projectsPath.length + 1);
   if (id !== null && !/^[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(id)) {
-    return reply({ error: "Proje bulunamadı." }, 404);
+    return reply({ error: "Yük listesi bulunamadı." }, 404);
   }
 
   let operation;
@@ -46,12 +46,12 @@ async function handleProjects(request, url, env) {
       try {
         const raw = await request.text();
         if (new TextEncoder().encode(raw).length > maxBodyBytes) {
-          return reply({ error: "Proje verisi çok büyük." }, 413);
+          return reply({ error: "Yük listesi verisi çok büyük." }, 413);
         }
         input = JSON.parse(raw);
         if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid body");
       } catch {
-        return reply({ error: "Proje bilgileri okunamadı." }, 400);
+        return reply({ error: "Yük listesi bilgileri okunamadı." }, 400);
       }
       if (members) {
         if (request.method !== 'POST' || !['grant', 'revoke'].includes(input.action) || typeof input.email !== 'string') {
@@ -83,6 +83,10 @@ async function handleProjects(request, url, env) {
     const data = await result.json();
     if (!result.ok && ![400, 403, 404, 409, 413].includes(result.status)) {
       return reply({ error: "Supabase bağlantısı şu anda kullanılamıyor." }, 502);
+    }
+    if (!result.ok && typeof data?.error === "string") {
+      data.error = data.error.replace(/^Projeler /, "Yük listeleri ")
+        .replace(/^Proje /, "Yük listesi ").replace("proje sahibine", "liste sahibine");
     }
     return reply(operation === "list" && result.ok ? { projects: data } : data, result.status);
   } catch {

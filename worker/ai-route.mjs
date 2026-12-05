@@ -213,9 +213,9 @@ export async function handleAi(request, env, { canEdit, fetchOpenAI = fetch } = 
   if (!preview) {
     try {
       if (!data.projectId || !await canEdit?.(data.projectId)) {
-        return reply({ code: 'project_forbidden', error: 'Bu projeyi düzenleme izni gerekiyor.' }, 403);
+        return reply({ code: 'project_forbidden', error: 'Bu yük listesini düzenleme izni gerekiyor.' }, 403);
       }
-    } catch { return reply({ code: 'project_check', error: 'Proje izni doğrulanamadı.' }, 503); }
+    } catch { return reply({ code: 'project_check', error: 'Yük listesi izni doğrulanamadı.' }, 503); }
   }
   const used = new Set(data.trials.map(t => t[0]));
   const allowed = STRATEGY_NAMES.filter(strategy => !used.has(strategy));

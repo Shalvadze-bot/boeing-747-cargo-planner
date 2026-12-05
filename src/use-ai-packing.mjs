@@ -76,7 +76,7 @@ export function useAiPacking({ rows, config, projectId, aircraft, existing, disa
     controllerRef.current?.abort(new DOMException(reason, 'AbortError'));
   }, []);
 
-  useEffect(() => () => cancel('Girdiler değişti veya proje kapatıldı.'), [inputKey, cancel]);
+  useEffect(() => () => cancel('Girdiler değişti veya yük listesi kapatıldı.'), [inputKey, cancel]);
   useEffect(() => {
     if (!progress) return;
     const timer = setInterval(() => setElapsed(performance.now() - startTimeRef.current), 250);

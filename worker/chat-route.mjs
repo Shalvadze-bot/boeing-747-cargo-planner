@@ -106,8 +106,8 @@ export async function handleChat(request, env, { owner, config, mock, preview, c
   try { data = await readInput(request,uuid); } catch { /* Reject unreadable input. */ }
   if (!data) return failure('Sohbet girdisi geçersiz veya çok büyük.',400);
   try {
-    if (!preview && !await canEdit?.(data.projectId)) return failure('Bu proje için düzenleme izni gerekiyor.',403);
-  } catch { return failure('Proje izni doğrulanamadı.',503); }
+    if (!preview && !await canEdit?.(data.projectId)) return failure('Bu yük listesi için düzenleme izni gerekiyor.',403);
+  } catch { return failure('Yük listesi izni doğrulanamadı.',503); }
 
   const body = requestBody(data,config);
   if (encoder.encode(JSON.stringify(body)).length + 512 > config.limits.inputApprox) return failure('Sohbet bağlamı çok büyük. Yeni sohbet açıp tekrar deneyin.',413);

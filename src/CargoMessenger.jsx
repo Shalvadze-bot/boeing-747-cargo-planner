@@ -143,7 +143,7 @@ export default function CargoMessenger({projectId,mode,pmcRef,aircraft,hidden}) 
     setDraft('');
     const idUser=append('user',text,true);
     const id=append('assistant','');
-    setProgress('Proje bağlamı hazırlanıyor');
+    setProgress('Yük listesi hazırlanıyor');
     const input=messages.filter(m=>m.include && m.text).slice(-6).map(({role,text})=>({role,text:text.slice(0,1000)}));
     input.push({role:'user',text});
     let action, completed=false, responseText='';
@@ -215,7 +215,7 @@ export default function CargoMessenger({projectId,mode,pmcRef,aircraft,hidden}) 
     const key=onAircraft?activeAircraft.key():bridge?.key();
     setConfirming(true);setNotice('');
     try {
-      if (!key || key!==value.key) throw new Error('Proje değişti. Güncel verilerle işlemi yeniden hazırlayın.');
+      if (!key || key!==value.key) throw new Error('Yük listesi değişti. Güncel verilerle işlemi yeniden hazırlayın.');
       if (value.type==='import') bridge.import(value.value);
       else if (value.type==='apply') await bridge.apply(value.value,value.candidate);
       else if (value.type==='aircraft') activeAircraft.apply(value.value);
@@ -243,7 +243,7 @@ export default function CargoMessenger({projectId,mode,pmcRef,aircraft,hidden}) 
       hidden={!open} onKeyDown={event=>{if(event.key==='Escape'&&!preview&&!confirming)close();}}>
       <div className="messenger-header">
         <div className="messenger-icon"><Sparkle size={20} weight="fill"/></div>
-        <div><h2 id="cargo-messenger-title">Kargo Asistanı</h2><small>{service.mock?'Simüle API · Yerel önizleme':service.available?'Bu projeye özel sohbet':'Dosya ve yerel plan araçları'}</small></div>
+        <div><h2 id="cargo-messenger-title">Kargo Asistanı</h2><small>{service.mock?'Simüle API · Yerel önizleme':service.available?'Bu yük listesine özel sohbet':'Dosya ve yerel plan araçları'}</small></div>
         <button type="button" aria-label="Yeni sohbet" title="Yeni sohbet" disabled={confirming} onClick={()=>{
           ctrl.current?.abort();ctrl.current=null;setBusy(false);setMessages([]);setDraft('');setPreview(null);setNotice('');setProgress('');setConfirmation(null);
         }}><Plus size={18}/></button>
