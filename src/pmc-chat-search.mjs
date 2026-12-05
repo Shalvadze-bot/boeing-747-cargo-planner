@@ -1,4 +1,5 @@
-import { PMC, runPacking } from './pmc-engine.mjs';
+import { PMC } from './pmc-engine.mjs';
+import { runPmcEngine } from './packing/run-pmc-engine.mjs';
 import { runLongCargo } from './pmc-long-cargo.mjs';
 import { layoutKey } from './pmc-plan-options.mjs';
 
@@ -26,7 +27,7 @@ export function repackOnePmc(rows, config, current, index, strategy) {
     originals.set(id+':1',box);
     return {...row,id,quantity:1,orientationMode:row.pieceOrientations?.[ordinal] ?? row.orientationMode, pieceOrientations:{}};
   });
-  const packed = runPacking(isolated,{...config,maxPallets:1},strategy);
+  const packed = runPmcEngine(isolated,{...config,maxPallets:1},strategy);
   if (packed.errors?.length || packed.unplaced.length) return null;
   const idFor = id => originals.get(id)?.id ?? null;
   const items = packed.placements.map(({id,rowId,y,supportId,supportIds,...box}) => ({
@@ -35,6 +36,8 @@ export function repackOnePmc(rows, config, current, index, strategy) {
   }));
   const changes = new Map(items.map(box=>[box.id,box]));
   return {...current,
+    ...(packed.optimization?{optimization:{...packed.optimization,operation:'SINGLE_PMC_REPACK',targetPmc:index,
+      eligibleCount:current.optimization?.eligibleCount??null}}:{}),
     placements:current.placements.map(box => changes.get(box.id) ?? box),
     pallets:current.pallets.map(p => p.index===index ? {...packed.pallets[0],index,items} : p),
   };

@@ -1,9 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import './pmc-scene.css';
 import {lateralBounds} from './pmc-long-cargo.mjs';
-import {contourHeight} from './pmc-engine.mjs';
+import { LEGACY_PMC_CM, contourOutlineCm } from './geometry/pmc-geometry.mjs';
+import { mmToCm } from './geometry/coordinates.mjs';
+import { resolveProfile } from './profiles/aircraft-profiles.mjs';
 
-const W = 243.84, L = 317.5, H = 243.84, M = 8.5;
+const {width:W,length:L,maxHeight:H,margin:M,shoulderX:SHOULDER,lowHeight:LOW} = LEGACY_PMC_CM;
 const ISO = { yaw: -0.66, pitch: 0.48 };
 const NOSE_TO_TAIL = { yaw: Math.PI, pitch: 0.001 };
 const fmt = n => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
@@ -24,7 +26,11 @@ function cuboid(x, y, z, w, l, h) {
   ];
 }
 
-export default function PmcScene({ placementAction, onMoveCargo, placements = [], palletCount = 1, selectedPallet = null, selectedItemId, onSelectItem, onSelectPallet, mirrorContour = false, showContour = true, labels = true, showDimensions = true, heightCut = Infinity }) {
+export default function PmcScene({ placementAction, onMoveCargo, placements = [], palletCount = 1, selectedPallet = null, selectedItemId, onSelectItem, onSelectPallet, mirrorContour = false, showContour = true, labels = true, showDimensions = true, heightCut = Infinity, geometryProfile, review }) {
+  const geometry=resolveProfile(geometryProfile);
+  const legacy=geometry?.kind==='legacy';
+  const outline=contourOutlineCm(geometry,mirrorContour);
+  const contourLabel=legacy?'ZX-11 konturu':outline.length?'Koşullu SBS konturu':'Kontur belirsiz';
   const [moveMode,setMoveMode]=useState(false);
   const [xDraft,setXDraft]=useState('');
   const moveOrigins=useRef({});
@@ -38,6 +44,7 @@ export default function PmcScene({ placementAction, onMoveCargo, placements = []
   const indices = selectedPallet == null ? Array.from({length: count}, (_, i) => i) : [selectedPallet];
   const visible = placements.filter(p => selectedPallet == null || p.palletIndex === selectedPallet || p.touchedPallets?.includes(selectedPallet) || (!p.overhang && p.y < (selectedPallet + 1) * L && p.y + p.l > selectedPallet * L));
   const selected = placements.find(p => p.id === selectedItemId);
+  const margin = review?.placements.find(box=>box.id===selectedItemId)?.roofMarginMm;
   useEffect(()=>{setXDraft(selected?String(Number(selected.x.toFixed(2))):'');},[selected?.id,selected?.x]);
   function commitX(){if(xDraft.trim()!=='' && Number.isFinite(Number(xDraft)) && limits?.valid){const x=Math.max(limits.min,Math.min(limits.max,Number(xDraft)));moveTo(x);setXDraft(String(Number(x.toFixed(2))));}else setXDraft(selected?String(Number(selected.x.toFixed(2))):'');}
   const limitsFor = item => {
@@ -45,7 +52,7 @@ export default function PmcScene({ placementAction, onMoveCargo, placements = []
     if (item.z > 0 || neighbors.some(other => other.supportIds?.includes(item.id))) {
       return {valid:false,reason:'İstifteki parçaların taban desteği korunur. Konumlarını değiştirmek için yerleşimi yeniden hesaplayın.'};
     }
-    return lateralBounds(item, mirrorContour, neighbors.filter(other => other.z < item.z + item.h - 1e-6));
+    return lateralBounds(item, mirrorContour, neighbors.filter(other => other.z < item.z + item.h - 1e-6),geometry);
   };
   const limits = selected ? limitsFor(selected) : null;
   const validPosition=limits?.valid && selected.x>=limits.min-1e-6 && selected.x<=limits.max+1e-6;
@@ -83,7 +90,7 @@ export default function PmcScene({ placementAction, onMoveCargo, placements = []
   function dimension(a,b,text,key) { if (!showDimensions) return null; const p=project(a),q=project(b), mid=[(p[0]+q[0])/2,(p[1]+q[1])/2], lines=text.split("\n");return <g key={key} className="pmc-scene-dimension" data-dimension={key} aria-label={lines.join(" ")}>{line(a,b,{markerStart:`url(#${id}-arrow)`,markerEnd:`url(#${id}-arrow)`})}<text x={mid[0]} y={mid[1]-9-(lines.length-1)*13} textAnchor="middle">{lines.map((part,i)=><tspan key={i} x={mid[0]} dy={i?13:0}>{part}</tspan>)}</text></g>; }
   const first = indices[0];
   // Labels follow the same mirrored physical contour, not the inset base.
-  const highX=mirrorContour?W:0, shoulderX=mirrorContour?W-100.33:100.33, lowX=mirrorContour?0:W;
+  const highX=mirrorContour?W:0, shoulderX=mirrorContour?W-SHOULDER:SHOULDER, lowX=mirrorContour?0:W;
   const highDimX=highX+(mirrorContour?18:-18), lowDimX=lowX+(mirrorContour?-22:22);
   return <section className="pmc-scene" aria-label="Üç boyutlu PMC yük yerleşimi">
     <div className="pmc-scene-toolbar">
@@ -110,7 +117,7 @@ export default function PmcScene({ placementAction, onMoveCargo, placements = []
           <p>Hareket: {units(selected.x-(moveOrigins.current[selected.id]??selected.x))} · Pozitif X, X=243,84 cm kenarına doğru</p>
           <p>Yüksek kenara kalan hareket: {validPosition?units(mirrorContour?limits.max-selected.x:selected.x-limits.min):'geçersiz konum'} · Alçak kenara kalan hareket: {validPosition?units(mirrorContour?selected.x-limits.min:limits.max-selected.x):'geçersiz konum'}</p>
           <p>Tabanda X=0 boşluğu: {units(selected.x)} · X=243,84 boşluğu: {units(W-selected.x-selected.w)}</p>
-          <p>Üstte en az dikey kontur boşluğu: {units(Math.min(contourHeight(selected.x,mirrorContour),contourHeight(selected.x+selected.w,mirrorContour))-selected.z-selected.h)}</p>
+          <p>Üstte en az dikey kontur boşluğu: {Number.isFinite(margin)?units(mmToCm(margin)):'Belirsiz'}</p>
         </>}
         <p>Yalnızca doğrulanmamış ZX-11 kesit geometrisi. Boyuna taşan kısımların komşu uçak konturları, destek, CG, kapı, limit ve bağlama doğrulanmadı. Uçuş/yükleme onayı değildir.</p>
       </>)}
@@ -132,15 +139,14 @@ export default function PmcScene({ placementAction, onMoveCargo, placements = []
         onPointerUp={e=>{if(!moved.current && drag.current?.itemId)onSelectItem?.(drag.current.itemId);
           else if(!moved.current && drag.current?.palletId != null)onSelectPallet?.(Number(drag.current.palletId));drag.current=null;setDragging(false);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}}
         onPointerCancel={()=>{drag.current=null;setDragging(false);}}>
-        <title id={`${id}-title`}>PMC paleti: 96 × 125 inç / 243,84 × 317,5 cm, ZX-11 konturu</title>
+        <title id={`${id}-title`}>PMC paleti: 96 × 125 inç / 243,84 × 317,5 cm, {contourLabel}</title>
         <desc id={`${id}-desc`}>Döndürmek için sürükleyin. Bir yükü seçmek için tıklayın veya Tab ve Enter kullanın. Sarı şeritler dört yandaki 8,5 cm / yaklaşık 3,35 inç boşluğu gösterir. Planlama simülasyonudur.</desc>
         <defs><radialGradient id={`${id}-ground`}><stop offset="0" stopColor="#263a55" stopOpacity=".55"/><stop offset="1" stopColor="#142137" stopOpacity="0"/></radialGradient><marker id={`${id}-arrow`} viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 8 0 L 0 4 L 8 8" fill="none" stroke="#8195b1" strokeWidth="1.2"/></marker></defs>
         <ellipse cx="450" cy="378" rx="355" ry="115" fill={`url(#${id}-ground)`}/>
         {sorted.map(f=><polygon key={f.key} data-item-id={f.item?.id} data-pmc-index={f.pallet} points={pts(f.p)} fill={shade(f.color,f.light)} fillOpacity={f.item && selectedPallet!=null && f.item.palletIndex!==selectedPallet ? .84 : 1} stroke={f.item?.id===selectedItemId?'#fff3ae':f.item?'#0e1728':f.margin?'#f3c75d':'#9aabc1'} strokeWidth={f.item?.id===selectedItemId?2.3:f.margin ? .5 : .8} strokeLinejoin="round" onClick={f.item?()=>select(f.item):undefined} className={f.item?'pmc-scene-box':undefined}><title>{f.item?`${f.item.name} · ${f.item.id} · ${fmt(f.item.w)} × ${fmt(f.item.l)} × ${fmt(f.item.h)} cm`:f.margin?'8,5 cm / ≈3,35″ kenar boşluğu':'PMC taban plakası'}</title></polygon>)}
-        {showContour && indices.map(i=>{
-          const contour = [[0,0],[0,H],[100.33,H],[W,104.14],[W,0]].map(([x,z])=>[mirrorContour?W-x:x,z]);
-          return <g key={`contour-${i}`} className="pmc-scene-contour">{[i*L,(i+1)*L].map((y,k)=><polyline key={k} points={pts(contour.map(([x,z])=>point(x,y,z)))} />)}{contour.slice(1,4).map(([x,z],j)=> <g key={j}>{line(point(x,i*L,z),point(x,(i+1)*L,z),{strokeDasharray:'5 5'})}</g>)}</g>;
-        })}
+        {showContour && outline.length>0 && indices.map(i=>
+          <g key={`contour-${i}`} className="pmc-scene-contour">{[i*L,(i+1)*L].map((y,k)=><polyline key={k} points={pts(outline.map(([x,z])=>point(x,y,z)))} />)}
+            {outline.slice(1,-1).map(([x,z],j)=><g key={j}>{line(point(x,i*L,z),point(x,(i+1)*L,z),{strokeDasharray:'5 5'})}</g>)}</g>)}
         {indices.map(i=>{const p=project(point(W/2,i*L+L/2,-7));return <g key={`label-${i}`} className="pmc-scene-pallet-label"><text x={p[0]} y={p[1]+26} textAnchor="middle">PMC {String(i+1).padStart(2,'0')}</text></g>;})}
         {visible.filter(p=>p.z<heightCut).map(item=>{const p=project(point(item.x+item.w/2,item.y+item.l/2,item.z+Math.min(item.h,heightCut-item.z)));return <g key={`select-${item.id}`} data-item-id={item.id} role="button" tabIndex={0} aria-label={`${item.name}, ${item.id}, ${fmt(item.w)} × ${fmt(item.l)} × ${fmt(item.h)} santimetre. Seç.`} aria-pressed={selectedItemId===item.id} className="pmc-scene-item-label" onClick={()=>select(item)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelectItem?.(item.id);}}} transform={`translate(${p[0]},${p[1]})`}><circle r="15" fill="transparent"/>{labels && <><rect x="-29" y="-12" width="58" height="22" rx="5" fill="#0a1427" fillOpacity=".84" stroke={selectedItemId===item.id?'#f5ca56':'#f8fafc'} strokeOpacity=".25"/><text textAnchor="middle" y="3">{String(item.id).length>9?String(item.id).slice(-9):item.id}</text></>}</g>;})}
         {visible.filter(b=>b.overhang).flatMap(b=>{const base=b.palletIndex*L, o=b.overhang, t=(edge,n)=>`${edge} ${fmt(n)} cm / ${fmt(n/2.54)}″`;return [
@@ -151,16 +157,16 @@ export default function PmcScene({ placementAction, onMoveCargo, placements = []
         ];})}
         {dimension(point(0,first*L-24),point(W,first*L-24),'96″ / 243,84 cm · X','dim-x')}
         {dimension(point(W+22,first*L),point(W+22,(first+1)*L),'125″ / 317,5 cm · Y','dim-y')}
-        {camera.pitch<1.4 && dimension(point(highDimX,first*L,0),point(highDimX,first*L,H),'Yüksek kenar\n96″ / 243,84 cm · Z','dim-z')}
-        {showContour && camera.pitch<1.4 && <>
+        {legacy && camera.pitch<1.4 && dimension(point(highDimX,first*L,0),point(highDimX,first*L,H),'Yüksek kenar\n96″ / 243,84 cm · Z','dim-z')}
+        {legacy && showContour && camera.pitch<1.4 && <>
           {dimension(point(highX,first*L-24,H+14),point(shoulderX,first*L-24,H+14),'Düz üst\n39,5″ / 100,33 cm','dim-flat')}
-          {dimension(point(lowDimX,first*L-24,0),point(lowDimX,first*L-24,104.14),'Alçak kenar\n41″ / 104,14 cm','dim-low')}
+          {dimension(point(lowDimX,first*L-24,0),point(lowDimX,first*L-24,LOW),'Alçak kenar\n41″ / 104,14 cm','dim-low')}
         </>}
         {!visible.length && <text x="450" y="474" textAnchor="middle" className="pmc-scene-empty">Yük ekleyin; yerleşimi burada üç boyutlu görün.</text>}
       </svg>
       <div className="pmc-scene-hint">{moveMode && onMoveCargo?'↔ Yükü sürükleyerek yatay taşı · Kamera sabit':'↔ Sürükleyerek döndür · Yüke tıklayarak incele'}</div>
     </div>
-    <div className="pmc-scene-legend"><span><i style={{background:'#e5ad36'}}/> 8,5 cm / ≈3,35″ kenar boşluğu</span><span><i className="wire"/> ZX-11 konturu</span><span>Kullanılabilir taban: 226,84 × 300,5 cm / ≈89,31 × 118,31″</span><span>1 inç = 2,54 cm · ≈ yuvarlanmış dönüşüm</span></div>
+    <div className="pmc-scene-legend"><span><i style={{background:'#e5ad36'}}/> 8,5 cm / ≈3,35″ kenar boşluğu</span><span><i className="wire"/> {contourLabel}</span><span>Kullanılabilir taban: 226,84 × 300,5 cm / ≈89,31 × 118,31″</span><span>1 inç = 2,54 cm · ≈ yuvarlanmış dönüşüm</span></div>
     {selected && <div className="pmc-scene-selection" aria-live="polite"><div><i style={{background:selected.color}}/><strong>{selected.name}</strong><span>{selected.id}</span></div><div><b>{fmt(selected.w)} × {fmt(selected.l)} × {fmt(selected.h)} cm</b><span>X {fmt(selected.x)} · Y {fmt(selected.y)} · Z {fmt(selected.z)} cm</span></div><div><span>{(selected.touchedPallets?.length?selected.touchedPallets:[selected.palletIndex]).map(i=>`PMC ${i+1}`).join(' + ')}</span>{selected.overhangCm>0 && <b className="pmc-scene-overhang">{fmt(selected.overhangCm)} cm taşma</b>}</div></div>}
     {selectedPallet!=null && visible.some(p=>p.palletIndex!==selectedPallet || p.y<selectedPallet*L || p.y+p.l>(selectedPallet+1)*L) && <p className="pmc-scene-note">Komşu palete taşan yükler tam boylarıyla gösterilir. Plaka dışındaki bölüm kullanılabilir taban değildir.</p>}
   </section>;

@@ -1,11 +1,14 @@
+import { validateGeometryPlan, researchCandidateEligible } from './geometry/validate-plan.mjs';
+import { boxRelation } from './geometry/pmc-geometry.mjs';
+import { resolveProfile } from './profiles/aircraft-profiles.mjs';
+import { legacyPalletLocalY } from './geometry/coordinates.mjs';
 import { PMC, contourHeight, orientations, supportCoverage } from './pmc-engine.mjs';
 import { balanceProfile, measurePmcBalance } from './pmc-long-balance.mjs';
 
 const EPS = 1e-5;
 const equal = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= EPS;
 const within = (v, low, high) => v >= low - EPS && v <= high + EPS;
-const overlaps = (a, b) => [['x','w'], ['y','l'], ['z','h']].every(([axis, size]) =>
-  a[axis] + a[size] > b[axis] + EPS && b[axis] + b[size] > a[axis] + EPS);
+const overlaps = (a,b) => boxRelation(a,b,EPS)==='OVERLAP';
 const axisBounds = (size, length) => [Math.min(PMC.margin, length - PMC.margin - size),
   Math.max(PMC.margin, length - PMC.margin - size)];
 const sum = (values, read) => values.reduce((total, item) => total + read(item), 0);
@@ -167,7 +170,7 @@ export function validatePmcCandidate(rows, config, result) {
           equal(w,original.w) && equal(l,original.l) && equal(h,original.h) && face === original.orientationFace)) {
       errors.push(id + ': ölçü, ağırlık veya izinli yön uyuşmuyor.');
     }
-    const localY = original.y - index * PMC.length;
+    const localY = legacyPalletLocalY(original.y,index,PMC.length);
     if ((config.longCargo && original.localY !== undefined && !equal(original.localY, localY)) ||
         original.touchedPallets?.length !== 1 || original.touchedPallets[0] !== index) {
       errors.push(id + ': komşu palete kısmi destekli taşma doğrulama kapsamı dışında.');
@@ -225,6 +228,35 @@ export function validatePmcCandidate(rows, config, result) {
       remainingDeckM2:sum(distribution,item=>item.remainingDeckM2),
       balanceDistance: distribution.length && distribution.every(p => Number.isFinite(p.distance))
         ? sum(distribution, item => item.distance) : null },
+  };
+}
+
+// Compute the independent review for every worker path. The historical AI
+// scoring and tailored legacy restrictions remain available for saved plans.
+export function reviewPmcResult(rows, config, result, fresh = true) {
+  const geometryReview = validateGeometryPlan({ rows, config, result, fresh });
+  const profile = resolveProfile(config.geometryProfile);
+  if (profile?.kind==='legacy' && config.packingEngine!=='v2') {
+    return { ...validatePmcCandidate(rows,config,result), geometryReview };
+  }
+  const errors=Object.entries(geometryReview.checks)
+    .filter(([key,check])=>key!=='completeness' && check.status==='FAIL')
+    .flatMap(([,check])=>check.issues.filter(issue=>issue.status==='FAIL').map(issue=>issue.message));
+  const valid=researchCandidateEligible(geometryReview) && !(result?.errors?.length);
+  const byId=new Map(rows.map(row=>[row.id,row]));
+  const verified=new Set(geometryReview.placements.map(box=>box.id));
+  const placed=(result?.placements??[]).filter(box=>verified.has(box.id));
+  const knownWeightKg=sum(placed,box=>byId.get(box.rowId)?.weight??0);
+  return {valid,errors:[...new Set(errors)],geometryReview,distribution:[],
+    limitations:['TC-MCZ araştırma profili. Yerleşim, fiziksel uçak uygunluğu veya operasyonel onay vermez.'],
+    stats:result?.errors?.length ? null : {
+      placed:geometryReview.placements.length,
+      unplaced:geometryReview.counts.requested-geometryReview.placements.length,
+      pmcs:geometryReview.counts.physicalPmcs, kg:knownWeightKg,
+      unknownWeight:placed.filter(box=>byId.get(box.rowId)?.weight==null).length,
+      volume:sum(placed,box=>box.w*box.l*box.h/1e6),
+      balanceDistance:null,remainingM3:null,remainingDeckM2:null,schematicPositions:null,
+    },
   };
 }
 

@@ -1,0 +1,130 @@
+{
+  "id": "tc-mcz-a330-243f-sbs-conditional",
+  "revision": 1,
+  "label": "TC-MCZ · koşullu SBS deneyi",
+  "kind": "conditional",
+  "evidence": "ASSUMED",
+  "sourceProfile": {
+    "id": "tc-mcz-a330-243f-sbs",
+    "revision": 1
+  },
+  "sources": [
+    {
+      "id": "tc-mcz-plan",
+      "title": "A330-200F PMC SBS CONFIG .pdf",
+      "pages": "1",
+      "sha256": "b43c529c59eb705a983a5c22582400b6ae7deb395398fb0a1f92c578bd1d7563"
+    },
+    {
+      "id": "technical-review",
+      "title": "TC-MCZ_A330-243F_Yukleme_Plani_Tam_Teknik_Inceleme.pdf",
+      "pages": "2–4, 7–8",
+      "sha256": "fb6da20a28d095744ac5399c80ad4776b230a23d67b935dc913aad0a40cad11c"
+    },
+    {
+      "id": "field",
+      "title": "Development Package 01 — kullanıcı teyitli TC-MCZ saha kuralları"
+    },
+    {
+      "id": "p01",
+      "title": "P01 — Üretim temel durum denetimi",
+      "commit": "9df714e19a3cbd90e859f81c73f3cd83107e2078"
+    }
+  ],
+  "frame": {
+    "coordinates": "cargo-support",
+    "axes": "X enine (uçak sağına doğru), Y boyuna, Z yukarı",
+    "assumedDrawingToCargoSupportMm": {
+      "value": 0,
+      "evidence": "ASSUMED"
+    }
+  },
+  "contours": {
+    "SBS": {
+      "evidence": "ASSUMED",
+      "roof": {
+        "type": "step",
+        "segments": [
+          [
+            0,
+            1038.4,
+            2438
+          ],
+          [
+            1038.4,
+            1338.4,
+            2300
+          ],
+          [
+            1338.4,
+            1638.4,
+            2100
+          ],
+          [
+            1638.4,
+            1938.4,
+            1850
+          ],
+          [
+            1938.4,
+            2238.4,
+            1450
+          ],
+          [
+            2238.4,
+            2438.4,
+            1050
+          ]
+        ],
+        "longitudinalMm": [
+          0,
+          3175
+        ]
+      }
+    }
+  },
+  "assumptions": [
+    "Etiketler 96 inç en boyunca kesintisiz sıralanır.",
+    "Sadece altı etiketli seviye modellenir. Küçük ara basamaklar çözülmemiştir.",
+    "Deney profili nominal PMC boyu boyunca sabit varsayılır.",
+    "Deney yükseklikleri için yük destek yüzeyiyle sıfır ofset varsayılır. Fiziksel ofset bilinmiyor."
+  ],
+  "unresolved": {
+    "physicalToleranceMm": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    },
+    "stationCoordinates": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    },
+    "combinedPositionLimits": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    },
+    "aircraftStructuralLimits": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    },
+    "operationalWeightAndBalance": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    },
+    "packageBearingCapacity": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    },
+    "restraintAndLoadPath": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    },
+    "epsCompressionAndStrength": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    },
+    "sourceDocumentRevision": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    }
+  }
+}
