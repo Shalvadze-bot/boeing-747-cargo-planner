@@ -1,3 +1,4 @@
+import { isSingleLayerEngine } from './packing/engine-modes.mjs';
 import { resolveProfile } from './profiles/aircraft-profiles.mjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ORIENTATION_MODES } from './pmc-engine.mjs';
@@ -14,7 +15,7 @@ const orientationCode = value => ORIENTATION_MODES.indexOf(value ?? 'upright');
 export function toAiManifest(rows, research = false) {
   return rows.map(row => [
     row.length,row.width,row.height,row.quantity,row.weight,
-    orientationCode(row.orientationMode),row.allowRotation ?? !research,row.stackable ?? !research,row.maxStackLoadKg ?? null,
+    research && row.orientationMode==null ? -1 : orientationCode(row.orientationMode),row.allowRotation ?? !research,row.stackable ?? !research,row.maxStackLoadKg ?? null,
     Object.entries(row.pieceOrientations ?? {}).map(([piece,face]) => [Number(piece),orientationCode(face)]),
   ]);
 }
@@ -111,7 +112,7 @@ export function useAiPacking({ rows, config, projectId, aircraft, existing, disa
       const fixedCount = new Set([...Object.keys(c.manualXAnchors ?? {}),...Object.keys(c.highEdgeAnchors ?? {})]).size;
       const runId = crypto.randomUUID();
       const summary = {
-        runId, projectId, objective, manifest:toAiManifest(normalized.rows,resolveProfile(c.geometryProfile)?.kind!=='legacy'),
+        runId, projectId, objective, manifest:toAiManifest(normalized.rows,resolveProfile(c.geometryProfile)?.kind!=='legacy' || isSingleLayerEngine(c.packingEngine)),
         settings:[c.maxPallets,!!c.longCargo,!!c.mirrored,!!c.allowOverhang,
           c.maxOverhangCm,c.minOverhangHeightCm,c.longCargoAlignment ?? 'auto',fixedCount,Object.values(profile.input)],
         aircraft, baseline:metrics(standard.validation), current:metrics(current?.validation) ?? null,

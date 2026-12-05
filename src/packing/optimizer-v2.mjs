@@ -1,6 +1,6 @@
 import { SpatialGrid } from '../geometry/spatial-grid.mjs';
 import { searchNeighborhoods } from './lns.mjs';
-import { footprintContact } from './vcs.mjs';
+import { footprintContact,planContact } from './vcs.mjs';
 import { clusteredOrdering, DEFAULT_CLUSTER_THRESHOLDS, validClusterThresholds } from './clustered-sorting.mjs';
 import { legacyBoxToMm, legacyPalletGlobalY, mmToCm } from '../geometry/coordinates.mjs';
 import { NUMERICAL_EPS_MM, roofTransitions } from '../geometry/pmc-geometry.mjs';
@@ -212,13 +212,21 @@ function convertPlan(layout,context,held,requested) {
   return result;
 }
 
-function better(layout, incumbent) {
+function contactRatio(layout, {footprint,vcsBoundaryWeight}) {
+  const {packageMm,footprintMm}=planContact([...layout.pallets.values()].map(pallet=>pallet.boxes),footprint);
+  const perimeter=layout.placements.reduce((sum,{box})=>sum+2*(box.w+box.l),0);
+  return perimeter ? (2*packageMm+vcsBoundaryWeight*footprintMm)/perimeter : 0;
+}
+
+function better(layout, incumbent, context) {
   if (!incumbent) return true;
   const count=layout.placements.length-incumbent.placements.length;
   const pallets=incumbent.pallets.size-layout.pallets.size;
   const margin=layout.minimumContourMm===null||incumbent.minimumContourMm===null ? 0 :
     layout.minimumContourMm-incumbent.minimumContourMm;
-  return (count||pallets||(Math.abs(margin)>EPS?margin:0)||layout.usefulResidualMm2-incumbent.usefulResidualMm2)>0;
+  const geometric=count||pallets||(Math.abs(margin)>EPS?margin:0)||layout.usefulResidualMm2-incumbent.usefulResidualMm2;
+  if (geometric) return geometric>0;
+  return context.vcs && contactRatio(layout,context)>contactRatio(incumbent,context)+Number.EPSILON;
 }
 
 export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE_BUDGET,signal,includeHeavyFirst=false,hint,timeBudgetMs=Infinity,onIncumbent,clustering=false,clusterThresholds:thresholdOverrides,vcs=false,vcsBoundaryWeight=0.25,
@@ -257,13 +265,13 @@ export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE
   const normalized={...config,maxPallets,packingEngine:config.packingEngine==='v3'?'v3':'v2',allowOverhang:false,geometryProfile:profileRef(profile)};
   const footprint=usableFootprint(profile.deck);
   const geometry=positionGeometry(profile,undefined,config.mirrored===true);
-  const context={profile,geometry,footprint,maxPallets,signal,rows,config:normalized,vcsBoundaryWeight,gridCellMm:grid?gridCellMm:null};
+  const context={profile,geometry,footprint,maxPallets,signal,rows,config:normalized,vcs,vcsBoundaryWeight,gridCellMm:grid?gridCellMm:null};
   const budget=createSearchBudget(candidateBudget,{signal,deadline:started+timeBudgetMs});
   let best, result, iterations=0, evaluated=0, invalidLayouts=0, termination='COMPLETED_STARTS';
   const locked=new Set(protectedIds??[]);
   context.locked=lns?locked:null;
   function consider(layout) {
-    if (!better(layout,best)) return false;
+    if (!better(layout,best,context)) return false;
     const reviewed=convertPlan(layout,context,held,requested);
     if (!researchCandidateEligible(reviewed.geometryReview,{allowEmpty:true})) { invalidLayouts++; return false; }
     best=layout;result=reviewed;

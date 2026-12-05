@@ -114,6 +114,7 @@ function pack(items,c,strategy,roofAt,trace){
     // expensive union-of-supports calculation, using every neighboring box.
     const rowKey=`${a.y}:${a.l}:${a.h}`;
     if(!rowBlockers.has(rowKey))rowBlockers.set(rowKey,local.filter(b=>b.z<a.z+a.h-EPS&&b.z+b.h>a.z+EPS&&a.y<b.y+b.l-EPS&&a.y+a.l>b.y+EPS));
+    if(trace)trace.collisionQueries=(trace.collisionQueries??0)+1;
     if(rowBlockers.get(rowKey).some(b=>a.x<b.x+b.w-EPS&&a.x+a.w>b.x+EPS))continue;
     const overhang=Math.max(0,a.y+a.l-end);let touched=[p],supportIds=[];
     if(overhang>EPS){

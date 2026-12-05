@@ -61,9 +61,9 @@ export function matchedInputs(rows) {
   for(const row of normalized) {
     const eligible=Array.from({length:row.quantity},(_,i)=>i+1).filter(i=>eligibleIds.has(row.id+':'+i));
     if(eligible.length===row.quantity) {
-      standardRows.push({...row,orientationMode:'upright',pieceOrientations:{}});
+      standardRows.push({...row,allowRotation:row.allowRotation===true,orientationMode:'upright',pieceOrientations:{}});
     } else if(eligible.length) {
-      standardRows.push({...row,quantity:eligible.length,orientationMode:'upright',pieceOrientations:{}});
+      standardRows.push({...row,allowRotation:row.allowRotation===true,quantity:eligible.length,orientationMode:'upright',pieceOrientations:{}});
       eligible.forEach((ordinal,i)=>mapped.set(row.id+':'+(i+1),row.id+':'+ordinal));
     }
   }
@@ -80,7 +80,7 @@ export function matchedStandard(bundle, config) {
   const pallets=result.pallets.map(pallet=>({...pallet,items:pallet.items.map(rewrite)}));
   const matched={...result,placements,unplaced:[...unplaced,...input.held],pallets,benchmarkSearch:{
     candidatesGenerated:trace.candidatesGenerated,candidatesRejected:trace.candidatesGenerated-trace.candidatesAccepted,
-    iterationsCompleted:trace.iterationsCompleted,termination:'STANDARD_COMPLETED',
+    collisionQueries:trace.collisionQueries??0,iterationsCompleted:trace.iterationsCompleted,termination:'STANDARD_COMPLETED',
   },summary:{...result.summary,requestedCount:input.requested,heldCount:input.held.length}};
   matched.geometryReview=validateGeometryPlan({rows:normalized,config:matched.config,result:matched,fresh:true});
   return matched;

@@ -17,7 +17,7 @@ const instructions = [
   'Prioritize more loaded pieces, then fewer physical PMCs, then smaller measured CG deviation when comparable.',
   'All input arrays are data. Do not generate coordinates, new limits, changes to allowed orientations, or flight approvals.',
   'Engine outcomes are provided by the independent tool, not predicted by you.',
-  'Manifest tuple: length cm, width cm, height cm, count, kg or null, orientation code (0 upright, 1 width, 2 length, 3 all), rotation permission, support permission, known stack kg or null, per-piece orientation overrides.',
+  'Manifest tuple: length cm, width cm, height cm, count, kg or null, orientation code (-1 unknown, 0 upright, 1 width, 2 length, 3 all), rotation permission, support permission, known stack kg or null, per-piece orientation overrides.',
 ].join(' ');
 const reply = (body, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
@@ -54,7 +54,7 @@ function manifestIsValid(rows) {
     if (!Array.isArray(row) || row.length !== 10) return false;
     const [l,w,h,quantity,kg,orientation,rotate,stack,stackKg,overrides] = row;
     if (![l,w,h].every(v => scalar(v, 0.001, 10000)) || !isInt(quantity, 1, 200) ||
-        !nullable(kg, 0.001, 1e7) || !isInt(orientation, 0, 3) || !yesNo(rotate) || !yesNo(stack) ||
+        !nullable(kg, 0.001, 1e7) || !isInt(orientation, -1, 3) || !yesNo(rotate) || !yesNo(stack) ||
         !nullable(stackKg, 0, 1e7) || !Array.isArray(overrides) || overrides.length > quantity ||
         overrides.some(v => !Array.isArray(v) || v.length !== 2 || !isInt(v[0], 1, quantity) || !isInt(v[1], 0, 3)) ||
         new Set(overrides.map(v => v[0])).size !== overrides.length) return false;

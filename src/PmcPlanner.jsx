@@ -1,3 +1,4 @@
+import { isSingleLayerEngine,V3_DEFAULT_FEATURES } from './packing/engine-modes.mjs';
 import { GEOMETRY_PROFILES, LEGACY_ZX11, profileRef, resolveProfile } from './profiles/aircraft-profiles.mjs';
 import { contourOutlineCm } from './geometry/pmc-geometry.mjs';
 import { legacyPalletLocalY } from './geometry/coordinates.mjs';
@@ -23,6 +24,16 @@ import { pmcContext, searchChatPlans } from './ai-plan-context.mjs';
 const STORE = 'cargo-pmc-v1';
 const profileMargin = 210 * PMC.margin / PMC.width; // Display scale only; base-edge clearance.
 const COLORS = ['#4bb5f7', '#fb9a57', '#a98bf5', '#50d2ad', '#ee759d', '#e1cb57', '#78a7ff', '#bcdd77'];
+const sortingLabels = {
+  area:'Taban alanı',volume:'Hacim',height:'Yükseklik',longest:'En uzun kenar',
+  'fewest-orientations':'En az uygun yön','heavy-first-experimental':'Ağır yük önceliği',
+  clustered:'Kümeli sıralama','validated-incumbent':'Doğrulanmış başlangıç planı',
+  'lns:low-utilization':'LNS · Az dolu PMC','lns:fragmented-region':'LNS · Parçalı boş alan',
+  'lns:unplaced-obstruction':'LNS · Engel oluşturan parçalar','lns:related-packages':'LNS · Benzer paketler',
+  'lns:empty-final':'LNS · Son PMC’yi boşaltma',
+  narrow_first:'Dar yük önceliği',small_first:'Küçük yük önceliği',heavy_first:'Ağır yük önceliği',
+  long_first:'Uzun yük önceliği',broad_first:'Geniş yük önceliği',flat_orientation:'Alçak yön önceliği',
+};
 const orientationOptions = [['upright','Dik (varsayılan)'],['side-width','Genişlik üzerine yatırılabilir'],['side-length','Uzunluk üzerine yatırılabilir'],['all','Tüm yönlere çevrilebilir']];
 const OrientationOptions = () => orientationOptions.map(([value,label]) => <option key={value} value={value}>{label}</option>);
 const format = (n, d = 1) => Number.isFinite(n) ? n.toLocaleString('tr-TR', { maximumFractionDigits: d }) : '—';
@@ -124,9 +135,10 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   const previousOutdated = lastPmc && lastPmc.cargoKey !== cargoKey(rows);
   const geometry = resolveProfile(config.geometryProfile);
   const researchProfile = geometry?.kind!=='legacy';
-  const v2 = config.packingEngine==='v2';
+  const v2 = isSingleLayerEngine(config.packingEngine);
+  const v3 = config.packingEngine==='v3';
   const previousModeChanged = lastPmc && (!!lastPmc.config?.longCargo !== !!config.longCargo ||
-    resolveProfile(lastPmc.config?.geometryProfile)!==geometry || (lastPmc.config?.packingEngine==='v2')!==v2);
+    resolveProfile(lastPmc.config?.geometryProfile)!==geometry || (lastPmc.config?.packingEngine??'standard')!==(config.packingEngine??'standard'));
   const historyCheck = useRef(null);
   const chooseItem = id => {
     setSelectedItemId(id);
@@ -153,7 +165,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   const overhangs = placements.filter(p => p.overhangCm > 0);
   const configForResult = result?.config || config;
   const legacyResult = resolveProfile(configForResult.geometryProfile)?.kind==='legacy';
-  const v2Result = configForResult.packingEngine==='v2';
+  const v2Result = isSingleLayerEngine(configForResult.packingEngine);
   const optimization=result?.optimization;
   const calculationScope=geometry?.kind==='conditional'?'Koşullu TC-MCZ konturu':
     geometry?.kind==='recorded'?'Yalnız taban araştırması':geometry?.kind==='legacy'?'Tarihsel ZX-11':'Belirsiz profil';
@@ -255,7 +267,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
         }
         catch (error) { setError(error.message); return; }
       }
-      setResult(data.result); if (!savePrevious) setResultSignature(snap); setSelectedPallet(0); setSelectedItemId(null); setHeightCut(244);
+      setResult(data.result); if (!savePrevious) setResultSignature(snap); setSelectedPallet(data.result.pallets[0]?.index??null); setSelectedItemId(null); setHeightCut(244);
     };
     instance.onmessage = ({data})=>{
       if (worker.current!==instance || currentInputs.current.signature!==snap) {
@@ -355,7 +367,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
       setConfig(next);
       setResult(checked.result);
       setResultSignature(signature(rows,next));
-      setSelectedPallet(0);setSelectedItemId(null);setHeightCut(244);
+      setSelectedPallet(checked.result.pallets[0]?.index??null);setSelectedItemId(null);setHeightCut(244);
     } finally {
       if (applying.current === controller) applying.current = null;
     }
@@ -437,14 +449,28 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
         <PmcProfile mirrored={config.mirrored} geometry={geometry}/>
         <fieldset className="pmc-profile-fields pmc-view-fieldset" disabled={viewOnly}>
           <label>Yerleştirme motoru
-            <select aria-label="Yerleştirme motoru" value={v2?'v2':'standard'} disabled={!!config.longCargo||busy}
-              onChange={event=>setConfig(previous=>({...previous,packingEngine:event.target.value==='v2'?'v2':undefined,
+            <select aria-label="Yerleştirme motoru" value={config.packingEngine??'standard'} disabled={!!config.longCargo||busy}
+              onChange={event=>setConfig(previous=>({...previous,packingEngine:isSingleLayerEngine(event.target.value)?event.target.value:undefined,
                 allowOverhang:false,aiApplied:undefined}))}>
               <option value="standard">Standart Motor · Legacy</option>
-              <option value="v2">Packing Optimizer V2 · Araştırma</option>
+              <option value="v2">Packing Optimizer V2.1 · Araştırma</option>
+              <option value="v3">Packing Optimizer V3 · Araştırma</option>
             </select>
           </label>
           {v2&&<p className="placement-warning">{calculationScope} · Tek katman, yatay yönler, taşmasız.</p>}
+          {v3&&<details className="pmc-overhang">
+            <summary>V3 araştırma seçenekleri</summary>
+            {Object.entries({
+              clustering:'Kümeli sıralama',vcs:'VCS temas puanı',lns:'Geniş komşuluk araması',grid:'Uzamsal ızgara',
+            }).map(([key,label])=><label key={key} className="pmc-checkbox">
+              <input type="checkbox" disabled={busy} checked={config.researchFeatures?.[key]??V3_DEFAULT_FEATURES[key]}
+                onChange={event=>{
+                  const checked=event.target.checked;
+                  setConfig(previous=>({...previous,aiApplied:undefined,
+                    researchFeatures:{...previous.researchFeatures,[key]:checked}}));
+                }}/> {label}
+            </label>)}
+          </details>}
           <label>Geometri profili
             <select aria-label="Geometri profili" value={geometry?.id ?? 'unresolved'} onChange={event=>{
               const selected=GEOMETRY_PROFILES.find(profile=>profile.id===event.target.value);
@@ -493,7 +519,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
               </select>
             </label>}
           </div>
-          {!config.longCargo && <details className="pmc-overhang"><summary>Komşu palete üst taşma</summary><label className="pmc-checkbox"><input type="checkbox" checked={config.allowOverhang} onChange={e => updateConfig('allowOverhang', e.target.checked)}/> Üst taşma senaryosunu aç</label>{config.allowOverhang && <><label>İzin verilen en fazla taşma (cm)<input type="number" min="0.1" max="300.5" step="0.1" value={config.maxOverhangCm ?? ''} placeholder="Onaylı değeri girin" onChange={e => updateConfig('maxOverhangCm', e.target.value)}/></label><label>Taşmanın başlayabileceği yükseklik (cm)<input type="number" min="0.1" step="0.1" value={config.minOverhangHeightCm ?? ''} placeholder="Onaylı değeri girin" onChange={e => updateConfig('minOverhangHeightCm', e.target.value)}/></label></>}</details>}
+          {!config.longCargo && !v2 && <details className="pmc-overhang"><summary>Komşu palete üst taşma</summary><label className="pmc-checkbox"><input type="checkbox" checked={config.allowOverhang} onChange={e => updateConfig('allowOverhang', e.target.checked)}/> Üst taşma senaryosunu aç</label>{config.allowOverhang && <><label>İzin verilen en fazla taşma (cm)<input type="number" min="0.1" max="300.5" step="0.1" value={config.maxOverhangCm ?? ''} placeholder="Onaylı değeri girin" onChange={e => updateConfig('maxOverhangCm', e.target.value)}/></label><label>Taşmanın başlayabileceği yükseklik (cm)<input type="number" min="0.1" step="0.1" value={config.minOverhangHeightCm ?? ''} placeholder="Onaylı değeri girin" onChange={e => updateConfig('minOverhangHeightCm', e.target.value)}/></label></>}</details>}
         </fieldset>
         {activityPanel}
       </aside>
@@ -515,12 +541,15 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
           {stale && <div className="pmc-stale" role="status"><Warning size={17}/> Girdiler değişti. Görünüm önceki hesaplamayı gösteriyor; yeniden yerleştirin.</div>}
           <div className="pmc-results-stats"><div><span>{configForResult.longCargo?'Fiziksel PMC':'Kullanılan palet'}</span><strong>{palletCount}<small> PMC</small></strong></div><div><span>Yerleşen parça</span><strong>{placements.length}<small> / {result?.summary?.requestedCount ?? totalRequested}</small></strong></div><div><span>Yerleşen hacim</span><strong>{format(volume, 2)}<small> m³</small></strong></div><div title="Net taban üzerindeki ZX-11 geometrik zarfına oran. Kenar boşluklarına taşan hacim dahil değildir."><span>Geometrik zarf doluluğu</span><strong>{configForResult.longCargo || !legacyResult ? '—' : format(utilization, 1)}{legacyResult&&!configForResult.longCargo&&<small>%</small>}</strong></div><div><span>{configForResult.longCargo?'Kenar taşması':'Üst taşma'}</span><strong className={overhangs.length ? 'pmc-amber-text' : ''}>{overhangs.length}<small> inceleme</small></strong></div></div>
           {optimization&&<p className="placement-warning" role="status">
-            V2 · {optimization.sortingStrategy??'Arama yok'} · {optimization.termination==='CANDIDATE_LIMIT'?'Aday bütçesine ulaşıldı':
-              optimization.termination==='COMPLETED_STARTS'?'Denemeler tamamlandı':'Arama sonuçlanmadı'} ·
+            {optimization.engineVersion==='pmc-v3-research'?'V3':'V2.1'} · {sortingLabels[optimization.sortingStrategy]??'Arama sonucu'} · {{
+              CANDIDATE_LIMIT:'Aday ve ön kontrol bütçesi doldu',TIME_LIMIT:'Süre sınırında doğrulanmış sonuç',
+              WORKER_TIME_LIMIT:'Süre sınırında doğrulanmış sonuç',COMPLETED_STARTS:'Denemeler tamamlandı',
+              LNS_ITERATION_LIMIT:'Onarım denemeleri tamamlandı',LNS_COMPLETED:'Onarım araması tamamlandı',
+            }[optimization.termination]??'Arama sonuçlanmadı'} ·
             {' '}{optimization.candidatesGenerated??0} aday · {result.summary?.heldCount??0} izin bekleyen
           </p>}
           <PmcGeometryReview review={result?.geometryReview} stale={stale}/>
-          {onImportAircraft && !configForResult.longCargo && <div className="pmc-aircraft-transfer"><button className="outline amber" disabled={!result || stale || busy || !legacyResult || v2Result || !!result.errors?.length || !placements.length} onClick={openTransfer}>Uçak paletlerine ekle</button><p>{legacyResult&&!v2Result?'Renkli yükler uçak 3D görünümüne kopyalanır. Mevcut yükler korunur.':'Araştırma planı uçak pozisyonlarına aktarım için doğrulanmadı.'}</p></div>}
+          {onImportAircraft && !configForResult.longCargo && <div className="pmc-aircraft-transfer"><button className="outline amber" disabled={!result || stale || busy || !legacyResult || v2Result || !!result.errors?.length || !placements.length} onClick={openTransfer}>Uçak paletlerine ekle</button><p>{legacyResult&&!v2Result?'Renkli yükler tarihsel uçak simülasyonunun 3D görünümüne kopyalanır.':'Araştırma planı uçak pozisyonlarına aktarım için doğrulanmadı.'}</p></div>}
           <div className="pmc-pallet-select" aria-label="Görüntülenecek palet"><button className={selectedPallet === null ? 'active' : ''} disabled={!!configForResult.longCargo} onClick={() => { setSelectedPallet(null); setSelectedItemId(null); }}>Tüm paletler</button>{(result?.pallets || []).map(pallet => <button key={pallet.index} className={selectedPallet === pallet.index ? 'active' : ''} onClick={() => { setSelectedPallet(pallet.index); setSelectedItemId(null); }}><Cube size={17}/><span>PMC {String(pallet.index + 1).padStart(2, '0')}<small>{pallet.items.length} parça teması</small></span></button>)}</div>
           <div className="pmc-plan-tools">
             <ViewSwitch view={planView} onChange={setPlanView} label="PMC 2D / 3D görünümü"/>

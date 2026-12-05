@@ -1,3 +1,4 @@
+import { planContact } from '../packing/vcs.mjs';
 import { createHash } from 'node:crypto';
 import { legacyBoxToMm } from '../geometry/coordinates.mjs';
 import { validateGeometryPlan } from '../geometry/validate-plan.mjs';
@@ -39,14 +40,16 @@ export function collectBenchmarkMetrics(rows, result, profile, input) {
   const lengthCm=profile.deck.nominalMm.value.length/10;
   const byId=new Map(rows.map(row=>[row.id,row]));
   const checked=new Map(review.placements.map(box=>[box.id,box]));
-  const coords=result.placements.filter(box=>checked.has(box.id)).map(placement=>{
-    const box=legacyBoxToMm(placement,placement.palletIndex,lengthCm);
+  const placed=result.placements.filter(box=>checked.has(box.id));
+  const canonical=placed.map(placement=>legacyBoxToMm(placement,placement.palletIndex,lengthCm));
+  const coords=canonical.map(box=>{
     return {id:box.id,pmc:box.palletIndex+1,x:round(box.x),y:round(box.y),z:round(box.z),
-      w:round(box.w),l:round(box.l),h:round(box.h),yaw:placement.rotated?90:0,
+      w:round(box.w),l:round(box.l),h:round(box.h),yaw:box.rotated?90:0,
       roofMarginMm:checked.get(box.id).roofMarginMm};
   }).sort((a,b)=>stableId(a.id,b.id));
   const groups=new Map(result.pallets.map(pallet=>[pallet.index+1,[]]));
-  for(const c of coords) groups.get(c.pmc).push(c);
+  for(const box of canonical) groups.get(box.palletIndex+1).push(box);
+  const contact=planContact(groups.values(),footprint);
   const free=[...groups.values()].map(boxes=>boxes.reduce((regions,box)=>subtractRectangle(regions,boxRect(box)),[footprint]));
   const actualFreeAreaMm2=free.reduce((sum,rectangles)=>sum+rectangleUnionArea(rectangles),0);
   const largestResidualMm2=Math.max(0,...free.flat().map(rectArea));
@@ -60,9 +63,15 @@ export function collectBenchmarkMetrics(rows, result, profile, input) {
     physicalPmcs:counts.physicalPmcs, volumeM3:coords.reduce((sum,box)=>sum+box.w*box.l*box.h/1e9,0),
     placedKnownKg:result.placements.filter(box=>checked.has(box.id)).reduce((sum,box)=>sum+(byId.get(box.rowId)?.weight??0),0),
     footprintUtilization:physicalArea>0?(physicalArea-actualFreeAreaMm2)/physicalArea:null,
-    actualFreeAreaMm2,largestResidualMm2,minimumContourMm:margins.length?Math.min(...margins):null,
+    actualFreeAreaMm2,largestResidualMm2,contact,
+    residualRectangles:free.reduce((sum,rectangles)=>sum+rectangles.length,0),
+    minimumContourMm:margins.length?Math.min(...margins):null,
     knownViolations,unknownChecks:Object.keys(review.checks).filter(key=>review.checks[key].status==='UNKNOWN'),
     candidatesGenerated:optimization?.candidatesGenerated??null,candidatesRejected:optimization?.candidatesRejected??null,
+    feasibilityProbes:optimization?.feasibilityProbes??null,searchWork:optimization?.searchWork??null,
+    collisionQueries:optimization?.collisionQueries??null,collisionNeighbours:optimization?.collisionNeighbours??null,
+    exactCollisionChecks:optimization?.exactCollisionChecks??null,
+    gridCellMm:optimization?.gridCellMm??null,lns:optimization?.lns??null,seed:optimization?.seed??null,
     iterations:optimization?.iterationsCompleted??null,sortingStrategy:optimization?.sortingStrategy??null,
     termination:optimization?.termination??'STANDARD_COMPLETED',
     operationalApproved:review.operationalApproved,hash,coords,dispositions,lowerBounds:lowerBounds(input.pieces,footprint),

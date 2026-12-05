@@ -274,7 +274,41 @@ test('V2 is opt-in and the worker timeout cannot replace a newer plan',async()=>
  await act(async()=>{blocked.onmessage({data:{error:'Gecikmiş eski sonuç'}});await pause();});
  assert.equal(document.querySelector('.pmc-results-stats').textContent,before);
  assert.equal(document.querySelector('.pmc-errors'),null);
- assert.match(document.querySelector('.pmc-output').textContent,/V2 ·/);
+ assert.match(document.querySelector('.pmc-output').textContent,/V2\.1 ·/);
+});
+
+test('V3 is selectable, keeps feature switches independent and does not apply a cancelled worker',async()=>{
+ const rows=[{id:'v3-test',name:'Sentetik',length:100,width:80,height:50,quantity:3,weight:25,
+  stackable:false,allowRotation:false,orientationMode:'upright'}];
+ localStorage.setItem('cargo-pmc-v1',JSON.stringify({version:1,rows,config:{maxPallets:2}}));
+ await act(async()=>{root.render(React.createElement(PmcPlanner,{key:'v3-cancel'}));await pause();});
+ await act(pause);
+ await change(field('Yerleştirme motoru'),'v3');
+ const switches=[...document.querySelectorAll('.pmc-overhang label')];
+ const grid=switches.find(label=>label.textContent.includes('Uzamsal ızgara')).querySelector('input');
+ assert.equal(grid.checked,false);
+ await click(grid);
+ assert.deepEqual(JSON.parse(localStorage.getItem('cargo-pmc-v1')).config.researchFeatures,{grid:true});
+ await click(document.querySelector('.pmc-input-footer .primary'));
+ await act(pause);
+ assert.match(document.querySelector('.pmc-output').textContent,/V3 ·/);
+ assert.equal(document.querySelector('.pmc-stale'),null);
+ const stored=localStorage.getItem('cargo-optimization-history-v1');
+ const Worker=globalThis.Worker;
+ let blocked;
+ try {
+   globalThis.Worker=class {
+     constructor(){blocked=this;}
+     postMessage(){}
+     terminate(){this.terminated=true;}
+   };
+   await click(document.querySelector('.pmc-input-footer .primary'));
+   await click(button('İptal'));
+   assert.ok(blocked.terminated);
+   await act(async()=>{blocked.onmessage({data:{error:'İptal edilmiş hesap'}});await pause();});
+   assert.equal(document.querySelector('.pmc-errors'),null);
+   assert.equal(localStorage.getItem('cargo-optimization-history-v1'),stored);
+ } finally { globalThis.Worker=Worker; }
 });
 
 test.after(async()=>{await act(async()=>root.unmount());dom.window.close();await rm(output,{force:true});});

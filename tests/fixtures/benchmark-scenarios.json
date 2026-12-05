@@ -11,6 +11,21 @@
       {"id":"thin","width":29,"length":98,"height":88,"quantity":6,"allowRotation":true},
       {"id":"mixed","width":77,"length":111,"height":57,"quantity":5,"allowRotation":true}
     ]},
+    {"id":"fragmentation-repair","advancedOnly":true,"limits":[3,6],"rows":[
+      {"id":"p1","width":160,"length":244,"height":76,"quantity":1,"allowRotation":true},
+      {"id":"p2","width":188,"length":80,"height":53,"quantity":1,"allowRotation":true},
+      {"id":"p3","width":56,"length":123,"height":56,"quantity":1,"allowRotation":true},
+      {"id":"p4","width":51,"length":148,"height":72,"quantity":2,"allowRotation":true},
+      {"id":"p5","width":186,"length":108,"height":102,"quantity":3,"allowRotation":true},
+      {"id":"p6","width":186,"length":161,"height":45,"quantity":2,"allowRotation":true},
+      {"id":"p7","width":150,"length":186,"height":43,"quantity":2,"allowRotation":true},
+      {"id":"p8","width":198,"length":195,"height":92,"quantity":2,"allowRotation":true}
+    ]},
+    {"id":"dense-grid-mirror","advancedOnly":true,"mirrored":true,"limits":[3],
+      "profiles":["tc-mcz-a330-243f-sbs-conditional"],"rows":[
+      {"id":"tiles","width":26,"length":38,"height":42,"quantity":90,"allowRotation":true},
+      {"id":"ties","width":28,"length":79,"height":38,"quantity":18,"allowRotation":true}
+    ]},
     {"id":"stepped-contact","profiles":["tc-mcz-a330-243f-sbs-conditional"],"rows":[
       {"id":"contact","width":95.34,"length":100,"height":243.8},
       {"id":"crosses","width":95.35,"length":100,"height":243.8},
