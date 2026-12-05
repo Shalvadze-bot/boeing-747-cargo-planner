@@ -111,7 +111,7 @@ const project = {
   name: mock ? 'AI Deneme Projesi · sentetik · API kapalı' : 'AI Deneme Projesi · sentetik',
   can_edit: true, online_count: 0, last_changed_by: null,
   created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-  payload: { version: 1, pmc: { version: 1, rows: syntheticRows, config: syntheticConfig }, aircraft: null, recovery: [] },
+  payload: { version: 1, pmc: { version: 1, rows: syntheticRows, config: { ...syntheticConfig, maxPallets:null } }, aircraft: null, recovery: [] },
 };
 const types = {
   '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.mjs':'text/javascript',

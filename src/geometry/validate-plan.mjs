@@ -1,3 +1,4 @@
+import { palletSearchLimit } from '../packing/pallet-limit.mjs';
 import { positionGeometry, profileRef, resolveProfile, TC_MCZ_RECORDED } from '../profiles/aircraft-profiles.mjs';
 import { boxRelation, geometricSupport, NUMERICAL_EPS_MM } from './pmc-geometry.mjs';
 import { measureEnvelope, measurePlacement, ORIENTATION_MODES } from './validate-placement.mjs';
@@ -128,8 +129,8 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
         (result.config.packingEngine==='v2')!==singleLayer))) {
     fail('profile','PROFILE_MISMATCH','Geometri profili, mod, ayna yönü veya revizyonu uyuşmuyor.');
   }
-  const max=config.maxPallets??6;
-  if (!Number.isInteger(max) || max<1 || max>30) fail('input','PALLET_CAP','Fiziksel PMC sınırı geçersiz.');
+  const max=palletSearchLimit(config.maxPallets);
+  if (!Number.isFinite(max)) fail('input','PALLET_CAP','Fiziksel PMC sınırı geçersiz.');
   if (singleLayer && (longCargo || config.allowOverhang)) fail('input','V2_SCOPE','V2 yalnız taşmasız tek katmanlı standart modda çalışır.');
   if (profile && !legacy && !longCargo && config.allowOverhang) fail('adjacency','STANDARD_MODE_OVERHANG','Standart TC-MCZ modunda komşuya taşma kapalı olmalı.');
   const lists=[result?.placements,result?.unplaced,result?.pallets];

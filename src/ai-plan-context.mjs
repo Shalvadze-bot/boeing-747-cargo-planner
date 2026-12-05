@@ -11,7 +11,7 @@ export function pmcContext({rows,config,result,stale,selectedItemId,selectedPall
   const selected = result?.placements.find(item=>item.id===selectedItemId);
   return {
     profile:{width:PMC.width,length:PMC.length,edgeCm:PMC.margin,identity:geometry?profileRef(geometry):null,
-      maxHeight:legacy?PMC.maxHeight:null,shoulderX:legacy?PMC.shoulderX:null,lowHeight:legacy?PMC.lowHeight:null,mirrored:!!config.mirrored,longCargo:!!config.longCargo,maxPallets:Number(config.maxPallets)},
+      maxHeight:legacy?PMC.maxHeight:null,shoulderX:legacy?PMC.shoulderX:null,lowHeight:legacy?PMC.lowHeight:null,mirrored:!!config.mirrored,longCargo:!!config.longCargo,maxPallets:config.maxPallets == null ? null : Number(config.maxPallets)},
     manifest:toAiManifest(rows,!legacy).map((values,i)=>[rows[i].id,rows[i].name,...values]),
     manifestColumns:'reference, name, length cm, width cm, height cm, quantity, kg per piece, orientation code, rotate allowed, support allowed, stack kg, per-piece orientation overrides',
     placementColumns:'reference, PMC (1-based), X cm, Y cm (global), Z cm, width cm, length cm, height cm, face, support ids',

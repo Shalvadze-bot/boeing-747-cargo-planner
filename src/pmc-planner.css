@@ -16,7 +16,13 @@
 .pmc-profile-sides{display:flex;justify-content:space-between;gap:8px;padding:0 12px;font-size:12px;font-weight:600;color:#c1cddd}
 
 @media (min-width: 801px) {
+  .pmc-layout > .pmc-main,
+  .pmc-layout > .pmc-intro {
+    grid-column: 2;
+  }
   .pmc-layout > .pmc-settings {
+    grid-column: 1;
+    grid-row: 1 / span 3;
     position: sticky;
     top: 16px;
     max-height: calc(100dvh - 32px);
@@ -40,3 +46,29 @@
 .pmc-geometry-review dl div { display: flex; flex-wrap: wrap; gap: .15rem .45rem; justify-content: space-between; }
 .pmc-geometry-review dt,.pmc-geometry-review dd { margin: 0; }
 .pmc-geometry-review ul:empty { display: none; }
+
+.pmc-main .pmc-plan-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 16px;
+}
+.pmc-plan-heading .pmc-pallet-select { min-width: 0; gap: 6px; padding: 2px; }
+.pmc-plan-heading .pmc-pallet-select button { gap: 5px; padding: 4px 9px; min-height: 32px; }
+.pmc-plan-heading .pmc-pallet-select small { display: inline; margin: 0 0 0 5px; }
+.pmc-view-options.pmc-display-controls {
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 4px 16px 7px;
+}
+.pmc-display-controls .ai-view-switch { margin: 0; }
+.pmc-display-controls .pmc-checkbox { min-height: 30px; }
+.pmc-output .pmc-scene-toolbar { padding: 6px 12px; gap: 6px; }
+.pmc-output .pmc-plan-history { margin: 8px 16px; }
+
+@media (max-width: 600px) {
+  .pmc-main .pmc-plan-heading { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 6px 10px; }
+  .pmc-plan-heading .pmc-pallet-select { grid-column: 1 / -1; grid-row: 2; }
+  .pmc-view-options.pmc-display-controls { gap: 2px 10px; padding-inline: 10px; }
+}

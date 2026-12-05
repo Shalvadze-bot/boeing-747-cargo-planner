@@ -1,3 +1,4 @@
+import { palletSearchLimit } from './packing/pallet-limit.mjs';
 import { LEGACY_PMC_CM, legacyContourHeightCm, geometricSupport, minimumRoofHeight } from './geometry/pmc-geometry.mjs';
 import { legacyBoxToMm, mmToCm } from './geometry/coordinates.mjs';
 import { resolveProfile, profileRef } from './profiles/aircraft-profiles.mjs';
@@ -11,7 +12,7 @@ import { strategyOrder, strategyOrientations } from './pmc-search-strategies.mjs
  * Heuristic output is feasible under this simplified model, not an optimum or load approval.
  */
 export const PMC = LEGACY_PMC_CM;
-export const DEFAULT_CONFIG = Object.freeze({maxPallets:6,mirrored:false,allowOverhang:false,maxOverhangCm:null,minOverhangHeightCm:null});
+export const DEFAULT_CONFIG = Object.freeze({maxPallets:null,mirrored:false,allowOverhang:false,maxOverhangCm:null,minOverhangHeightCm:null});
 export const SAMPLE_CARGO = Object.freeze([
   {id:'a',name:'Koli A',length:100,width:70,height:60,quantity:8,weight:25,stackable:true,allowRotation:true,color:'#f4c44e'},
   {id:'b',name:'Koli B',length:80,width:50,height:45,quantity:10,weight:15,stackable:true,allowRotation:true,color:'#60a5fa'},
@@ -38,7 +39,7 @@ export function orientations(r) {
 const unique=a=>[...new Set(a.map(n=>Math.round(n*1e6)/1e6))];
 function validate(rows,config,research){
  const errors=[], c={...DEFAULT_CONFIG,...config};
- if(!Number.isInteger(c.maxPallets)||c.maxPallets<1||c.maxPallets>30)errors.push('Palet sınırı 1–30 arasında tam sayı olmalı.');
+ if(!Number.isFinite(palletSearchLimit(c.maxPallets)))errors.push('Palet sınırı 1–30 arasında tam sayı olmalı.');
  for(const k of ['mirrored','allowOverhang'])if(typeof c[k]!=='boolean')errors.push(`${k}: doğru/yanlış değeri gerekli.`);
  if(c.allowOverhang&&(!positive(c.maxOverhangCm)||!positive(c.minOverhangHeightCm)))errors.push('Taşma için pozitif azami taşma ve asgari yükseklik değerlerini girin.');
  for(const k of ['maxOverhangCm','minOverhangHeightCm'])if(c[k]!=null&&!positive(c[k]))errors.push(`${k}: pozitif sonlu sayı gerekli.`);
@@ -80,10 +81,12 @@ function* candidatePoints(grids,z){
  }
 }
 function pack(items,c,strategy,roofAt,trace){
+ const maxPallets=palletSearchLimit(c.maxPallets);
  const placements=[],unplaced=[];let allocated=0;
  for(const item of items){
  let chosen=null;
- for(let p=0;p<c.maxPallets&&!chosen;p++){
+ const candidatesEnd=c.maxPallets==null ? Math.min(allocated+1,maxPallets) : maxPallets;
+ for(let p=0;p<candidatesEnd&&!chosen;p++){
   const start=p*PMC.length+PMC.margin,end=(p+1)*PMC.length-PMC.margin;
   const local=placements.filter(b=>b.touchedPallets.includes(p));
   const supports=local.filter(b=>b.stackable&&b.palletIndex===p);
@@ -117,7 +120,7 @@ function pack(items,c,strategy,roofAt,trace){
     if(rowBlockers.get(rowKey).some(b=>a.x<b.x+b.w-EPS&&a.x+a.w>b.x+EPS))continue;
     const overhang=Math.max(0,a.y+a.l-end);let touched=[p],supportIds=[];
     if(overhang>EPS){
-     if(!c.allowOverhang||a.z<c.minOverhangHeightCm-EPS||overhang>c.maxOverhangCm+EPS||p+1>=c.maxPallets)continue;
+     if(!c.allowOverhang||a.z<c.minOverhangHeightCm-EPS||overhang>c.maxOverhangCm+EPS||p+1>=maxPallets)continue;
      // Preserve the existing, explicit partial-support prototype exception.
      // It must reach the next usable deck and have one original support whose
      // full width contains it, using its original corner anchors. Shared

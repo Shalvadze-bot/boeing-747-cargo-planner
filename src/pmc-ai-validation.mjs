@@ -1,3 +1,4 @@
+import { palletSearchLimit } from './packing/pallet-limit.mjs';
 import { validateGeometryPlan, researchCandidateEligible } from './geometry/validate-plan.mjs';
 import { boxRelation } from './geometry/pmc-geometry.mjs';
 import { resolveProfile } from './profiles/aircraft-profiles.mjs';
@@ -128,10 +129,11 @@ export function validatePmcCandidate(rows, config, result) {
     'Uçak konturu, pozisyonları ve kilitleri bu PMC aramasında değiştirilmez. Uçak içi alternatif tahsis hesaplanmaz.',
     'Şematik PMC geometrisi uçuş onayı değildir. Bağlama, zemin yükü, dayanım ve kapı geçişi doğrulanmadı.',
   ];
+  const maxPallets = palletSearchLimit(config.maxPallets);
   const empty = { valid: false, errors, limitations, distribution: [], stats: null };
   if (!result || !Array.isArray(result.placements) || !Array.isArray(result.unplaced) ||
       !Array.isArray(result.pallets) || result.errors?.length ||
-      !Number.isInteger(config.maxPallets) || config.maxPallets < 1 || config.maxPallets > 30) {
+      !Number.isFinite(maxPallets)) {
     errors.push('Sonuç veya giriş ayarları geçersiz.');
     return empty;
   }
@@ -158,7 +160,7 @@ export function validatePmcCandidate(rows, config, result) {
   for (const original of result.placements) {
     const { id, palletIndex: index } = original;
     const row = pieces.get(id);
-    if (!row || seen.has(id) || !Number.isInteger(index) || index < 0 || index >= config.maxPallets ||
+    if (!row || seen.has(id) || !Number.isInteger(index) || index < 0 || index >= maxPallets ||
         !['x','y','z','w','l','h'].every(key => Number.isFinite(original[key]))) {
       errors.push('Sonuçta parça kimliği, konum veya PMC numarası geçersiz.');
       continue;

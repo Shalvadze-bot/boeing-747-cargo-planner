@@ -65,7 +65,7 @@ function manifestIsValid(rows) {
 
 function validMetrics(m) {
   return Array.isArray(m) && m.length === 8 && isInt(m[0],0,200) && isInt(m[1],0,200) &&
-    isInt(m[2],0,30) && scalar(m[3],0,2e9) && isInt(m[4],0,200) && scalar(m[5],0,2e8) &&
+    isInt(m[2],0,200) && scalar(m[3],0,2e9) && isInt(m[4],0,200) && scalar(m[5],0,2e8) &&
     nullable(m[6],0,1e8) && yesNo(m[7]);
 }
 
@@ -78,7 +78,7 @@ function validatedInput(raw, maxCalls) {
         !STRATEGY_NAMES.includes(t[0]) || (t[1] !== null && !validMetrics(t[1]))) ||
       new Set(trials.map(t => t[0])).size !== trials.length) return null;
   if (!Array.isArray(settings) || settings.length !== 9 ||
-      !isInt(settings[0],1,30) || !settings.slice(1,4).every(yesNo) ||
+      (settings[0] !== null && !isInt(settings[0],1,30)) || !settings.slice(1,4).every(yesNo) ||
       !nullable(settings[4],0,317.5) || !nullable(settings[5],0,10000) ||
       !['auto','front','rear','left','right','center'].includes(settings[6]) ||
       !isInt(settings[7],0,200) || !Array.isArray(settings[8]) ||
@@ -106,7 +106,7 @@ function proposalBody(config, data, allowed) {
     instructions,
     input: JSON.stringify({
       manifest, settings, aircraft: { profile: 'A330-243F simulation, fixed', existing: aircraft },
-      settingsOrder: 'PMC cap, long mode, mirrored, overhang allowed, max overhang, min height, alignment, existing anchors, balance inputs',
+      settingsOrder: 'PMC cap (null = automatic), long mode, mirrored, overhang allowed, max overhang, min height, alignment, existing anchors, balance inputs',
       metricOrder: 'placed, unplaced, PMCs, known kg, unknown weights, m3, CG deviation, validated',
       baseline, current, trials, objective, strategies: Object.fromEntries(allowed.filter(x => x !== 'finish').map(x => [x, STRATEGIES[x]])),
     }),

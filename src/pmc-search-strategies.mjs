@@ -42,7 +42,7 @@ export function normalizePmcInput(rows, config) {
       quantity: Number(row.quantity),
       weight: row.weight === '' || row.weight == null ? null : Number(row.weight),
     })),
-    config: { ...config, maxPallets: Number(config.maxPallets),
+    config: { ...config, maxPallets: config.maxPallets == null ? null : Number(config.maxPallets),
       maxOverhangCm: config.allowOverhang && config.maxOverhangCm !== '' && config.maxOverhangCm != null ? Number(config.maxOverhangCm) : null,
       minOverhangHeightCm: config.allowOverhang && config.minOverhangHeightCm !== '' && config.minOverhangHeightCm != null ? Number(config.minOverhangHeightCm) : null,
     },

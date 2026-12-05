@@ -1,3 +1,4 @@
+import { palletSearchLimit } from './packing/pallet-limit.mjs';
 import { longRoofBoundsCm } from './geometry/pmc-geometry.mjs';
 import { legacyPalletGlobalY } from './geometry/coordinates.mjs';
 import { LEGACY_ZX11, resolveProfile, profileRef } from './profiles/aircraft-profiles.mjs';
@@ -497,8 +498,8 @@ export function runLongCargo(rows,config={},strategy) {
   if(!Number.isInteger(count)||count>200||rows.some(r=>!Number.isInteger(r.quantity)||r.quantity<1||['width','length','height'].some(k=>!Number.isFinite(r[k])||r[k]<=0||r[k]>10000)||(r.weight!=null&&(!Number.isFinite(r.weight)||r.weight<=0)))){result.errors.push('Geçerli pozitif ölçüler (en fazla 10.000 cm), adet (toplam en fazla 200) ve varsa ağırlık girin.');return result;}
   if(rows.some(r=>(r.orientationMode!=null&&!ORIENTATION_MODES.includes(r.orientationMode)) || (r.pieceOrientations!=null&&(typeof r.pieceOrientations!=='object'||Array.isArray(r.pieceOrientations)||Object.values(r.pieceOrientations).some(v=>!ORIENTATION_MODES.includes(v)))))){result.errors.push('Yön izni geçersiz.');return result;}
   if(new Set(rows.map(r=>r.id)).size!==rows.length){result.errors.push('Yük kimlikleri benzersiz olmalı.');return result;}
-  const max=Number(config.maxPallets??6);
-  if(!Number.isInteger(max)||max<1||max>30){result.errors.push('Fiziksel PMC sınırı 1–30 olmalı.');return result;}
+  const max=palletSearchLimit(config.maxPallets == null ? null : Number(config.maxPallets));
+  if(!Number.isFinite(max)){result.errors.push('Fiziksel PMC sınırı 1–30 olmalı.');return result;}
   if(!['auto',...ALIGNMENTS].includes(config.longCargoAlignment??'auto')){result.errors.push('Yerleşim seçimi geçersiz.');return result;}
 
   const items=rows.flatMap(row=>Array.from({length:row.quantity},(_,i)=>prepareItem(row,i+1,config,result.warnings,strategy,geometry)));

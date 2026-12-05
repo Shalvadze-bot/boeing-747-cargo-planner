@@ -1,3 +1,4 @@
+import { palletSearchLimit } from './pallet-limit.mjs';
 import { legacyPalletGlobalY, mmToCm } from '../geometry/coordinates.mjs';
 import { NUMERICAL_EPS_MM, roofTransitions } from '../geometry/pmc-geometry.mjs';
 import { validateSingleLayerCandidate } from '../geometry/validate-placement.mjs';
@@ -166,10 +167,10 @@ function better(layout, incumbent) {
 export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE_BUDGET,signal,includeHeavyFirst=false,hint}={}) {
   const started=performance.now();
   const profile=resolveProfile(config.geometryProfile);
-  const maxPallets=config.maxPallets??6;
+  const maxPallets=palletSearchLimit(config.maxPallets);
   const {pieces,held,errors,requested}=singleLayerInput(rows);
   if(!profile) errors.push('Geometri profili veya revizyonu bilinmiyor.');
-  if(!Number.isInteger(maxPallets)||maxPallets<1||maxPallets>30) errors.push('PMC sınırı 1–30 olmalı.');
+  if(!Number.isFinite(maxPallets)) errors.push('PMC sınırı 1–30 olmalı.');
   if(config.longCargo||config.allowOverhang) errors.push('V2 yalnız taşmasız, tek katmanlı standart yerleşim yapar.');
   if(!Number.isInteger(candidateBudget)||candidateBudget<0||candidateBudget>200_000) errors.push('Aday bütçesi geçersiz.');
   const scope=profile?.kind==='recorded'?'FOOTPRINT_ONLY':profile?.kind==='conditional'?'CONDITIONAL_TC_MCZ':
@@ -183,7 +184,7 @@ export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE
     eligibleCount:pieces.length};
   if(errors.length) return {config,placements:[],unplaced:[],pallets:[],errors,
     optimization:{...base,termination:'INVALID_INPUT',runtimeMs:performance.now()-started}};
-  const normalized={...config,maxPallets,packingEngine:'v2',allowOverhang:false,geometryProfile:profileRef(profile)};
+  const normalized={...config,packingEngine:'v2',allowOverhang:false,geometryProfile:profileRef(profile)};
   const footprint=usableFootprint(profile.deck);
   const geometry=positionGeometry(profile,undefined,config.mirrored===true);
   const context={profile,geometry,footprint,maxPallets,signal,rows,config:normalized};

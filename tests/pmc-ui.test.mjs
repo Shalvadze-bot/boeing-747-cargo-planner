@@ -277,4 +277,28 @@ test('V2 is opt-in and the worker timeout cannot replace a newer plan',async()=>
  assert.match(document.querySelector('.pmc-output').textContent,/V2 ·/);
 });
 
+test('automatic pallet count, explicit cap and restored settings',async()=>{
+ const rows=[{id:'deck',name:'Tam taban',length:290,width:220,height:50,quantity:7,weight:25,
+  stackable:false,allowRotation:false,orientationMode:'upright'}];
+ localStorage.setItem('cargo-pmc-v1',JSON.stringify({version:1,rows,config:{}}));
+ const mount=async key=>{await act(async()=>{root.render(React.createElement(PmcPlanner,{key}));await pause();});await act(pause);};
+ const count=()=>document.querySelector('.pmc-results-stats strong').textContent.trim();
+ await mount('auto');
+ assert.equal(field('Palet sayısı').value,'auto');
+ assert.equal(field('En fazla palet'),null);
+ assert.equal(count(),'7 PMC');
+ await change(field('Palet sayısı'),'limited');
+ await change(field('En fazla palet'),'2');
+ await click(document.querySelector('.pmc-input-footer .primary'));
+ assert.equal(count(),'2 PMC');
+ await mount('reopen-limited');
+ assert.equal(field('En fazla palet').value,'2');
+ await change(field('Palet sayısı'),'auto');
+ await click(document.querySelector('.pmc-input-footer .primary'));
+ assert.equal(count(),'7 PMC');
+ await mount('reopen-auto');
+ assert.equal(field('Palet sayısı').value,'auto');
+ assert.equal(count(),'7 PMC');
+});
+
 test.after(async()=>{await act(async()=>root.unmount());dom.window.close();await rm(output,{force:true});});
