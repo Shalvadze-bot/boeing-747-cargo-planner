@@ -17,7 +17,7 @@ const box=(source,changes={})=>({id:source.id+':1',rowId:source.id,palletIndex:0
   x:8.5,y:8.5,z:0,w:source.width,l:source.length,h:source.height,orientationFace:'upright',...changes});
 function result(placements, unplaced=[], cfg=config) {
   return {config:cfg,geometryProfile:cfg.geometryProfile,placements,unplaced,
-    pallets:[...new Set(placements.map(box=>box.palletIndex))].map(index=>({index})),
+    pallets:[...new Set(placements.map(box=>box.palletIndex))].map(index=>({index,items:placements.filter(box=>box.palletIndex===index)})),
     summary:{requestedCount:999,placedCount:999,palletCount:999},operationalApproved:true};
 }
 const review=(rows,placements,{cfg=config,unplaced=[],...options}={})=>
@@ -219,4 +219,12 @@ test('100 × 100 × 250 cm long cargo visualization cannot claim contour clearan
   assert.equal(status(r,'actualContour'),'UNKNOWN');
   assert.equal(preview.placements[0].flightApproved,false);
   assert.equal(r.operationalApproved,false);
+});
+
+test('historical transfer rejects a conflicting secondary geometry list even without source input',()=>{
+  const placed=runPacking([row()],DEFAULT_CONFIG);
+  assert.doesNotThrow(()=>preparePmcTransfer(placed));
+  const corrupt=structuredClone(placed);
+  corrupt.pallets[0].items=[{...placed.placements[0],x:999}];
+  assert.throws(()=>preparePmcTransfer(corrupt),/ana yerleşim kaydı/);
 });

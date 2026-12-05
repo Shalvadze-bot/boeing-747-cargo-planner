@@ -23,13 +23,18 @@ export function parsePrivateBenchmark(csv, kind) {
     const header=cargo.findIndex(row=>row[1]==='item_id');
     if(header<0) throw new Error('BD-001 Cargo başlıkları bulunamadı.');
     rows=cargo.slice(header+1).filter(row=>/^BD001-\d+$/.test(row[1])&&/^\d+$/.test(row[2]))
-      .map(row=>cleanRow(row[1],...row.slice(3,6).map(x=>numeric(x)/10),numeric(row[6]),numeric(row[7])));
+      .map(row=>({...cleanRow(row[1],...row.slice(3,6).map(x=>numeric(x)/10),numeric(row[6]),numeric(row[7])),
+        orientationMode:null,allowRotation:null,
+        sourceEvidence:{sourceRow:row[2],yaw:row[10],tilt:row[11],stacking:row[12]}}));
   } else if(kind==='BD002') {
     const packages=sheet(table,'Packages');
     const header=packages.findIndex(row=>row[0]==='Package ID');
     if(header<0) throw new Error('BD-002 Packages başlıkları bulunamadı.');
     rows=packages.slice(header+1).filter(row=>/^\d{2}\/50$/.test(row[0]))
-      .map(row=>cleanRow(row[0],...row.slice(8,11).map(x=>numeric(x)/10),1,numeric(row[5])));
+      .map(row=>({...cleanRow(row[0],...row.slice(8,11).map(x=>numeric(x)/10),1,numeric(row[5])),
+        orientationMode:null,allowRotation:null,
+        sourceEvidence:{sourceRows:row[1],netKg:numeric(row[4]),grossKg:numeric(row[5]),
+          sourceHold:numeric(row[5])<numeric(row[4])?'GROSS_BELOW_NET':null,axes:'SOURCE_ORDER'}}));
   } else throw new Error('Bilinmeyen benchmark veri şeması.');
   const input=singleLayerInput(rows);
   const count=kind==='BD001'?39:50, total=kind==='BD001'?6022:45305.5;
@@ -46,7 +51,7 @@ export function syntheticRows(fixture) {
 }
 
 export function matchedInputs(rows) {
-  const normalized=rows.map(row=>({...row,stackable:false,allowRotation:row.allowRotation===true}));
+  const normalized=rows.map(row=>({...row,stackable:false}));
   const input=singleLayerInput(normalized);
   if(input.errors.length) throw new Error(input.errors[0]);
   const eligibleIds=new Set(input.pieces.map(piece=>piece.id));

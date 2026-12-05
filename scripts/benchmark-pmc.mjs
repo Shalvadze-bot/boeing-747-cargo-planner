@@ -36,9 +36,10 @@ for(const [arg,kind] of [['bd001','BD001'],['bd002','BD002']]) {
   const variants=kind==='BD001'?[['yaw0',false],['yaw0-90',true]]:[['source-axis-order',false]];
   sources.push({kind,filename:basename(args[arg]),sha256:hashText(raw),packages:rows.length,
     grossKg:rows.reduce((sum,row)=>sum+row.weight*row.quantity,0)});
-  for(const [variant,yaw] of variants) cases.push({id:kind+'-'+variant,rows:rows.map(row=>({...row,allowRotation:yaw})),
+  for(const [variant,yaw] of variants) cases.push({id:kind+'-'+variant,rows:rows.map(row=>row.sourceEvidence.sourceHold ? row : {...row,orientationMode:'upright',allowRotation:yaw}),
     assumptions:[kind==='BD002'?'Axis 1/2/3 → L/W/H yalnız araştırma girdisi.':'Dik yükseklik, belge aktarımındaki eksen sırasıyla.',
-      yaw?'Yatay 0/90° dönüş yalnız deney için kabul edildi.':'Yatay dönüş kapalıdır.']});
+      yaw?'Yatay 0/90° dönüş yalnız deney için kabul edildi.':'Yatay dönüş kapalıdır.',
+      ...(kind==='BD002'?['20/50 kaynak brüt ağırlığı netten düşük olduğu için bekletildi.']:[])]});
   cases.push({id:kind+'-permission-hold',profiles:['tc-mcz-a330-243f-sbs'],limits:[22],
     rows:rows.map(row=>({...row,orientationMode:null,allowRotation:null})),
     assumptions:['Gerçek yön izni doğrulanmadı. Açık deney varsayımı bulunmadığında tüm birimler bekletildi.']});

@@ -1,7 +1,7 @@
 import { GEOMETRY_PROFILES, LEGACY_ZX11, profileRef, resolveProfile } from './profiles/aircraft-profiles.mjs';
 import { contourOutlineCm } from './geometry/pmc-geometry.mjs';
 import { legacyPalletLocalY } from './geometry/coordinates.mjs';
-import { validateGeometryPlan } from './geometry/validate-plan.mjs';
+import { researchCandidateEligible, validateGeometryPlan } from './geometry/validate-plan.mjs';
 import PmcGeometryReview from './PmcGeometryReview';
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Cube, Plus, Trash, MagicWand, DownloadSimple, Warning, Info, ArrowCounterClockwise, CheckCircle, X } from '@phosphor-icons/react';
@@ -117,6 +117,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   const [resetOpen, setResetOpen] = useState(false);
   const worker = useRef(null);
   const timeout = useRef(null);
+  const calculationGeneration = useRef(0);
   const currentSignature = signature(rows, config);
   const stale = !!result && resultSignature !== currentSignature;
   const lastPmc = history.pmc[0];
@@ -179,16 +180,18 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
       saved.fingerprint === packingSignature(initial.rows,initial.config) ? saved.strategy : undefined;
     const candidate = history.currentPmc;
     const check = new AbortController();
+    const generation=calculationGeneration.current;
     const savedResult = expandPmcSnapshot(candidate);
     if (savedResult && candidate.cargoKey === cargoKey(initial.rows) &&
         packingSignature(initial.rows,candidate.config) === packingSignature(initial.rows,initial.config)) {
       setBusy(true);
       measuredEngine({rows:initial.rows,config:initial.config,baseline:savedResult},check.signal).then(checked=>{
         if (check.signal.aborted) return;
-        if (checked.result?.geometryReview) {
+        if (currentInputs.current.signature!==signature(initial.rows,initial.config) || generation!==calculationGeneration.current) return;
+        if (checked.validation?.valid) {
           setResult(checked.result);setResultSignature(signature(initial.rows,initial.config));setBusy(false);
         } else calculate(initial.rows,initial.config,strategy);
-      }).catch(()=>{ if(!check.signal.aborted) calculate(initial.rows,initial.config,strategy); });
+      }).catch(()=>{ if(!check.signal.aborted && generation===calculationGeneration.current && currentInputs.current.signature===signature(initial.rows,initial.config)) calculate(initial.rows,initial.config,strategy); });
     } else calculate(initial.rows, initial.config, strategy);
     return () => { check.abort(); historyCheck.current?.abort();worker.current?.terminate(); clearTimeout(timeout.current); applying.current?.abort(); };
   }, []);
@@ -209,7 +212,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     return () => { document.removeEventListener('keydown', listener); previous?.focus(); };
   }, [resetOpen,transfer]);
 
-  function stop() { worker.current?.terminate(); worker.current = null; clearTimeout(timeout.current); setBusy(false); }
+  function stop() { calculationGeneration.current++; worker.current?.terminate(); worker.current = null; clearTimeout(timeout.current); setBusy(false); }
   function calculate(nextRows = rows, nextConfig = config, strategy, savePrevious = false) {
     stop(); setBusy(true); setError('');
     const snap = signature(nextRows, nextConfig);
@@ -217,7 +220,8 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     try { instance = new Worker(new URL('./pmc-worker.mjs', import.meta.url), { type: 'module' }); }
     catch { setBusy(false); setError('Hesaplama işçisi açılamadı. Tarayıcıyı yenileyip tekrar deneyin.'); return; }
     worker.current = instance;
-    instance.onmessage = ({ data }) => {
+    let incumbent;
+    const finish = data => {
       if (worker.current !== instance) return;
       stop();
       if (currentInputs.current.signature!==snap) return;
@@ -225,11 +229,22 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
         if (strategy) { calculate(nextRows, nextConfig); return; }
         setError(data.error); return;
       }
+      if (!data.result.errors?.length && !data.canApply &&
+          !researchCandidateEligible(data.result.geometryReview,{allowEmpty:true})) {
+        setError('Bağımsız geometri ve izin kontrolü yerleşimi doğrulamadı.');
+        return;
+      }
       if (savePrevious) {
         const latest = currentInputs.current;
         if (latest.signature !== snap) return;
         if (data.result.errors?.length) {
           setError(data.result.errors.join(' '));
+          return;
+        }
+        if (!data.canApply) {
+          if (!data.result.placements.length && researchCandidateEligible(data.result.geometryReview,{allowEmpty:true})) {
+            setResult(data.result);setResultSignature(snap);
+          } else setError('Bağımsız geometri ve izin kontrolü yerleşimi doğrulamadı.');
           return;
         }
         try {
@@ -242,8 +257,19 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
       }
       setResult(data.result); if (!savePrevious) setResultSignature(snap); setSelectedPallet(0); setSelectedItemId(null); setHeightCut(244);
     };
+    instance.onmessage = ({data})=>{
+      if (worker.current!==instance || currentInputs.current.signature!==snap) {
+        if (worker.current===instance) stop();
+        return;
+      }
+      if (data.incumbent) { incumbent=data.incumbent; return; }
+      finish(data);
+    };
     instance.onerror = () => { if (worker.current === instance) { stop(); setError('Hesaplama yüklenemedi. Sayfayı yenileyip yeniden deneyin.'); } };
-    timeout.current = setTimeout(() => { if (worker.current === instance) { stop(); setError('Hesaplama süresi doldu. Daha az parça ile yeniden deneyin.'); } }, 30000);
+    timeout.current = setTimeout(() => { if (worker.current!==instance) return;
+      if (incumbent && currentInputs.current.signature===snap) {
+        finish({result:{...incumbent,optimization:{...incumbent.optimization,termination:'WORKER_TIME_LIMIT'}},canApply:true});
+      } else { stop(); if (currentInputs.current.signature===snap) setError('Hesaplama süresi doldu. Daha az parça ile yeniden deneyin.'); } }, 30000);
     instance.postMessage({ rows: nextRows, config: nextConfig, strategy });
   }
   function moveCargo(item, x) {
@@ -252,6 +278,10 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     const normalized=rows.map(r=>({...r,length:Number(r.length),width:Number(r.width),height:Number(r.height),quantity:Number(r.quantity),weight:r.weight===''||r.weight==null?null:Number(r.weight)}));
     const updated=runLongCargo(normalized,next);
     const geometryReview=validateGeometryPlan({rows:normalized,config:next,result:updated,fresh:true});
+    if (!researchCandidateEligible(geometryReview)) {
+      setError('Konum geometri ve destek kontrolünden geçmedi.');
+      return;
+    }
     setConfig(next);setResult({...updated,geometryReview});setResultSignature(signature(rows,next));
   }
   function updateRow(id, key, value) { setRows(previous => previous.map(row => {

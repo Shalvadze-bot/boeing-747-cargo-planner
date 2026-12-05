@@ -104,14 +104,25 @@ test('input order does not alter stable identity tie-breaks',()=>{
 });
 test('candidate budget preserves a validated incumbent and cancellation is explicit',()=>{
   const rows=[box('a',{width:226.84,length:300.5}),box('b')];
-  const r=runPackingV2(rows,recorded,{candidateBudget:1});
+  const r=runPackingV2(rows,recorded,{candidateBudget:2});
   assert.equal(r.optimization.termination,'CANDIDATE_LIMIT');
   assert.equal(r.optimization.candidatesGenerated,1);
+  assert.equal(r.optimization.searchWork,2);
+  assert.equal(r.optimization.feasibilityProbes,1);
   assert.equal(r.summary.placedCount,1);
   assert.equal(r.geometryReview.checks.footprint.status,'PASS');
+  const measured=runPackingV2(rows,recorded,{candidateBudget:40});
+  assert.ok(measured.optimization.feasibilityProbes>0);
+  assert.ok(measured.optimization.searchWork<=40);
   const controller=new AbortController();
-  controller.abort();
-  const stopped=runPackingV2(rows,recorded,{signal:controller.signal});
+  let incumbent;
+  const interrupted=runPackingV2(rows,recorded,{signal:controller.signal,onIncumbent:result=>{
+    incumbent=result;controller.abort();
+  }});
+  assert.equal(interrupted.optimization.termination,'CANCELLED');
+  assert.deepEqual(interrupted.placements,incumbent.placements);
+  assert.equal(runPackingV2(rows,recorded,{timeBudgetMs:0}).optimization.termination,'TIME_LIMIT');
+  const stopped=runPackingV2(rows,recorded,{signal:AbortSignal.abort()});
   assert.equal(stopped.optimization.termination,'CANCELLED');
   assert.equal(stopped.summary.placedCount,0);
 });
@@ -119,4 +130,31 @@ test('legacy remains dispatcher default and long mode keeps its established engi
   const rows=[box('a',{quantity:2,stackable:true})];
   assert.deepEqual(runPmcEngine(rows,DEFAULT_CONFIG),runPacking(rows,DEFAULT_CONFIG));
   assert.equal(runPmcEngine(rows,{...DEFAULT_CONFIG,longCargo:true}).optimization,undefined);
+});
+
+test('independent review rejects copied pallet corruption and enforces single-layer permissions under ZX-11',()=>{
+  const source=box('cargo',{width:50,length:100,height:60,allowRotation:true});
+  const rows=[source];
+  const result=runPackingV2(rows,{...recorded,geometryProfile:undefined});
+  const check=(values,output)=>validateGeometryPlan({rows:values,config:result.config,result:output,fresh:true});
+  const indexes=result.pallets[0].index;
+  for (const changed of [
+    {...result.placements[0],x:999},
+    {...result.placements[0],w:60},
+    {...result.placements[0],id:'foreign:1'},
+    {...result.placements[0],weight:999},
+  ]) {
+    assert.equal(check(rows,{...result,pallets:[{index:indexes,items:[changed]}]}).checks.physicalPmc.status,'FAIL');
+  }
+  const reviewChanged=(input,fields)=>{
+    const placement={...result.placements[0],...fields};
+    return check([input],{...result,placements:[placement],pallets:[{index:indexes,items:[placement]}]});
+  };
+  assert.equal(reviewChanged({...source,orientationMode:null},{}).checks.orientation.status,'UNKNOWN');
+  assert.equal(reviewChanged({...source,orientationMode:'all'},
+    {orientationFace:'side-width',w:60,l:100,h:50}).checks.orientation.status,'FAIL');
+  assert.equal(reviewChanged({...source,allowRotation:null},{w:100,l:50,rotated:true}).checks.orientation.status,'UNKNOWN');
+  assert.equal(reviewChanged({...source,allowRotation:false},{w:100,l:50,rotated:true}).checks.orientation.status,'FAIL');
+  assert.equal(reviewChanged(source,{z:1e-9}).checks.input.status,'FAIL');
+  assert.equal(reviewChanged(source,{touchedPallets:[0,1]}).checks.physicalPmc.status,'FAIL');
 });

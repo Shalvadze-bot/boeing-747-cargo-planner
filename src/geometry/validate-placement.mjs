@@ -6,7 +6,7 @@ export const ORIENTATION_MODES = Object.freeze(['upright','side-width','side-len
 const { PASS, FAIL, UNKNOWN } = VERDICT;
 const close = (a,b) => Math.abs(a-b)<=NUMERICAL_EPS_MM;
 
-export function measurePlacement(placement, input, ordinal, lengthMm, legacy) {
+export function measurePlacement(placement, input, ordinal, lengthMm, legacy, singleLayer = false) {
   const {orientationFace:face} = placement;
   const {width:w,length:l,height:h} = input;
   // Derive legal sizes from the manifest. The three cached dimensions are
@@ -14,12 +14,16 @@ export function measurePlacement(placement, input, ordinal, lengthMm, legacy) {
   const dimensions = {
     upright:[w,l,h], 'side-width':[h,l,w], 'side-length':[w,h,l],
   };
-  if (!Object.hasOwn(dimensions,face)) return { status:FAIL, code:'ORIENTATION_FACE', box:null };
+  if ((singleLayer && face!=='upright') || !Object.hasOwn(dimensions,face)) return { status:FAIL, code:'ORIENTATION_FACE', box:null };
   const [width,length,height] = dimensions[face].map(cmToMm);
   const cached = [placement.w,placement.l,placement.h].map(cmToMm);
   const base = [width,length,height], turned = [length,width,height];
   const direct = cached.every((value,i)=>close(value,base[i]));
-  const yaw = !direct && cached.every((value,i)=>close(value,turned[i]));
+  const matchesTurn = cached.every((value,i)=>close(value,turned[i]));
+  const yaw = matchesTurn && (!direct || (singleLayer && placement.rotated===true));
+  if (singleLayer && placement.rotated!==undefined && placement.rotated!==yaw) {
+    return {status:FAIL,code:'YAW_METADATA',box:null};
+  }
   if (!direct && !yaw) return { status:FAIL,code:'DIMENSION_MISMATCH',box:null };
   const mode = input.pieceOrientations?.[ordinal] ?? input.orientationMode ?? (legacy?'upright':null);
   const rotation = input.allowRotation ?? (legacy?true:null);
@@ -64,8 +68,8 @@ export function validateSingleLayerCandidate(candidate, source, profile, geometr
     return {status:FAIL,code:'INVALID_CANDIDATE'};
   }
   const wire=Object.fromEntries(['x','y','z','w','l','h'].map(key=>[key,candidate[key]/10]));
-  const measured=measurePlacement({ ...wire,id:candidate.id,palletIndex:0,orientationFace:'upright' },
-    source.row,source.ordinal,profile.deck.nominalMm.value.length,false);
+  const measured=measurePlacement({ ...wire,id:candidate.id,palletIndex:0,orientationFace:'upright',rotated:candidate.yaw===90 },
+    source.row,source.ordinal,profile.deck.nominalMm.value.length,false,true);
   if (measured.status!==PASS) return {status:measured.status,code:measured.code};
   const envelope=measureEnvelope(measured.box,profile,geometry,false);
   if (envelope.edgeViolation) return {status:FAIL,code:'FOOTPRINT'};

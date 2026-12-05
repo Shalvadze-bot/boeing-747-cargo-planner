@@ -1,3 +1,4 @@
+import { isSingleLayerEngine } from './packing/engine-modes.mjs';
 import { validateGeometryPlan, researchCandidateEligible } from './geometry/validate-plan.mjs';
 import { boxRelation } from './geometry/pmc-geometry.mjs';
 import { resolveProfile } from './profiles/aircraft-profiles.mjs';
@@ -231,17 +232,27 @@ export function validatePmcCandidate(rows, config, result) {
   };
 }
 
+function geometryEligibilityErrors(report) {
+  return Object.entries(report.checks).flatMap(([key,check]) => {
+    if (key==='completeness') return [];
+    const requiresPermission=report.placements.length>0 && ['orientation','support'].includes(key);
+    return check.issues.filter(issue=>issue.status==='FAIL' || requiresPermission && issue.status==='UNKNOWN')
+      .map(issue=>issue.message);
+  });
+}
+
 // Compute the independent review for every worker path. The historical AI
 // scoring and tailored legacy restrictions remain available for saved plans.
 export function reviewPmcResult(rows, config, result, fresh = true) {
   const geometryReview = validateGeometryPlan({ rows, config, result, fresh });
   const profile = resolveProfile(config.geometryProfile);
-  if (profile?.kind==='legacy' && config.packingEngine!=='v2') {
-    return { ...validatePmcCandidate(rows,config,result), geometryReview };
+  if (profile?.kind==='legacy' && !isSingleLayerEngine(config.packingEngine)) {
+    const legacy=validatePmcCandidate(rows,config,result);
+    const failures=geometryEligibilityErrors(geometryReview);
+    return {...legacy,valid:legacy.valid&&researchCandidateEligible(geometryReview),
+      errors:[...new Set([...legacy.errors,...failures])],geometryReview};
   }
-  const errors=Object.entries(geometryReview.checks)
-    .filter(([key,check])=>key!=='completeness' && check.status==='FAIL')
-    .flatMap(([,check])=>check.issues.filter(issue=>issue.status==='FAIL').map(issue=>issue.message));
+  const errors=geometryEligibilityErrors(geometryReview);
   const valid=researchCandidateEligible(geometryReview) && !(result?.errors?.length);
   const byId=new Map(rows.map(row=>[row.id,row]));
   const verified=new Set(geometryReview.placements.map(box=>box.id));

@@ -1,3 +1,5 @@
+import { isSingleLayerEngine } from '../packing/engine-modes.mjs';
+import { indexPalletMembers, matchesPalletMembers } from './pallet-membership.mjs';
 import { positionGeometry, profileRef, resolveProfile, TC_MCZ_RECORDED } from '../profiles/aircraft-profiles.mjs';
 import { boxRelation, geometricSupport, NUMERICAL_EPS_MM } from './pmc-geometry.mjs';
 import { measureEnvelope, measurePlacement, ORIENTATION_MODES } from './validate-placement.mjs';
@@ -102,7 +104,7 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
   const profile=resolveProfile(config.geometryProfile);
   const legacy=profile?.kind==='legacy';
   const longCargo=config.longCargo===true;
-  const singleLayer=config.packingEngine==='v2';
+  const singleLayer=isSingleLayerEngine(config.packingEngine);
   const expected=inventory(rows,flag);
   const groups=new Map(), details=new Map(), seen=new Map(), declared=new Set();
   const report={version:1,unit:'mm',profile:profile?profileRef(profile):null,scenario:longCargo?'LONG_CARGO_CONDITIONAL':'STANDARD',
@@ -125,7 +127,7 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
       (configured!==undefined && resolveProfile(configured)!==profile) ||
       (!legacy && (stamped===undefined || configured===undefined)) ||
       (result?.config && (Boolean(result.config.longCargo)!==longCargo || Boolean(result.config.mirrored)!==Boolean(config.mirrored) ||
-        (result.config.packingEngine==='v2')!==singleLayer))) {
+        (singleLayer || isSingleLayerEngine(result.config.packingEngine)) && result.config.packingEngine!==config.packingEngine))) {
     fail('profile','PROFILE_MISMATCH','Geometri profili, mod, ayna yönü veya revizyonu uyuşmuyor.');
   }
   const max=config.maxPallets??6;
@@ -141,6 +143,12 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
     const index=pallet?.index;
     if (!Number.isInteger(index)||index<0||index>=max||declared.has(index)) fail('physicalPmc','PALLET_ID','Fiziksel PMC kimliği tekrarlı veya geçersiz.',{palletIndex:index});
     else declared.add(index);
+  }
+  const members=indexPalletMembers(placed);
+  for (const pallet of pallets) {
+    if (!matchesPalletMembers(pallet?.items,members.get(pallet?.index)??[])) {
+      fail('physicalPmc','PALLET_ITEMS_MISMATCH','PMC parça listesi ana yerleşim kaydıyla uyuşmuyor.',{palletIndex:pallet?.index});
+    }
   }
   const lengthMm=profile?.deck.nominalMm.value.length;
   const claim=(id,disposition)=>{
@@ -160,7 +168,7 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
       continue;
     }
     const original=expected.get(id);
-    if (singleLayer && placement.z>NUMERICAL_EPS_MM/10) {
+    if (singleLayer && placement.z!==0) {
       fail('input','V2_LAYER','V2 araştırma planında üst katman kullanılamaz.',{id});
     }
     if ((placement.rowId!=null&&placement.rowId!==original.row.id) ||
@@ -170,7 +178,20 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
       continue;
     }
     if (!profile) continue;
-    const measured=measurePlacement(placement,original.row,original.ordinal,lengthMm,legacy);
+    const touched=placement.touchedPallets;
+    const legacyAdjacency=legacy && !singleLayer && !longCargo && config.allowOverhang===true;
+    const crossesDeck=legacyAdjacency && placement.y+placement.l>(index+1)*lengthMm/10+(profile.deck.edgeMm.value+NUMERICAL_EPS_MM)/10;
+    const expectedTouched=crossesDeck?[index,index+1]:[index];
+    if ((touched!==undefined || singleLayer || crossesDeck) &&
+        (!Array.isArray(touched) || touched.length!==expectedTouched.length ||
+          expectedTouched.some((member,i)=>touched[i]!==member || !declared.has(member)))) {
+      fail('physicalPmc','PALLET_MEMBERSHIP','Parçanın fiziksel PMC üyeliği geçersiz.',{id});
+    }
+    if (placement.weight!=null && placement.weight!==original.row.weight ||
+        singleLayer && ((placement.weight??null)!==(original.row.weight??null) || placement.rowId!==original.row.id)) {
+      fail('input','PLACEMENT_MANIFEST','Parça kimliği veya ağırlığı kaynak kaydıyla uyuşmuyor.',{id});
+    }
+    const measured=measurePlacement(placement,original.row,original.ordinal,lengthMm,legacy&&!singleLayer,singleLayer);
     if (measured.status!==PASS) flag('orientation',measured.status,measured.code,
       measured.status===UNKNOWN?'Yerleştirilen parçanın yön izni bilinmiyor.':'Yerleşim ölçüsü veya yönü özgün yük girdisiyle uyuşmuyor.',{id});
     if (!measured.box) continue;
@@ -184,6 +205,9 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
       longCargo||legacyException?'Standart 85 mm zarfı aşılıyor. Bu yerleşim ayrı bir taşma senaryosu.':'Parça bir veya daha fazla 85 mm kenar bölgesine giriyor.',{id});
     if (outsidePhysical) flag('adjacency',longCargo||legacyException?UNKNOWN:FAIL,'ADJACENT_OCCUPANCY',
       longCargo||legacyException?'Komşu işgali şematik ve teknik doğrulama bekliyor.':'Standart parça fiziksel PMC dışına taşıyor.',{id});
+    if (singleLayer && geometry?.contour?.roof && contourStatus===UNKNOWN) {
+      fail('researchContour','MODEL_ROOF_UNRESOLVED','Seçili hesap konturu parçanın tamamı için değerlendirilemedi.',{id});
+    }
     if (contourStatus!==PASS) flag('researchContour',contourStatus,contourStatus===FAIL?'ROOF_EXCEEDED':'ROOF_UNRESOLVED',
       contourStatus===FAIL?'Parça seçili konturun en düşük tavanını aşıyor.':'Parçanın tamamı için uygulanabilir hesap konturu bilinmiyor.',{id});
     if (geometry?.family==='RR') unknown('actualContour','RR_HEIGHT_CONFLICT','RR üst yükseklik etiketleri 2150 ve 2200 mm olarak çelişiyor.',{id});
@@ -193,7 +217,14 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
       standardFootprint:edgeViolation?FAIL:PASS,researchContour:contourStatus});
   }
 
-  for (const item of unplaced) claim(item?.id,item?.disposition==='HELD'?'HELD':'UNPLACED');
+  for (const item of unplaced) {
+    const held=item?.disposition==='HELD';
+    if (!claim(item?.id,held?'HELD':'UNPLACED') || !singleLayer) continue;
+    const {row,ordinal}=expected.get(item.id);
+    if (held!==(row.pieceOrientations?.[ordinal]==null && row.orientationMode==null)) {
+      fail('accounting','PERMISSION_DISPOSITION','Parçanın bekleme durumu kaynak yön izniyle uyuşmuyor.',{id:item.id});
+    }
+  }
   const counts={requested:expected.size,placed:0,unplaced:0,held:0,missing:0,physicalPmcs:groups.size};
   for (const id of expected.keys()) {
     switch (seen.get(id)) {
@@ -226,7 +257,8 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
 
 // Incomplete candidates can still be compared as previews. Known geometry
 // failures, stale results and unresolved permissions cannot be applied.
-export function researchCandidateEligible(report) {
-  return report.placements.length>0 && Object.entries(report.checks).every(([key,check])=>
-    key==='completeness' || (check.status!==FAIL && (!['orientation','support'].includes(key) || check.status===PASS)));
+export function researchCandidateEligible(report, {allowEmpty=false}={}) {
+  const hasPlacements=report.placements.length>0;
+  return (hasPlacements || allowEmpty) && Object.entries(report.checks).every(([key,check])=>
+    key==='completeness' || (check.status!==FAIL && (!hasPlacements || !['orientation','support'].includes(key) || check.status===PASS)));
 }

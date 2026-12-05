@@ -1,7 +1,9 @@
 import { legacyPalletGlobalY, mmToCm } from '../geometry/coordinates.mjs';
 import { NUMERICAL_EPS_MM, roofTransitions } from '../geometry/pmc-geometry.mjs';
 import { validateSingleLayerCandidate } from '../geometry/validate-placement.mjs';
-import { validateGeometryPlan } from '../geometry/validate-plan.mjs';
+import { indexPalletMembers } from '../geometry/pallet-membership.mjs';
+import { createSearchBudget } from './search-budget.mjs';
+import { researchCandidateEligible, validateGeometryPlan } from '../geometry/validate-plan.mjs';
 import { profileRef, resolveProfile, positionGeometry } from '../profiles/aircraft-profiles.mjs';
 import { strategyOrder } from '../pmc-search-strategies.mjs';
 import { boxRect, rectArea, subtractRectangle, usableFootprint } from './maximal-space.mjs';
@@ -28,9 +30,10 @@ function possibleOrigins(rect,shape,roof,width,mirrored) {
   };
 }
 
-function* candidates(item, pallet, roof, width, mirrored) {
+function* candidates(item, pallet, roof, width, mirrored, budget) {
   const seen=new Set();
   for(const rect of pallet.free) for(const shape of item.orientations) {
+    if(!budget.spend('probes')) return;
     if(!fitsSize(rect,shape)) continue;
     const {xs,ys}=possibleOrigins(rect,shape,roof,width,mirrored);
     for(const y of ys) for(const x of xs) {
@@ -42,19 +45,30 @@ function* candidates(item, pallet, roof, width, mirrored) {
   }
 }
 
-function sortingStarts(items, footprint, geometry, profile, includeHeavyFirst, hint) {
+function sortingStarts(items, footprint, geometry, profile, includeHeavyFirst, hint, budget) {
   const width=profile.deck.nominalMm.value.width, roof=geometry.contour?.roof;
-  const feasible=new Map(items.map(item=>[item.id,item.orientations.filter(shape=>{
-    if(!fitsSize(footprint,shape)) return false;
-    const {xs,ys}=possibleOrigins(footprint,shape,roof,width,geometry.mirrored);
-    return xs.some(x=>ys.some(y=>validateSingleLayerCandidate({id:item.id,x,y,z:0,...shape},item,profile,geometry,[]).eligible));
-  }).length]));
+  const feasible=new Map();
+  // Give the feasibility-based ordering a bounded share of the shared search budget.
+  const probeCap=budget.remaining()>=20 ? Math.floor(budget.remaining()/4) : 0;
+  for (const item of [...items].sort((a,b)=>stableId(a.id,b.id))) {
+    let count=0;
+    for (const shape of item.orientations) {
+      if (budget.probes>=probeCap || !budget.spend('probes')) break;
+      if (!fitsSize(footprint,shape)) continue;
+      const {xs,ys}=possibleOrigins(footprint,shape,roof,width,geometry.mirrored);
+      const fits=xs.some(x=>ys.some(y=>budget.probes<probeCap && budget.spend('probes') &&
+        validateSingleLayerCandidate({id:item.id,x,y,z:0,...shape},item,profile,geometry,[]).eligible));
+      if (fits) count++;
+    }
+    feasible.set(item.id,budget.probes>=probeCap ? item.orientations.length : count);
+    if (budget.check()) break;
+  }
   const modes=[
     ['area',(a,b)=>b.area-a.area],
     ['volume',(a,b)=>b.volume-a.volume],
     ['height',(a,b)=>b.h-a.h],
     ['longest',(a,b)=>Math.max(b.w,b.l)-Math.max(a.w,a.l)],
-    ['fewest-orientations',(a,b)=>feasible.get(a.id)-feasible.get(b.id)||b.area-a.area],
+    ['fewest-orientations',(a,b)=>(feasible.get(a.id)??a.orientations.length)-(feasible.get(b.id)??b.orientations.length)||b.area-a.area],
   ];
   if (includeHeavyFirst && items.every(item=>Number.isFinite(item.row.weight))) {
     modes.push(['heavy-first-experimental',(a,b)=>b.row.weight-a.row.weight||b.area-a.area]);
@@ -84,7 +98,7 @@ function scorePlacement(free,next,roofMargin,index,box,policy,previousFree) {
 }
 
 function search(start, context, budget, policy) {
-  const {profile,geometry,footprint,maxPallets,signal}=context;
+  const {profile,geometry,footprint,maxPallets}=context;
   const roof=geometry.contour?.roof, width=profile.deck.nominalMm.value.width;
   const [strategy,items]=start;
   const pallets=[], missed=[], placements=[];
@@ -96,16 +110,16 @@ function search(start, context, budget, policy) {
     const available=pallets.length<maxPallets?[...pallets,freshPallet()]:pallets;
     for(const [index,pallet] of available.entries()) {
       if(index===pallets.length && best) break;
-      for(const box of candidates(item,pallet,roof,width,geometry.mirrored)) {
-        if(signal?.aborted) {stopped='CANCELLED';break;}
-        if(budget.generated>=budget.limit) {stopped='CANDIDATE_LIMIT';break;}
-        budget.generated++;
+      for(const box of candidates(item,pallet,roof,width,geometry.mirrored,budget)) {
+        if(!budget.spend('generated')) break;
+        budget.collisionQueries++;
         const finding=validateSingleLayerCandidate(box,item,profile,geometry,pallet.boxes);
         if(!finding.eligible) {budget.rejected++;continue;}
         const free=subtractRectangle(pallet.free,boxRect(box));
         const score=scorePlacement(free,next,finding.roofMarginMm,index,box,policy,pallet.free);
         if(!best||compareScore(score,best.score)<0) best={box,pallet,index,free,score,finding};
       }
+      stopped=budget.check();
       if(stopped) break;
     }
     if(best && stopped!=='CANCELLED'){
@@ -138,7 +152,7 @@ function convertPlan(layout,context,held,requested) {
   const unplaced=layout.missed.map(({item,stopped})=>({id:item.id,rowId:item.row.id,name:item.row.name??item.row.id,
     quantity:1,reason:stopped?'Arama bütçesi veya iptal nedeniyle kalan adaylar incelenmedi.':
       'İzinli tek katman konumları, kontur ve PMC sınırı içinde yer bulunamadı.'}));
-  const pallets=layout.pallets.map((_,index)=>({index,items:placements.filter(box=>box.palletIndex===index)}));
+  const pallets=[...indexPalletMembers(placements)].sort(([a],[b])=>a-b).map(([index,items])=>({index,items}));
   const summary={requestedCount:requested,placedCount:placements.length,unplacedCount:unplaced.length,heldCount:held.length,
     palletCount:pallets.length,physicalPmcCount:pallets.length,overhangCount:0,
     volumeM3:placements.reduce((sum,b)=>sum+b.w*b.l*b.h/1e6,0),
@@ -151,9 +165,6 @@ function convertPlan(layout,context,held,requested) {
   return result;
 }
 
-function eligiblePlan(result) {
-  return Object.entries(result.geometryReview.checks).every(([key,check])=>key==='completeness'||check.status!=='FAIL');
-}
 function better(layout, incumbent) {
   if (!incumbent) return true;
   const count=layout.placements.length-incumbent.placements.length;
@@ -163,7 +174,7 @@ function better(layout, incumbent) {
   return (count||pallets||(Math.abs(margin)>EPS?margin:0)||layout.usefulResidualMm2-incumbent.usefulResidualMm2)>0;
 }
 
-export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE_BUDGET,signal,includeHeavyFirst=false,hint}={}) {
+export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE_BUDGET,signal,includeHeavyFirst=false,hint,timeBudgetMs=Infinity,onIncumbent}={}) {
   const started=performance.now();
   const profile=resolveProfile(config.geometryProfile);
   const maxPallets=config.maxPallets??6;
@@ -187,17 +198,21 @@ export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE
   const footprint=usableFootprint(profile.deck);
   const geometry=positionGeometry(profile,undefined,config.mirrored===true);
   const context={profile,geometry,footprint,maxPallets,signal,rows,config:normalized};
-  const budget={limit:candidateBudget,generated:0,rejected:0};
+  const budget=createSearchBudget(candidateBudget,{signal,deadline:started+timeBudgetMs});
   let best, result, iterations=0, evaluated=0, invalidLayouts=0, termination='COMPLETED_STARTS';
-  const starts=signal?.aborted?[]:sortingStarts(pieces,footprint,geometry,profile,includeHeavyFirst,hint);
-  if(signal?.aborted) termination='CANCELLED';
+  const starts=budget.check()?[]:sortingStarts(pieces,footprint,geometry,profile,includeHeavyFirst,hint,budget);
+  if(budget.check()) termination=budget.stopped;
   for (const [start,policy] of starts.flatMap(entry=>[[entry,'residual'],[entry,'cavity']])) {
-    if(signal?.aborted) {termination='CANCELLED';break;}
+    if(budget.check()) {termination=budget.stopped;break;}
     const layout=search(start,context,budget,policy);
     evaluated++;
     if(better(layout,best)) {
       const reviewed=convertPlan(layout,context,held,requested);
-      if(eligiblePlan(reviewed)) {best=layout;result=reviewed;}
+      if(researchCandidateEligible(reviewed.geometryReview,{allowEmpty:true})) {
+        best=layout;result=reviewed;
+        if (reviewed.placements.length) onIncumbent?.({...reviewed,optimization:{...base,
+          sortingStrategy:layout.strategy,fitPolicy:layout.policy,termination:'INCUMBENT'}});
+      }
       else invalidLayouts++;
     }
     if(layout.stopped) {termination=layout.stopped;break;}
@@ -210,6 +225,7 @@ export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE
   }
   return {...result,optimization:{...base,sortingStrategy:best?.strategy??null,fitPolicy:best?.policy??null,
     candidatesGenerated:budget.generated,candidatesRejected:budget.rejected,
+    feasibilityProbes:budget.probes,collisionQueries:budget.collisionQueries,searchWork:budget.generated+budget.probes,
     iterationsCompleted:iterations,startsEvaluated:evaluated,invalidLayouts,
     minimumContourMm:best?.minimumContourMm??null,usefulResidualMm2:best?.usefulResidualMm2??0,
     termination,runtimeMs:performance.now()-started}};

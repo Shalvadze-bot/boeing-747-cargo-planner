@@ -1,12 +1,14 @@
 import { resolveProfile } from './profiles/aircraft-profiles.mjs';
-import { validateGeometryPlan } from './geometry/validate-plan.mjs';
+import { isSingleLayerEngine } from './packing/engine-modes.mjs';
+import { indexPalletMembers, matchesPalletMembers } from './geometry/pallet-membership.mjs';
+import { researchCandidateEligible, validateGeometryPlan } from './geometry/validate-plan.mjs';
 import { normalizePmcInput } from './pmc-search-strategies.mjs';
 import { LEGACY_PMC_CM as PMC } from './geometry/pmc-geometry.mjs';
 import { legacyPalletLocalY } from './geometry/coordinates.mjs';
 import {slots, place} from './engine.mjs';
 
 export function preparePmcTransfer(result, input) {
-  if (result?.config?.packingEngine==='v2' || result?.optimization?.engineVersion) {
+  if (isSingleLayerEngine(result?.config?.packingEngine) || result?.optimization?.engineVersion) {
     throw new Error('V2 araştırma planı uçak pozisyonlarına aktarım için doğrulanmadı.');
   }
   if (resolveProfile(result?.config?.geometryProfile)?.kind!=='legacy' ||
@@ -19,11 +21,16 @@ export function preparePmcTransfer(result, input) {
   if (input) {
     const {rows,config}=normalizePmcInput(input.rows,input.config);
     const review=validateGeometryPlan({rows,config,result,fresh:true});
-    if (Object.entries(review.checks).some(([key,check])=>key!=='completeness'&&check.status==='FAIL')) {
+    if (!researchCandidateEligible(review)) {
       throw new Error('Bağımsız geometri kontrolü yerleşimi doğrulayamadı. Uçak aktarımı durduruldu.');
     }
   }
-  return result.pallets.filter(p => p.items.length).map(p => ({
+  const members=indexPalletMembers(result.placements);
+  if (result.pallets.length!==members.size || new Set(result.pallets.map(p=>p.index)).size!==members.size ||
+      result.pallets.some(p=>!members.has(p.index) || !matchesPalletMembers(p.items,members.get(p.index)))) {
+    throw new Error('PMC parça listesi ana yerleşim kaydıyla uyuşmuyor.');
+  }
+  return result.pallets.map(p=>({...p,items:members.get(p.index)})).map(p => ({
     index:p.index, knownWeight:p.items.reduce((sum,item)=>sum+(item.weight??0),0),
     unknownWeight:p.items.some(item=>item.weight==null),
     items:p.items.map(item=>({...item,y:legacyPalletLocalY(item.y,p.index,PMC.length)})),
