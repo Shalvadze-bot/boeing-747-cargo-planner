@@ -1,0 +1,9 @@
+# VCS temelli tek katman puanlaması
+
+Araya, Guerrero ve Nuñez (2017), *VCS: A new heuristic function for selecting boxes in the single container loading problem*, Computers & Operations Research 82, s. 27–35, doi:10.1016/j.cor.2017.01.002, özellikle §§3–5.1 ve Algoritma 3–5.
+
+Makale, tek bir üç boyutlu konteyneri doldururken olası blokları sıralar. En büyük boş küboidlerin örtüsü aday üretimine yardım eder. Blok komşularının ve gerçek konteyner duvarlarının örttüğü yüzey alanının toplam blok yüzey alanına bölümü CS oranını verir. Temel işlev, bloktaki kutu hacmi ile CS üzeri alfa çarpımıdır. Genişletilmiş işlev, normal yöndeki uzaklığa bağlı sözde örtüşmeyi, öngörülen boş hacim oranını ve bloktaki kutu adedini ekler. Bu işlevler makalede açgözlü tamamlama içeren demet aramasıyla değerlendirilir.
+
+Bu uygulama, tek paketin taban izdüşümündeki dört kenarın temas uzunluğunu kullanır. Karşı karşıya gelen kenarların ortak aralığı mm cinsinden hesaplanır. Yalnız köşede değen çiftlerin ortak uzunluğu sıfırdır. Aynı kenardaki temas aralıkları birleştirilir. Yükseklik boyunca yüzlerin ortak aralığı olmalıdır. Birleşik puan, paket teması ve ağırlıklandırılmış kullanılabilir taban sınırı temasının toplamının paket çevresine bölümüdür. Sınır ağırlığı deneysel olarak 0,25 veya 0'dır. Tabana ait 85 mm sınırı çizgisel model girdisidir. Fiziksel kısıtlama yüzeyleri UNKNOWN olarak kalır. Boş alan dikdörtgenlerinin kenarları temas puanına girmez.
+
+Adaylar önce geometri ve izin denetiminden geçer. VCS seçeneği, kalan uygun dikdörtgene, en büyük boş dikdörtgene, boş dikdörtgen adedine ve model tavan açıklığına göre eşdeğer adaylar arasında boyutsuz temas puanını kullanır. Eşitlikte PMC ve koordinat sırası sonucu belirler. V2.1'in kalan alan ve boşluk uyumu politikaları da çalışmaya devam eder. Yüksek temas, mekanik stabilite veya sabitleme için kanıt sağlamaz.
