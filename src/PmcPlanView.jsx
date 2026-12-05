@@ -1,5 +1,7 @@
 import React from 'react';
-import { PMC } from './pmc-engine.mjs';
+import { LEGACY_PMC_CM as PMC } from './geometry/pmc-geometry.mjs';
+import { legacyPalletLocalY } from './geometry/coordinates.mjs';
+import { resolveProfile } from './profiles/aircraft-profiles.mjs';
 import { balanceProfile, measurePmcBalance } from './pmc-long-balance.mjs';
 import { modelCapacity } from './pmc-ai-validation.mjs';
 import PmcScene from './PmcScene';
@@ -61,11 +63,13 @@ export function PmcPlacementDetails({ result, pallet, itemId, onItem }) {
   const parts = result.placements.filter(p => p.palletIndex === active);
   if (active === undefined || !group) return null;
   const mirrored = !!result.config?.mirrored;
-  const boxes = parts.map(item => ({ ...item,y:item.y-active*PMC.length,item:{row:{weight:item.weight}} }));
-  const capacity = modelCapacity(boxes,mirrored);
+  const boxes = parts.map(item => ({ ...item,y:legacyPalletLocalY(item.y,active,PMC.length),item:{row:{weight:item.weight}} }));
+  const legacy=resolveProfile(result.config?.geometryProfile)?.kind==='legacy';
+  const capacity = legacy?modelCapacity(boxes,mirrored):null;
   const balance = measurePmcBalance(boxes,balanceProfile(result.config?.pmcBalance));
   const weight = parts.reduce((sum,item) => sum + (item.weight??0),0);
-  const matched = selected?.supportIds ?? (selected?.supportId ? [selected.supportId] : []);
+  const independent=result.geometryReview?.placements.find(box=>box.id===selected?.id);
+  const matched = independent?.support?.supportIds ?? (legacy ? selected?.supportIds ?? [] : []);
   const warnings = [
     ...(selected?.reviewRequired ? ['Şematik taşma ve destek teknik inceleme gerektirir.'] : []),
     ...(balance.status === 'outside' ? ['Girilen ağırlık veya denge sınırı aşıldı.'] : []),
@@ -84,12 +88,14 @@ export function PmcPlacementDetails({ result, pallet, itemId, onItem }) {
       {selected && <div><dt>Yerleşim ölçüsü (G × U × Y)</dt><dd>{fmt(selected.w)} × {fmt(selected.l)} × {fmt(selected.h)} cm</dd></div>}
       <div><dt>{selected?'Ağırlık':'Bilinen PMC yükü'}</dt><dd>{selected ? selected.weight == null ? 'Bilinmiyor' : fmt(selected.weight)+' kg' : fmt(weight)+' kg'}</dd></div>
       {selected && <div><dt>Yön / dönüş</dt><dd>{orientation[selected.orientationFace]??'Model yönü'} · {selected.rotated?'90°':'0°'}</dd></div>}
+      {independent&&<div><dt>En yakın kenar / tavan farkı</dt>
+        <dd>{fmt(Math.min(...Object.values(independent.marginsMm)),2)} mm / {independent.roofMarginMm===null?'Belirsiz':fmt(independent.roofMarginMm,2)+' mm'}</dd></div>}
       <div><dt>Atanan PMC</dt><dd>{port(active)}</dd></div>
       <div><dt>Uçak pozisyonu</dt><dd>Bu PMC planında atanmamış</dd></div>
       {selected && <div><dt>İstif ve destek</dt><dd>{selected.z ? 'Destek: '+(matched.length?matched.join(', '):'doğrulanmadı') : 'PMC tabanı'}
         {' · '}{selected.stackable?'Üstü destek için izinli':'Üstüne yük konamaz'}</dd></div>}
       <div><dt>Tahmini PMC CG (X / Y / Z)</dt><dd>{balance.cg ? [balance.cg.x,balance.cg.y,balance.cg.z].map(n=>fmt(n)).join(' / ')+' cm' : 'Veri eksik'}</dd></div>
-      <div><dt>Modelde kalan hacim / taban</dt><dd>{fmt(capacity.remainingM3,2)} m³ / {fmt(capacity.remainingDeckM2,2)} m²</dd></div>
+      <div><dt>Modelde kalan hacim / taban</dt><dd>{capacity?`${fmt(capacity.remainingM3,2)} m³ / ${fmt(capacity.remainingDeckM2,2)} m²`:'Belirsiz'}</dd></div>
     </dl>
     {warnings.length>0 && <p className="placement-warning">{warnings.join(' ')}</p>}
     <small>Şematik boş hacim, ek bir parçanın sığacağını veya uçuşa uygunluğu göstermez.</small>
@@ -102,5 +108,5 @@ export function PmcPlanView({ view,result,pallet,itemId,onItem,onPallet,...optio
     placementAction={options.placementAction}/> :
     <PmcScene placements={result.placements} palletCount={Math.max(1,result.pallets.length)} selectedPallet={pallet}
       selectedItemId={itemId} onSelectItem={onItem} onSelectPallet={onPallet}
-      mirrorContour={!!result.config?.mirrored} {...options}/>;
+      mirrorContour={!!result.config?.mirrored} geometryProfile={result.config?.geometryProfile} review={result.geometryReview} {...options}/>;
 }

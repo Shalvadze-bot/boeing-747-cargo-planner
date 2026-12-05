@@ -1,20 +1,35 @@
-import {PMC} from './pmc-engine.mjs';
+import { resolveProfile } from './profiles/aircraft-profiles.mjs';
+import { validateGeometryPlan } from './geometry/validate-plan.mjs';
+import { normalizePmcInput } from './pmc-search-strategies.mjs';
+import { LEGACY_PMC_CM as PMC } from './geometry/pmc-geometry.mjs';
+import { legacyPalletLocalY } from './geometry/coordinates.mjs';
 import {slots, place} from './engine.mjs';
 
-export function preparePmcTransfer(result) {
+export function preparePmcTransfer(result, input) {
+  if (resolveProfile(result?.config?.geometryProfile)?.kind!=='legacy' ||
+      resolveProfile(result?.geometryProfile)?.kind!=='legacy') {
+    throw new Error('TC-MCZ araştırma yerleşimi uçak pozisyonlarına aktarım için doğrulanmadı.');
+  }
   if (result?.config?.longCargo) throw new Error('Uzun yük test senaryosu gerçek uçak pozisyonlarına aktarılmaz; teknik eşleme ve doğrulama bekleniyor.');
   if (!result || result.errors?.length || !result.placements?.length) throw new Error('Önce geçerli bir PMC yerleşimi hesaplayın.');
   if (result.placements.some(p => p.overhangCm > 0 || p.touchedPallets?.length > 1)) throw new Error('Komşu palete taşan yükler bağımsız uçak pozisyonlarına aktarılamaz. Taşmayı kapatıp yeniden hesaplayın.');
+  if (input) {
+    const {rows,config}=normalizePmcInput(input.rows,input.config);
+    const review=validateGeometryPlan({rows,config,result,fresh:true});
+    if (Object.entries(review.checks).some(([key,check])=>key!=='completeness'&&check.status==='FAIL')) {
+      throw new Error('Bağımsız geometri kontrolü yerleşimi doğrulayamadı. Uçak aktarımı durduruldu.');
+    }
+  }
   return result.pallets.filter(p => p.items.length).map(p => ({
     index:p.index, knownWeight:p.items.reduce((sum,item)=>sum+(item.weight??0),0),
     unknownWeight:p.items.some(item=>item.weight==null),
-    items:p.items.map(item=>({...item,y:item.y-p.index*PMC.length})),
+    items:p.items.map(item=>({...item,y:legacyPalletLocalY(item.y,p.index,PMC.length)})),
     height:Math.max(1,...p.items.map(item=>item.z+item.h)),
   }));
 }
 
-export function importPmcPallets({cargo,plan,locked=[],result,weights}) {
-  const pallets=preparePmcTransfer(result);
+export function importPmcPallets({cargo,plan,locked=[],result,weights,input}) {
+  const pallets=preparePmcTransfer(result,input);
   const sourceKey=JSON.stringify({config:result.config,placements:result.placements});
   if(cargo.some(item=>item.pmc?.sourceKey===sourceKey)) throw new Error('Bu PMC hesaplaması zaten uçak yük listesinde. Mevcut PMC paletlerini seçin.');
   if(weights.length!==pallets.length || weights.some((w,i)=>!Number.isFinite(Number(w)) || Number(w)<=0 || Number(w)<pallets[i].knownWeight)) throw new Error('Her palet için bilinen yük ağırlığından az olmayan, sıfırdan büyük brüt ağırlık girin.');

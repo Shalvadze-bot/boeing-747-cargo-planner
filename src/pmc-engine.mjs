@@ -1,3 +1,6 @@
+import { LEGACY_PMC_CM, legacyContourHeightCm, geometricSupport, minimumRoofHeight } from './geometry/pmc-geometry.mjs';
+import { legacyBoxToMm, mmToCm } from './geometry/coordinates.mjs';
+import { resolveProfile, profileRef } from './profiles/aircraft-profiles.mjs';
 import { strategyOrder, strategyOrientations } from './pmc-search-strategies.mjs';
 
 /** Upright-box heuristic simulator. All dimensions and world coordinates are cm.
@@ -7,7 +10,7 @@ import { strategyOrder, strategyOrientations } from './pmc-search-strategies.mjs
  * y is global: pallet p starts at p * PMC.length. Overhang is forward-only.
  * Heuristic output is feasible under this simplified model, not an optimum or load approval.
  */
-export const PMC = Object.freeze({width:243.84,length:317.5,margin:8.5,usableWidth:226.84,usableLength:300.5,maxHeight:243.84,shoulderX:100.33,lowHeight:104.14});
+export const PMC = LEGACY_PMC_CM;
 export const DEFAULT_CONFIG = Object.freeze({maxPallets:6,mirrored:false,allowOverhang:false,maxOverhangCm:null,minOverhangHeightCm:null});
 export const SAMPLE_CARGO = Object.freeze([
   {id:'a',name:'Koli A',length:100,width:70,height:60,quantity:8,weight:25,stackable:true,allowRotation:true,color:'#f4c44e'},
@@ -16,7 +19,7 @@ export const SAMPLE_CARGO = Object.freeze([
 ]);
 const EPS=1e-6, COLORS=['#f4c44e','#60a5fa','#c084fc','#34d399','#fb7185','#fb923c'];
 const PROFILE=Object.freeze({name:'ZX-11',source:'Kullanıcının sağladığı kontur görseli: 96 / 39,5 / 56,5 / 41 inç',status:'Doğrulanmamış simülasyon geometrisi; sertifikalı operasyon limiti değildir.',points:[[0,243.84],[100.33,243.84],[243.84,104.14]]});
-export function contourHeight(x,mirrored=false){const t=mirrored?PMC.width-x:x;return t<=PMC.shoulderX?PMC.maxHeight:PMC.maxHeight-(t-PMC.shoulderX)*(PMC.maxHeight-PMC.lowHeight)/(PMC.width-PMC.shoulderX);}
+export const contourHeight = legacyContourHeightCm;
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const between=(a,b)=>a<=b+EPS;
 const overlaps=(a,b)=>a.x<b.x+b.w-EPS&&a.x+a.w>b.x+EPS&&a.y<b.y+b.l-EPS&&a.y+a.l>b.y+EPS&&a.z<b.z+b.h-EPS&&a.z+a.h>b.z+EPS;
@@ -33,7 +36,7 @@ export function orientations(r) {
  return variants.filter(([w,l,h])=>{const k=`${w}:${l}:${h}`;if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>a[2]-b[2]);
 }
 const unique=a=>[...new Set(a.map(n=>Math.round(n*1e6)/1e6))];
-function validate(rows,config){
+function validate(rows,config,research){
  const errors=[], c={...DEFAULT_CONFIG,...config};
  if(!Number.isInteger(c.maxPallets)||c.maxPallets<1||c.maxPallets>30)errors.push('Palet sınırı 1–30 arasında tam sayı olmalı.');
  for(const k of ['mirrored','allowOverhang'])if(typeof c[k]!=='boolean')errors.push(`${k}: doğru/yanlış değeri gerekli.`);
@@ -51,7 +54,7 @@ function validate(rows,config){
  if(r.orientationMode!=null&&!ORIENTATION_MODES.includes(r.orientationMode))errors.push(`${i+1}. satır: yön izni geçersiz.`);
  if(r.pieceOrientations!=null && (typeof r.pieceOrientations!=='object'||Array.isArray(r.pieceOrientations)||Object.entries(r.pieceOrientations).some(([i,v])=>!/^\d+$/.test(i)||+i<1||+i>200||!ORIENTATION_MODES.includes(v)))) errors.push(`${i+1}. satır: parça yön izni geçersiz.`);
  for(const k of ['stackable','allowRotation'])if(r[k]!=null&&typeof r[k]!=='boolean')errors.push(`${i+1}. satır ${k}: doğru/yanlış değeri gerekli.`);
- normalized.push({...r,id,name:String(r.name||`Yük ${i+1}`),stackable:r.stackable??true,allowRotation:r.allowRotation??true,color:r.color||COLORS[i%COLORS.length]});
+ normalized.push({...r,id,name:String(r.name||`Yük ${i+1}`),stackable:r.stackable??!research,allowRotation:r.allowRotation??!research,color:r.color||COLORS[i%COLORS.length]});
  });
  if(count>200)errors.push('Bu etkileşimli prototip tek hesapta en fazla 200 parça destekler.');
  return {errors,c,rows:normalized};
@@ -62,19 +65,8 @@ function validate(rows,config){
  * cannot be mistaken for complete support by an area sum or corner-only test.
  */
 export function supportCoverage(box, placements) {
- const contacts=placements.filter(b=>b.stackable&&Math.abs(b.z+b.h-box.z)<=EPS&&box.x<b.x+b.w-EPS&&box.x+box.w>b.x+EPS&&box.y<b.y+b.l-EPS&&box.y+box.l>b.y+EPS)
-  .map(b=>({id:b.id,x0:Math.max(box.x,b.x),x1:Math.min(box.x+box.w,b.x+b.w),y0:Math.max(box.y,b.y),y1:Math.min(box.y+box.l,b.y+b.l)}))
-  .filter(r=>r.x1-r.x0>EPS&&r.y1-r.y0>EPS);
- const supportIds=contacts.map(r=>r.id);
- const xs=[...new Set([box.x,box.x+box.w,...contacts.flatMap(r=>[r.x0,r.x1])])].sort((a,b)=>a-b);
- for(let i=0;i<xs.length-1;i++){
-  if(xs[i+1]-xs[i]<=EPS)continue;
-  const intervals=contacts.filter(r=>r.x0<=xs[i]+EPS&&r.x1>=xs[i+1]-EPS).sort((a,b)=>a.y0-b.y0);
-  let covered=box.y;
-  for(const r of intervals){if(r.y0>covered+EPS)break;covered=Math.max(covered,r.y1);}
-  if(covered<box.y+box.l-EPS)return {fullySupported:false,supportIds};
- }
- return {fullySupported:contacts.length>0,supportIds};
+ const {fullySupported,supportIds} = geometricSupport(box, placements.filter(b=>b.stackable), EPS);
+ return {fullySupported,supportIds};
 }
 function* candidatePoints(grids,z){
  const ys=[...new Set(grids.flatMap(g=>[...g.ys]))].sort((a,b)=>a-b);
@@ -87,7 +79,7 @@ function* candidatePoints(grids,z){
   for(const x of xs)for(const g of active)if(g.xs.has(x))yield {x,y,z,w:g.w,l:g.l,h:g.h,face:g.face};
  }
 }
-function pack(items,c,strategy){
+function pack(items,c,strategy,roofAt){
  const placements=[],unplaced=[];let allocated=0;
  for(const item of items){
  let chosen=null;
@@ -115,7 +107,8 @@ function pack(items,c,strategy){
    // Walk ordered coordinates lazily: allocating and sorting every x/y pair
    // is costly for the supported 200-piece mixed-dimension workload.
    for(const a of candidatePoints(grids,z)){
-    if(!between(a.z+a.h,Math.min(contourHeight(a.x,c.mirrored),contourHeight(a.x+a.w,c.mirrored))))continue;
+    const roof = roofAt(a,p);
+    if(roof!==null&&!between(a.z+a.h,roof))continue;
     // Most edge combinations are occupied. Reject them before the more
     // expensive union-of-supports calculation, using every neighboring box.
     const rowKey=`${a.y}:${a.l}:${a.h}`;
@@ -156,17 +149,41 @@ function pack(items,c,strategy){
  */
 export function runPacking(inputRows,config={},strategy){
  const invalidConfig=config===null||typeof config!=='object'||Array.isArray(config);
- const {errors,c,rows}=validate(inputRows,invalidConfig?{}:config);
+ const rawConfig=invalidConfig?{}:config;
+ const geometry = resolveProfile(rawConfig.geometryProfile);
+ const research = geometry && geometry.kind!=='legacy';
+ const {errors,c,rows}=validate(inputRows,rawConfig,research);
+ if (!geometry) errors.push('Geometri profili veya revizyonu bilinmiyor.');
+ if (research && c.allowOverhang) errors.push('TC-MCZ standart profili komşu pozisyona taşmaya izin vermez.');
  if(invalidConfig)errors.push('Ayarlar bir nesne olmalı.');
  const warnings=['SIMÜLASYON: ZX-11 görseli sertifikalı limit değildir. Uçak uyumu, ağırlık merkezi, dayanım, sabitleme ve operatör onayı ayrıca doğrulanmalıdır.','Sezgisel yerleşim: en az palet sayısı veya en iyi yerleşim garanti edilmez.','Palet taşıma kapasitesi ve taban yükü limiti uygulanmaz; ağırlık yalnızca bilgilendirme toplamıdır.','Üst üste yerleşimde aynı yükseklikteki bir veya birden fazla istiflenebilir kutunun ortak yüzeyi tam taban desteği sağlamalıdır. Bu yalnızca geometrik destektir; ezilme dayanımı ve yük taşıma kapasitesi hesaplanmaz.'];
+ if (research) warnings.splice(0,1,'TC-MCZ araştırma önizlemesi. Gerçek kontur ve operasyonel uygunluk doğrulanmadı.');
  const result={config:c,profile:{...PROFILE,mirrored:c.mirrored},errors,warnings,placements:[],pallets:[],unplaced:[],summary:{requestedCount:0,placedCount:0,unplacedCount:0,palletCount:0,volumeM3:0,knownWeightKg:0,unknownWeightCount:0,overhangCount:0}};
+ if (c.geometryProfile !== undefined) {
+  result.geometryProfile = geometry ? profileRef(geometry) : c.geometryProfile;
+  if (geometry) result.profile = { name:geometry.label, mirrored:c.mirrored, status:geometry.evidence };
+ }
  if(errors.length)return result;
- const items=rows.flatMap(r=>Array.from({length:r.quantity},(_,i)=>({...r,orientationMode:r.pieceOrientations?.[i+1]??r.orientationMode??'upright',instanceId:`${r.id}:${i+1}`})));
+ const roof = geometry.contours.SBS?.roof;
+ const roofAt = geometry.kind==='legacy'
+  ? a=>Math.min(contourHeight(a.x,c.mirrored),contourHeight(a.x+a.w,c.mirrored))
+  : (box,index)=>{
+   const height=minimumRoofHeight(roof,legacyBoxToMm(box,index,PMC.length),geometry.deck.nominalMm.value.width,c.mirrored);
+   return height===null ? null : mmToCm(height);
+  };
+ const items=rows.flatMap(r=>Array.from({length:r.quantity},(_,i)=>({...r,
+  orientationMode:r.pieceOrientations?.[i+1]??r.orientationMode??(research?undefined:'upright'),
+  instanceId:`${r.id}:${i+1}`,
+ })));
+ const ready=research?items.filter(item=>item.orientationMode!=null):items;
+ const held=research?items.filter(item=>item.orientationMode==null).map(item=>({
+  id:item.instanceId,rowId:item.id,name:item.name,quantity:1,disposition:'HELD',reason:'Yön izni bilinmiyor.',
+ })):[];
  const orders=[(a,b)=>b.length*b.width*b.height-a.length*a.width*a.height,(a,b)=>b.height-a.height||b.width*b.length-a.width*a.length,(a,b)=>b.width*b.length-a.width*a.length||b.height-a.height];
  let best=null;
  const alternate=strategyOrder(strategy);
- for(const sort of alternate?[alternate]:orders){const run=pack([...items].sort(sort),c,strategy);if(!best||run.unplaced.length<best.unplaced.length||(run.unplaced.length===best.unplaced.length&&run.allocated<best.allocated))best=run;}
- const {placements,unplaced,allocated}=best;result.placements=placements;result.unplaced=unplaced;
+ for(const sort of alternate?[alternate]:orders){const run=pack([...ready].sort(sort),c,strategy,roofAt);if(!best||run.unplaced.length<best.unplaced.length||(run.unplaced.length===best.unplaced.length&&run.allocated<best.allocated))best=run;}
+ const {placements,allocated}=best;const unplaced=[...best.unplaced,...held];result.placements=placements;result.unplaced=unplaced;
  result.pallets=Array.from({length:allocated},(_,index)=>{const parts=placements.filter(b=>b.touchedPallets.includes(index));return {index,items:parts,metrics:{itemCount:parts.length,originatingCount:parts.filter(b=>b.palletIndex===index).length,maxHeight:Math.max(0,...parts.map(b=>b.z+b.h)),volumeM3:parts.reduce((s,b)=>s+b.w*b.h*Math.max(0,Math.min(b.y+b.l,(index+1)*PMC.length)-Math.max(b.y,index*PMC.length))/1e6,0),reviewRequired:parts.some(b=>b.reviewRequired)}};});
  result.summary={requestedCount:items.length,placedCount:placements.length,unplacedCount:unplaced.length,palletCount:allocated,volumeM3:placements.reduce((s,b)=>s+b.w*b.l*b.h/1e6,0),knownWeightKg:placements.reduce((s,b)=>s+(b.weight??0),0),unknownWeightCount:placements.filter(b=>b.weight===null).length,overhangCount:placements.filter(b=>b.reviewRequired).length};
  if(result.summary.unknownWeightCount)warnings.push('Bazı yerleşen yüklerin ağırlığı girilmedi; gösterilen ağırlık yalnızca bilinen kalemlerin toplamıdır.');

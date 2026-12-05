@@ -32,8 +32,9 @@ export function makePmcSnapshot(result, rows, config) {
   const placements = result.placements.map(({candidates,...box})=>box);
   const pallets = result.pallets.map(({items,...pallet})=>({...pallet,items:items.map(item=>item.id)}));
   const { aiApplied: ignoredMarker, ...resultConfig } = result.config ?? {};
+  const { geometryReview, ...snapshotResult } = result;
   return { at:new Date().toISOString(), cargoKey:cargoKey(rows), config:selectedConfig,
-    result:{...result,placements,pallets,config:resultConfig} };
+    result:{...snapshotResult,placements,pallets,config:resultConfig} };
 }
 
 export function expandPmcSnapshot(snapshot) {

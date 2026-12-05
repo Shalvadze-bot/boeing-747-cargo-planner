@@ -1,0 +1,80 @@
+{
+  "id": "legacy-zx11",
+  "revision": 1,
+  "evidence": "SOURCE_RECORDED",
+  "label": "ZX-11 · tarihsel simülasyon",
+  "kind": "legacy",
+  "sources": [
+    {
+      "id": "legacy-drawing",
+      "title": "Kullanıcı ZX-11 saha çizimi, 96 / 39.5 / 56.5 / 41 inç"
+    },
+    {
+      "id": "p01",
+      "title": "P01 — Üretim temel durum denetimi",
+      "commit": "9df714e19a3cbd90e859f81c73f3cd83107e2078"
+    }
+  ],
+  "frame": {
+    "axes": "X enine, Y boyuna, Z yukarı",
+    "coordinates": "cargo-support",
+    "physicalBottomOffsetMm": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    }
+  },
+  "deck": {
+    "nominalMm": {
+      "value": {
+        "width": 2438.4,
+        "length": 3175
+      },
+      "evidence": "SOURCE_RECORDED"
+    },
+    "edgeMm": {
+      "value": 85,
+      "evidence": "SOURCE_RECORDED"
+    },
+    "usableMm": {
+      "value": {
+        "width": 2268.4,
+        "length": 3005
+      },
+      "evidence": "DERIVED"
+    },
+    "standardOverhang": "LEGACY_EXCEPTION",
+    "contact": "PERMITTED"
+  },
+  "contours": {
+    "ZX-11": {
+      "evidence": "SOURCE_RECORDED",
+      "roof": {
+        "type": "linear",
+        "points": [
+          [
+            0,
+            2438.4
+          ],
+          [
+            1003.3,
+            2438.4
+          ],
+          [
+            2438.4,
+            1041.4
+          ]
+        ]
+      }
+    }
+  },
+  "unresolved": {
+    "operationalApplicability": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    },
+    "physicalToleranceMm": {
+      "value": null,
+      "evidence": "UNKNOWN"
+    }
+  }
+}
