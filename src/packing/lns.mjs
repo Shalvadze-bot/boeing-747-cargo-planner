@@ -22,7 +22,11 @@ function sampleObstructions({incumbent,groups,footprint,profile,geometry,budget,
       for (const group of groups) {
         if (!budget.spend('probes')) return [];
         budget.collisionQueries++;
-        const blocked=group.entries.filter(entry=>boxRelation(entry.box,candidate)==='OVERLAP');
+        budget.collisionNeighbours+=group.entries.length;
+        const blocked=group.entries.filter(entry=>{
+          budget.exactCollisionChecks++;
+          return boxRelation(entry.box,candidate)==='OVERLAP';
+        });
         if (!blocked.length || blocked.some(entry=>protectedIds.has(entry.box.id))) continue;
         if (!best.length || blocked.length<best.length || blocked.length===best.length && sumArea(blocked)<sumArea(best)) {
           best=blocked;

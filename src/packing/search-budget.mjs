@@ -1,6 +1,6 @@
 export function createSearchBudget(limit, {signal, deadline}) {
   return {
-    limit, phaseLimit:limit, generated:0, probes:0, rejected:0, collisionQueries:0, stopped:null,
+    limit, phaseLimit:limit, generated:0, probes:0, rejected:0, collisionQueries:0, collisionNeighbours:0, exactCollisionChecks:0, stopped:null,
     remaining() { return this.phaseLimit-this.generated-this.probes; },
     check() {
       if (signal?.aborted) return this.stopped='CANCELLED';

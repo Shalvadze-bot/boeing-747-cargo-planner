@@ -61,7 +61,7 @@ export function measureEnvelope(box, profile, geometry, longCargo) {
 /** Per-piece incremental P03 check for single-layer candidates. Coordinates of
  * the candidate and accepted neighbours are local mm. Recompute shape from the
  * source row through the same identity/orientation/envelope primitives as P03. */
-export function validateSingleLayerCandidate(candidate, source, profile, geometry, committed) {
+export function validateSingleLayerCandidate(candidate, source, profile, geometry, committed, trace) {
   if (!profile || !geometry || candidate.z!==0 ||
       ![candidate.x,candidate.y,candidate.w,candidate.l,candidate.h].every(Number.isFinite) ||
       [candidate.w,candidate.l,candidate.h].some(value=>value<=0)) {
@@ -75,6 +75,15 @@ export function validateSingleLayerCandidate(candidate, source, profile, geometr
   if (envelope.edgeViolation) return {status:FAIL,code:'FOOTPRINT'};
   if (envelope.contourStatus===FAIL) return {status:FAIL,code:'CONTOUR'};
   if (geometry.contour?.roof && envelope.contourStatus===UNKNOWN) return {status:UNKNOWN,code:'CONTOUR_UNRESOLVED'};
-  if (committed.some(box=>boxRelation(measured.box,box)==='OVERLAP')) return {status:FAIL,code:'POSITIVE_OVERLAP'};
+  const neighbours=typeof committed==='function' ? committed(measured.box) : committed;
+  if (trace) {
+    trace.collisionQueries++;
+    trace.collisionNeighbours+=neighbours.length;
+  }
+  const overlaps=neighbours.some(box=>{
+    if (trace) trace.exactCollisionChecks++;
+    return boxRelation(measured.box,box)==='OVERLAP';
+  });
+  if (overlaps) return {status:FAIL,code:'POSITIVE_OVERLAP'};
   return { status:envelope.contourStatus,eligible:true,roofMarginMm:envelope.roofMargin };
 }
