@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { Users } from '@phosphor-icons/react';
 
-export function ProjectActivity({ online, changedBy, changedAt, canEdit, requestMembers }) {
+export function ProjectActivity({ requestMembers }) {
   const [showMembers, setShowMembers] = useState(false);
   const [members, setMembers] = useState(null);
   const [email, setEmail] = useState('');
@@ -22,13 +21,7 @@ export function ProjectActivity({ online, changedBy, changedAt, canEdit, request
     }
   }
 
-  return <section className="project-activity" aria-label="Yük listesi etkinliği">
-    <h2><Users size={18}/> Listeyi görüntüleyenler{online !== null && <span className="online-pill">{online.length} çevrimiçi</span>}</h2>
-    {online === null ? <p>Çevrimiçi durumu alınıyor.</p> : online.length ? <ul className="online-list">
-      {online.map((person, index) => <li key={index}><span className="online-dot" aria-hidden="true"/>{person.name}{person.you && ' (sen)'}</li>)}
-    </ul> : <p>Şu anda bakan kimse yok.</p>}
-    {changedBy && <p>Son değişiklik: <strong>{changedBy}</strong> · {changedAt}</p>}
-    {canEdit && <>
+  return <section className="project-activity" aria-label="Görüntüleme erişimi">
       <button className="text-btn project-share-toggle" type="button" aria-expanded={showMembers} onClick={() => {
         setShowMembers(!showMembers);
         if (!showMembers && !busy) void loadMembers();
@@ -50,6 +43,5 @@ export function ProjectActivity({ online, changedBy, changedAt, canEdit, request
             aria-label={member + ' görüntüleme erişimini kaldır'} onClick={() => loadMembers('revoke', member)}>Kaldır</button>
         </li>)}</ul>}
       </div>}
-    </>}
   </section>;
 }

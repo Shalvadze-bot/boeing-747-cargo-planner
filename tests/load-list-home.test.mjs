@@ -19,13 +19,13 @@ test('aircraft home, list navigation, save in place and first list creation', as
     plugins: [{ name: 'planner-controls', setup(builder) {
       builder.onResolve({ filter: /^\.\/App$/ }, () => ({ path: 'planner', namespace: 'stub' }));
       builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ loader: 'jsx', resolveDir: process.cwd(),
-        contents: 'export function App(p){return <><h1>{p.cloudProjectName}</h1><button onClick={p.onGoProjects}>Listeler</button><button onClick={p.onSaveProject}>Kaydet</button></>}' }));
+        contents: 'export function App(p){return <><h1>{p.cloudProjectName}</h1>{p.activityPanel}<button onClick={p.onGoProjects}>Listeler</button><button onClick={p.onSaveProject}>Kaydet</button></>}' }));
     } }] });
   const { CloudPlanGate } = await import(pathToFileURL(output));
   const root = createRoot(document.querySelector('#root'));
   t.after(async () => { await act(() => root.unmount()); dom.window.close(); await rm(output); });
   const payload = { version: 1, aircraft: null, pmc: null, recovery: [] };
-  const record = { id:'test', name:'İlk liste', can_edit:true, updated_at:new Date().toISOString(), payload };
+  const record = { id:'test', name:'İlk liste', last_changed_by:'Test düzenleyici', online_count:3, can_edit:true, updated_at:new Date().toISOString(), payload };
   let records = [record];
   const writes = [];
   globalThis.fetch = async (url, options) => {
@@ -45,12 +45,16 @@ test('aircraft home, list navigation, save in place and first list creation', as
   const title = () => document.querySelector('h1').textContent;
   await mount('existing');
   assert.equal(title(), record.name);
+  assert.ok(button('Görüntüleme erişimi'));
+  assert.doesNotMatch(document.body.textContent, /Listeyi görüntüleyenler|evrimiçi|Test düzenleyici/i);
   assert.equal(writes.length, 0);
   await click(button('Kaydet'));
   assert.equal(writes.length, 1);
   assert.equal(title(), record.name);
   await click(button('Listeler'));
   assert.equal(title(), 'Yük listesi');
+  assert.equal(document.querySelector('.online-card-count'), null);
+  assert.doesNotMatch(document.body.textContent, /Test düzenleyici/);
   await click(button('Uçak yerleşimine dön'));
   assert.equal(title(), record.name);
   records = [];

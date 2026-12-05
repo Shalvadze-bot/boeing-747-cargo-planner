@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Users } from '@phosphor-icons/react';
 import { App } from './App';
 import { ProjectActivity } from './ProjectActivity';
 import { AIRCRAFT_MODEL } from './aircraft-profile.mjs';
@@ -86,7 +85,6 @@ export function CloudPlanGate() {
   const [view, setView] = useState('loading');
   const [projects, setProjects] = useState([]);
   const [activeProject, setActiveProject] = useState(null);
-  const [activity, setActivity] = useState(null);
   const [draftName, setDraftName] = useState('');
   const [showCreate, setShowCreate] = useState(false);
   const [renameDraft, setRenameDraft] = useState(null);
@@ -152,7 +150,6 @@ export function CloudPlanGate() {
     projectRef.current = { id: data.id, updatedAt: data.updated_at, canEdit: data.can_edit === true };
     setRenameDraft(null);
     setActiveProject(data);
-    setActivity(null);
     setSyncState('saved');
     setView('ready');
   }
@@ -225,13 +222,11 @@ export function CloudPlanGate() {
       try {
         const data = await projectRequest('/' + project.id + '?presence', { method: 'POST', signal: controller.signal });
         if (stopped || projectRef.current !== project) return;
-        setActivity(data);
         if (!saveInFlight.current && project.updatedAt === expected && data.updated_at !== expected) {
           setSyncState('conflict');
         }
       } catch (pollError) {
         if (stopped || projectRef.current !== project) return;
-        setActivity(null);
         if (pollError.status === 404 && !project.canEdit) {
           projectRef.current = null;
           setActiveProject(null);
@@ -350,10 +345,8 @@ export function CloudPlanGate() {
   }
 
   if (view === 'ready' && activeProject) {
-    const latest = activity ?? activeProject;
     const membersPath = '/' + activeProject.id + '?members';
-    const panel = <ProjectActivity online={activity?.online ?? null} changedBy={latest.last_changed_by}
-      changedAt={projectTimestamp(latest.updated_at)} canEdit={activeProject.can_edit}
+    const panel = activeProject.can_edit && <ProjectActivity
       requestMembers={(action, email) => projectRequest(membersPath, action ? { method: 'POST', body: { action, email } } : {})}/>;
     return <App cloudProjectId={activeProject.id} cloudProjectName={activeProject.name} syncState={syncState} viewOnly={!activeProject.can_edit} activityPanel={panel}
       onReloadCloud={reloadCloudProject} onGoProjects={goToProjects} onSaveProject={savePlan}/>;
@@ -394,11 +387,8 @@ export function CloudPlanGate() {
         <div className="project-card-info">
           <h3>{editing || !project.can_edit ? project.name : <button className="project-title" type="button" title="Liste adını düzenle"
             aria-label={`${project.name} adını değiştir`} disabled={busy} onClick={() => editProjectName(project)}>{project.name}</button>}</h3>
-          <p>Son değişiklik: {project.last_changed_by || 'Yapan kişi bilinmiyor'} · {projectTimestamp(project.updated_at)}</p>
+          <p>Son güncelleme: {projectTimestamp(project.updated_at)}</p>
         </div>
-        {!editing && <span className="online-card-count" title={`${project.online_count ?? 0} kişi çevrimiçi`}>
-          <Users size={16} aria-hidden="true"/><span aria-label={`${project.online_count ?? 0} kişi çevrimiçi`}>{project.online_count ?? 0}</span>
-        </span>}
         {editing ? <form className="create-project-form project-rename-form" onSubmit={event => {
           event.preventDefault();
           void renameProject(project);
