@@ -1,3 +1,4 @@
+import { clusteredOrdering, DEFAULT_CLUSTER_THRESHOLDS, validClusterThresholds } from './clustered-sorting.mjs';
 import { legacyPalletGlobalY, mmToCm } from '../geometry/coordinates.mjs';
 import { NUMERICAL_EPS_MM, roofTransitions } from '../geometry/pmc-geometry.mjs';
 import { validateSingleLayerCandidate } from '../geometry/validate-placement.mjs';
@@ -45,22 +46,28 @@ function* candidates(item, pallet, roof, width, mirrored, budget) {
   }
 }
 
-function sortingStarts(items, footprint, geometry, profile, includeHeavyFirst, hint, budget) {
+function sortingStarts(items, footprint, geometry, profile, includeHeavyFirst, hint, budget, clusterThresholds) {
   const width=profile.deck.nominalMm.value.width, roof=geometry.contour?.roof;
-  const feasible=new Map();
+  const feasible=new Map(), signatures=new Map();
   // Give the feasibility-based ordering a bounded share of the shared search budget.
   const probeCap=budget.remaining()>=20 ? Math.floor(budget.remaining()/4) : 0;
   for (const item of [...items].sort((a,b)=>stableId(a.id,b.id))) {
     let count=0;
+    const feasibleYaw=[];
     for (const shape of item.orientations) {
       if (budget.probes>=probeCap || !budget.spend('probes')) break;
       if (!fitsSize(footprint,shape)) continue;
       const {xs,ys}=possibleOrigins(footprint,shape,roof,width,geometry.mirrored);
       const fits=xs.some(x=>ys.some(y=>budget.probes<probeCap && budget.spend('probes') &&
         validateSingleLayerCandidate({id:item.id,x,y,z:0,...shape},item,profile,geometry,[]).eligible));
-      if (fits) count++;
+      if (fits) { count++; feasibleYaw.push(shape.yaw); }
     }
-    feasible.set(item.id,budget.probes>=probeCap ? item.orientations.length : count);
+    const exhausted=budget.probes>=probeCap;
+    feasible.set(item.id,exhausted ? item.orientations.length : count);
+    if (clusterThresholds) signatures.set(item.id,JSON.stringify([
+      item.orientations.map(shape=>shape.yaw),exhausted?'unchecked':feasibleYaw,
+      roofTransitions(roof,item.h,width,geometry.mirrored),
+    ]));
     if (budget.check()) break;
   }
   const modes=[
@@ -75,7 +82,11 @@ function sortingStarts(items, footprint, geometry, profile, includeHeavyFirst, h
   }
   const requested=strategyOrder(hint,item=>item.row);
   if (requested) modes.unshift([hint,requested]);
-  return modes.map(([name,compare])=>[name,[...items].sort((a,b)=>compare(a,b)||stableId(a.id,b.id))]);
+  const starts=modes.map(([name,compare])=>[name,[...items].sort((a,b)=>compare(a,b)||stableId(a.id,b.id))]);
+  if (clusterThresholds && !budget.check()) {
+    starts.push(['clustered',clusteredOrdering(items,item=>signatures.get(item.id),clusterThresholds)]);
+  }
+  return starts;
 }
 
 function scorePlacement(free,next,roofMargin,index,box,policy,previousFree) {
@@ -174,7 +185,7 @@ function better(layout, incumbent) {
   return (count||pallets||(Math.abs(margin)>EPS?margin:0)||layout.usefulResidualMm2-incumbent.usefulResidualMm2)>0;
 }
 
-export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE_BUDGET,signal,includeHeavyFirst=false,hint,timeBudgetMs=Infinity,onIncumbent}={}) {
+export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE_BUDGET,signal,includeHeavyFirst=false,hint,timeBudgetMs=Infinity,onIncumbent,clustering=false,clusterThresholds:thresholdOverrides}={}) {
   const started=performance.now();
   const profile=resolveProfile(config.geometryProfile);
   const maxPallets=config.maxPallets??6;
@@ -183,6 +194,8 @@ export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE
   if(!Number.isInteger(maxPallets)||maxPallets<1||maxPallets>30) errors.push('PMC sınırı 1–30 olmalı.');
   if(config.longCargo||config.allowOverhang) errors.push('V2 yalnız taşmasız, tek katmanlı standart yerleşim yapar.');
   if(!Number.isInteger(candidateBudget)||candidateBudget<0||candidateBudget>200_000) errors.push('Aday bütçesi geçersiz.');
+  const clusterThresholds=clustering ? {...DEFAULT_CLUSTER_THRESHOLDS,...thresholdOverrides} : null;
+  if (clusterThresholds && !validClusterThresholds(clusterThresholds)) errors.push('Küme eşikleri 0–1 aralığında olmalı.');
   const scope=profile?.kind==='recorded'?'FOOTPRINT_ONLY':profile?.kind==='conditional'?'CONDITIONAL_TC_MCZ':
     profile?.kind==='legacy'?'LEGACY_ZX11':null;
   const assumptions=[
@@ -200,7 +213,7 @@ export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE
   const context={profile,geometry,footprint,maxPallets,signal,rows,config:normalized};
   const budget=createSearchBudget(candidateBudget,{signal,deadline:started+timeBudgetMs});
   let best, result, iterations=0, evaluated=0, invalidLayouts=0, termination='COMPLETED_STARTS';
-  const starts=budget.check()?[]:sortingStarts(pieces,footprint,geometry,profile,includeHeavyFirst,hint,budget);
+  const starts=budget.check()?[]:sortingStarts(pieces,footprint,geometry,profile,includeHeavyFirst,hint,budget,clusterThresholds);
   if(budget.check()) termination=budget.stopped;
   for (const [start,policy] of starts.flatMap(entry=>[[entry,'residual'],[entry,'cavity']])) {
     if(budget.check()) {termination=budget.stopped;break;}
