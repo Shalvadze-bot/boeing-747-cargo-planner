@@ -1,6 +1,7 @@
+import { searchNeighborhoods } from './lns.mjs';
 import { footprintContact } from './vcs.mjs';
 import { clusteredOrdering, DEFAULT_CLUSTER_THRESHOLDS, validClusterThresholds } from './clustered-sorting.mjs';
-import { legacyPalletGlobalY, mmToCm } from '../geometry/coordinates.mjs';
+import { legacyBoxToMm, legacyPalletGlobalY, mmToCm } from '../geometry/coordinates.mjs';
 import { NUMERICAL_EPS_MM, roofTransitions } from '../geometry/pmc-geometry.mjs';
 import { validateSingleLayerCandidate } from '../geometry/validate-placement.mjs';
 import { indexPalletMembers } from '../geometry/pallet-membership.mjs';
@@ -111,19 +112,48 @@ function scorePlacement(free,next,roofMargin,index,box,policy,previousFree,conta
   return [cavityWaste,shortWaste,-useful,-largest,...tail];
 }
 
-function search(start, context, budget, policy) {
+function addPlacement(pallet, box) {
+  pallet.free=subtractRectangle(pallet.free,boxRect(box));
+  pallet.boxes.push(box);
+}
+
+function freshPallet(footprint) {
+  return {free:[footprint],boxes:[]};
+}
+
+function restoreLayout(retained, footprint) {
+  const pallets=new Map();
+  for (const {index,box} of retained) {
+    if (!pallets.has(index)) pallets.set(index,freshPallet(footprint));
+    addPlacement(pallets.get(index),box);
+  }
+  return pallets;
+}
+
+function describeLayout(strategy, policy, pallets, placements, missed, stopped) {
+  let minimumContourMm=null, usefulResidualMm2=0;
+  for (const {roofMarginMm} of placements) {
+    if (Number.isFinite(roofMarginMm)) minimumContourMm=Math.min(minimumContourMm??Infinity,roofMarginMm);
+  }
+  for (const pallet of pallets.values()) usefulResidualMm2+=Math.max(0,...pallet.free.map(rectArea));
+  return {strategy,policy,pallets,missed,placements,minimumContourMm,usefulResidualMm2,stopped};
+}
+
+function search(start, context, budget, policy, retained=[], closedIndex) {
   const {profile,geometry,footprint,maxPallets,vcsBoundaryWeight}=context;
   const roof=geometry.contour?.roof, width=profile.deck.nominalMm.value.width;
   const [strategy,items]=start;
-  const pallets=[], missed=[], placements=[];
-  let minimumContourMm=null, stopped=null;
-  const freshPallet=()=>({free:[footprint],boxes:[]});
+  const pallets=restoreLayout(retained,footprint), missed=[], placements=[...retained];
+  let stopped=budget.check();
   for(let ordinal=0;ordinal<items.length;ordinal++){
     const item=items[ordinal], next=items[ordinal+1];
     let best=null;
-    const available=pallets.length<maxPallets?[...pallets,freshPallet()]:pallets;
-    for(const [index,pallet] of available.entries()) {
-      if(index===pallets.length && best) break;
+    const available=[...pallets].sort(([a],[b])=>a-b);
+    const openIndex=Array.from({length:maxPallets},(_,index)=>index)
+      .find(index=>!pallets.has(index) && index!==closedIndex);
+    if (openIndex!==undefined) available.push([openIndex,freshPallet(footprint)]);
+    for(const [index,pallet] of available) {
+      if (index===openIndex && best) break;
       for(const box of candidates(item,pallet,roof,width,geometry.mirrored,budget)) {
         if(!budget.spend('generated')) break;
         budget.collisionQueries++;
@@ -139,19 +169,17 @@ function search(start, context, budget, policy) {
     }
     if(best && stopped!=='CANCELLED'){
       const {box,pallet,index,free,finding}=best;
-      if(index===pallets.length) pallets.push(pallet);
+      if (index===openIndex) pallets.set(index,pallet);
       pallet.free=free;
       pallet.boxes.push(box);
-      placements.push({box,index,item});
-      if(finding.roofMarginMm!==null) minimumContourMm=Math.min(minimumContourMm??Infinity,finding.roofMarginMm);
+      placements.push({box,index,item,roofMarginMm:finding.roofMarginMm});
     } else missed.push({item,stopped});
     if(stopped) {
       for(const pending of items.slice(ordinal+1)) missed.push({item:pending,stopped});
       break;
     }
   }
-  const usefulResidualMm2=pallets.reduce((sum,pallet)=>sum+Math.max(0,...pallet.free.map(rectArea)),0);
-  return {strategy,policy,pallets,missed,placements,minimumContourMm,usefulResidualMm2,stopped};
+  return describeLayout(strategy,policy,pallets,placements,missed,stopped);
 }
 
 function convertPlan(layout,context,held,requested) {
@@ -162,6 +190,7 @@ function convertPlan(layout,context,held,requested) {
     x:mmToCm(box.x),y:legacyPalletGlobalY(mmToCm(box.y),index,length),z:0,
     w:mmToCm(box.w),l:mmToCm(box.l),h:mmToCm(box.h),orientationFace:'upright',rotated:box.yaw===90,
     weight:item.row.weight??null,stackable:item.row.stackable===true,
+    ...(context.locked?.has(box.id)?{protected:true}:{}),
     palletIndex:index,touchedPallets:[index],overhangCm:0,reviewRequired:false,supportIds:[],supportId:null,
   }));
   const unplaced=layout.missed.map(({item,stopped})=>({id:item.id,rowId:item.row.id,name:item.row.name??item.row.id,
@@ -183,13 +212,14 @@ function convertPlan(layout,context,held,requested) {
 function better(layout, incumbent) {
   if (!incumbent) return true;
   const count=layout.placements.length-incumbent.placements.length;
-  const pallets=incumbent.pallets.length-layout.pallets.length;
+  const pallets=incumbent.pallets.size-layout.pallets.size;
   const margin=layout.minimumContourMm===null||incumbent.minimumContourMm===null ? 0 :
     layout.minimumContourMm-incumbent.minimumContourMm;
   return (count||pallets||(Math.abs(margin)>EPS?margin:0)||layout.usefulResidualMm2-incumbent.usefulResidualMm2)>0;
 }
 
-export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE_BUDGET,signal,includeHeavyFirst=false,hint,timeBudgetMs=Infinity,onIncumbent,clustering=false,clusterThresholds:thresholdOverrides,vcs=false,vcsBoundaryWeight=0.25}={}) {
+export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE_BUDGET,signal,includeHeavyFirst=false,hint,timeBudgetMs=Infinity,onIncumbent,clustering=false,clusterThresholds:thresholdOverrides,vcs=false,vcsBoundaryWeight=0.25,
+  lns=false,lnsIterations=12,seed=173,initialPlan,protectedIds=[]}={}) {
   const started=performance.now();
   const profile=resolveProfile(config.geometryProfile);
   const maxPallets=config.maxPallets??6;
@@ -203,6 +233,10 @@ export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE
   if (vcs && (!Number.isFinite(vcsBoundaryWeight) || vcsBoundaryWeight<0 || vcsBoundaryWeight>1)) {
     errors.push('VCS sınır temas ağırlığı 0–1 aralığında olmalı.');
   }
+  if (lns && (!Number.isInteger(lnsIterations)||lnsIterations<0||lnsIterations>100 ||
+      !Number.isInteger(seed)||seed<0||seed>0xffffffff || !Array.isArray(protectedIds))) {
+    errors.push('LNS deneme sınırı, deterministik tohum veya korunan parça listesi geçersiz.');
+  }
   const scope=profile?.kind==='recorded'?'FOOTPRINT_ONLY':profile?.kind==='conditional'?'CONDITIONAL_TC_MCZ':
     profile?.kind==='legacy'?'LEGACY_ZX11':null;
   const assumptions=[
@@ -210,17 +244,53 @@ export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE
     ...(profile?.assumptions??[]),
     ...(scope==='FOOTPRINT_ONLY'?['Gerçek TC-MCZ tavanı ve fiziksel datum dönüşümü bilinmiyor. Hesap yalnız taban alanını sınar.']:[]),
   ];
-  const base={engineVersion:OPTIMIZER_VERSION,scope,assumptions,operationalApproved:false,candidateBudget,
+  const base={engineVersion:config.packingEngine==='v3'?'pmc-v3-research':OPTIMIZER_VERSION,scope,assumptions,operationalApproved:false,candidateBudget,
     eligibleCount:pieces.length};
   if(errors.length) return {config,placements:[],unplaced:[],pallets:[],errors,
     optimization:{...base,termination:'INVALID_INPUT',runtimeMs:performance.now()-started}};
-  const normalized={...config,maxPallets,packingEngine:'v2',allowOverhang:false,geometryProfile:profileRef(profile)};
+  const normalized={...config,maxPallets,packingEngine:config.packingEngine==='v3'?'v3':'v2',allowOverhang:false,geometryProfile:profileRef(profile)};
   const footprint=usableFootprint(profile.deck);
   const geometry=positionGeometry(profile,undefined,config.mirrored===true);
   const context={profile,geometry,footprint,maxPallets,signal,rows,config:normalized,vcsBoundaryWeight};
   const budget=createSearchBudget(candidateBudget,{signal,deadline:started+timeBudgetMs});
   let best, result, iterations=0, evaluated=0, invalidLayouts=0, termination='COMPLETED_STARTS';
-  const starts=budget.check()?[]:sortingStarts(pieces,footprint,geometry,profile,includeHeavyFirst,hint,budget,clusterThresholds);
+  const locked=new Set(protectedIds??[]);
+  context.locked=lns?locked:null;
+  function consider(layout) {
+    if (!better(layout,best)) return false;
+    const reviewed=convertPlan(layout,context,held,requested);
+    if (!researchCandidateEligible(reviewed.geometryReview,{allowEmpty:true})) { invalidLayouts++; return false; }
+    best=layout;result=reviewed;
+    if (reviewed.placements.length) onIncumbent?.({...reviewed,optimization:{...base,
+      sortingStrategy:layout.strategy,fitPolicy:layout.policy,termination:'INCUMBENT'}});
+    return true;
+  }
+
+  if (lns && initialPlan) {
+    const originMode=initialPlan.config?.packingEngine;
+    const reviewed=validateGeometryPlan({rows,config:{...normalized,packingEngine:originMode},result:initialPlan,fresh:true});
+    if (!['v2','v3'].includes(originMode) || initialPlan.errors?.length || !researchCandidateEligible(reviewed)) {
+      return {config:normalized,placements:[],unplaced:[],pallets:[],
+        errors:['LNS başlangıç planı bağımsız geometri ve izin kontrolünden geçmedi.'],
+        optimization:{...base,termination:'INVALID_INCUMBENT',runtimeMs:performance.now()-started}};
+    }
+    const items=new Map(pieces.map(item=>[item.id,item]));
+    const margins=new Map(reviewed.placements.map(placement=>[placement.id,placement.roofMarginMm]));
+    const retained=initialPlan.placements.map(placement=>{
+      const index=placement.palletIndex;
+      const item=items.get(placement.id);
+      if (placement.locked || placement.protected || item.row.locked || item.row.protected) locked.add(placement.id);
+      const {id,x,y,z,w,l,h}=legacyBoxToMm(placement,index,mmToCm(profile.deck.nominalMm.value.length));
+      return {box:{id,x,y,z,w,l,h,yaw:placement.rotated?90:0},index,item,roofMarginMm:margins.get(id)};
+    });
+    const missed=initialPlan.unplaced.filter(entry=>items.has(entry.id)).map(entry=>({item:items.get(entry.id)}));
+    consider(describeLayout('validated-incumbent','residual',restoreLayout(retained,footprint),retained,missed,null));
+  }
+  for (const item of pieces) if (item.row.locked || item.row.protected) locked.add(item.id);
+  if (lns && lnsIterations && candidateBudget>=20 && (!initialPlan || !locked.size)) {
+    budget.phaseLimit=Math.floor(candidateBudget*.75);
+  }
+  const starts=budget.check() || (lns && initialPlan && locked.size) ? [] : sortingStarts(pieces,footprint,geometry,profile,includeHeavyFirst,hint,budget,clusterThresholds);
   if(budget.check()) termination=budget.stopped;
   const policies=vcs?['residual','cavity','vcs']:['residual','cavity'];
   // Run established policies first within the same total budget.
@@ -230,17 +300,25 @@ export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE
     if(budget.check()) {termination=budget.stopped;break;}
     const layout=search(start,context,budget,policy);
     evaluated++;
-    if(better(layout,best)) {
-      const reviewed=convertPlan(layout,context,held,requested);
-      if(researchCandidateEligible(reviewed.geometryReview,{allowEmpty:true})) {
-        best=layout;result=reviewed;
-        if (reviewed.placements.length) onIncumbent?.({...reviewed,optimization:{...base,
-          sortingStrategy:layout.strategy,fitPolicy:layout.policy,termination:'INCUMBENT'}});
-      }
-      else invalidLayouts++;
-    }
+    consider(layout);
     if(layout.stopped) {termination=layout.stopped;break;}
     iterations++;
+  }
+  let lnsStats=null;
+  if (lns && best) {
+    budget.phaseLimit=candidateBudget;
+    if (budget.stopped==='CONSTRUCTION_LIMIT') budget.stopped=null;
+    const repair=({name,retained,pending,closedIndex,index})=>{
+      const order=starts[index%starts.length]?.[1]??[];
+      const ranks=new Map(order.map((item,rank)=>[item.id,rank]));
+      const sorted=pending.sort((a,b)=>(ranks.get(a.id)??Infinity)-(ranks.get(b.id)??Infinity) ||
+        b.area-a.area || stableId(a.id,b.id));
+      const policy=policies[index%policies.length];
+      return search(['lns:'+name,sorted],context,budget,policy,retained,closedIndex);
+    };
+    lnsStats=searchNeighborhoods({context,budget,iterationLimit:lnsIterations,seed,
+      protectedIds:locked,repair,accept:consider,getIncumbent:()=>best});
+    termination=budget.check()??(lnsStats.attempted>=lnsIterations?'LNS_ITERATION_LIMIT':'LNS_COMPLETED');
   }
   if(!result){
     result=convertPlan({placements:[],pallets:[],missed:pieces.map(item=>({item,stopped:termination!=='COMPLETED_STARTS'}))},
@@ -252,5 +330,6 @@ export function runPackingV2(rows, config={}, {candidateBudget=DEFAULT_CANDIDATE
     feasibilityProbes:budget.probes,collisionQueries:budget.collisionQueries,searchWork:budget.generated+budget.probes,
     iterationsCompleted:iterations,startsEvaluated:evaluated,invalidLayouts,
     minimumContourMm:best?.minimumContourMm??null,usefulResidualMm2:best?.usefulResidualMm2??0,
+    ...(lns?{lns:lnsStats,lnsIterationLimit:lnsIterations,seed}:{}),
     termination,runtimeMs:performance.now()-started}};
 }
