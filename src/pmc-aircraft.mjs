@@ -6,6 +6,9 @@ import { legacyPalletLocalY } from './geometry/coordinates.mjs';
 import {slots, place} from './engine.mjs';
 
 export function preparePmcTransfer(result, input) {
+  if (result?.config?.packingEngine==='v2' || result?.optimization?.engineVersion) {
+    throw new Error('V2 araştırma planı uçak pozisyonlarına aktarım için doğrulanmadı.');
+  }
   if (resolveProfile(result?.config?.geometryProfile)?.kind!=='legacy' ||
       resolveProfile(result?.geometryProfile)?.kind!=='legacy') {
     throw new Error('TC-MCZ araştırma yerleşimi uçak pozisyonlarına aktarım için doğrulanmadı.');

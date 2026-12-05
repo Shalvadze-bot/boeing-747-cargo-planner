@@ -133,3 +133,22 @@ export function contourOutlineCm(profile, mirrored = false) {
   const points = roof.type==='linear' ? roof.points : roof.segments.flatMap(([a,b,z])=>[[a,z],[b,z]]);
   return [[0,0],...points,[width,0]].map(([x,z])=>[mmToCm(mirrored?width-x:x),mmToCm(z)]);
 }
+
+/** Relevant roof X boundaries for a fixed carton height. Include both the exact
+ * linear crossings and the original breakpoints of the source geometry. */
+export function roofTransitions(roof, height, width, mirrored) {
+  if (!roof) return [];
+  const edges=[];
+  if (roof.type==='step') {
+    for (const [x0,x1] of roof.segments) edges.push(x0,x1);
+  } else if (roof.type==='linear') {
+    for (let i=1;i<roof.points.length;i++) {
+      const [x0,z0]=roof.points[i-1], [x1,z1]=roof.points[i];
+      edges.push(x0,x1);
+      if (height>Math.min(z0,z1) && height<Math.max(z0,z1)) {
+        edges.push(x0+(height-z0)*(x1-x0)/(z1-z0));
+      }
+    }
+  }
+  return [...new Set(edges.map(x=>mirrored?width-x:x))].sort((a,b)=>a-b);
+}

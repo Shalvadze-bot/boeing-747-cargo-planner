@@ -1,5 +1,5 @@
 import { cmToMm, legacyBoxToMm } from './coordinates.mjs';
-import { footprintMargins, minimumRoofHeight, NUMERICAL_EPS_MM } from './pmc-geometry.mjs';
+import { boxRelation, footprintMargins, minimumRoofHeight, NUMERICAL_EPS_MM } from './pmc-geometry.mjs';
 import { VERDICT } from './validation-report.mjs';
 
 export const ORIENTATION_MODES = Object.freeze(['upright','side-width','side-length','all']);
@@ -52,4 +52,25 @@ export function measureEnvelope(box, profile, geometry, longCargo) {
   const contourStatus = roofMargin===null ? UNKNOWN : roofMargin < -NUMERICAL_EPS_MM ? FAIL :
     longCargo && outsidePhysical ? UNKNOWN : PASS;
   return { margins, edgeViolation, outsidePhysical, roofMargin, contourStatus };
+}
+
+/** Per-piece incremental P03 check for single-layer candidates. Coordinates of
+ * the candidate and accepted neighbours are local mm. Recompute shape from the
+ * source row through the same identity/orientation/envelope primitives as P03. */
+export function validateSingleLayerCandidate(candidate, source, profile, geometry, committed) {
+  if (!profile || !geometry || candidate.z!==0 ||
+      ![candidate.x,candidate.y,candidate.w,candidate.l,candidate.h].every(Number.isFinite) ||
+      [candidate.w,candidate.l,candidate.h].some(value=>value<=0)) {
+    return {status:FAIL,code:'INVALID_CANDIDATE'};
+  }
+  const wire=Object.fromEntries(['x','y','z','w','l','h'].map(key=>[key,candidate[key]/10]));
+  const measured=measurePlacement({ ...wire,id:candidate.id,palletIndex:0,orientationFace:'upright' },
+    source.row,source.ordinal,profile.deck.nominalMm.value.length,false);
+  if (measured.status!==PASS) return {status:measured.status,code:measured.code};
+  const envelope=measureEnvelope(measured.box,profile,geometry,false);
+  if (envelope.edgeViolation) return {status:FAIL,code:'FOOTPRINT'};
+  if (envelope.contourStatus===FAIL) return {status:FAIL,code:'CONTOUR'};
+  if (geometry.contour?.roof && envelope.contourStatus===UNKNOWN) return {status:UNKNOWN,code:'CONTOUR_UNRESOLVED'};
+  if (committed.some(box=>boxRelation(measured.box,box)==='OVERLAP')) return {status:FAIL,code:'POSITIVE_OVERLAP'};
+  return { status:envelope.contourStatus,eligible:true,roofMarginMm:envelope.roofMargin };
 }

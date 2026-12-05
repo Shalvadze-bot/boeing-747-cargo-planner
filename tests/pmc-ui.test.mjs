@@ -235,4 +235,46 @@ test('worker normalizes edited numeric strings and rejects invalid inputs',()=>{
  assert.ok(response.result.errors.length>0);assert.equal(response.result.placements.length,0);
 });
 
+test('V2 is opt-in and the worker timeout cannot replace a newer plan',async()=>{
+ const rows=[{id:'v2-test',name:'Sentetik',length:100,width:80,height:50,quantity:2,weight:25,
+  stackable:false,allowRotation:false,orientationMode:'upright'}];
+ localStorage.setItem('cargo-pmc-v1',JSON.stringify({version:1,rows,config:{maxPallets:2}}));
+ await act(async()=>{root.render(React.createElement(PmcPlanner,{key:'v2-timeout'}));await pause();});
+ await act(pause);
+ assert.equal(field('Yerleştirme motoru').value,'standard');
+ assert.equal(JSON.parse(localStorage.getItem('cargo-pmc-v1')).config.packingEngine,undefined);
+ await change(field('Yerleştirme motoru'),'v2');
+ assert.ok(document.querySelector('.pmc-stale'));
+ const Worker=globalThis.Worker, setTimeoutOriginal=globalThis.setTimeout;
+ let blocked,expire;
+ try{
+  globalThis.Worker=class {
+   constructor(){blocked=this;}
+   postMessage(){}
+   terminate(){this.terminated=true;}
+  };
+  globalThis.setTimeout=(callback,ms,...args)=>{
+   if(ms===30000) expire=()=>callback(...args);
+   return setTimeoutOriginal(callback,ms,...args);
+  };
+  await click(document.querySelector('.pmc-input-footer .primary'));
+  assert.ok(blocked);
+  assert.ok(expire);
+  await act(async()=>{expire();await pause();});
+  assert.ok(blocked.terminated);
+  assert.match(document.querySelector('.pmc-errors').textContent,/süresi doldu/);
+ }finally{
+  globalThis.Worker=Worker;
+  globalThis.setTimeout=setTimeoutOriginal;
+ }
+ await click(document.querySelector('.pmc-input-footer .primary'));
+ await act(pause);
+ assert.equal(document.querySelector('.pmc-stale'),null);
+ const before=document.querySelector('.pmc-results-stats').textContent;
+ await act(async()=>{blocked.onmessage({data:{error:'Gecikmiş eski sonuç'}});await pause();});
+ assert.equal(document.querySelector('.pmc-results-stats').textContent,before);
+ assert.equal(document.querySelector('.pmc-errors'),null);
+ assert.match(document.querySelector('.pmc-output').textContent,/V2 ·/);
+});
+
 test.after(async()=>{await act(async()=>root.unmount());dom.window.close();await rm(output,{force:true});});

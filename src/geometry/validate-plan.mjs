@@ -102,6 +102,7 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
   const profile=resolveProfile(config.geometryProfile);
   const legacy=profile?.kind==='legacy';
   const longCargo=config.longCargo===true;
+  const singleLayer=config.packingEngine==='v2';
   const expected=inventory(rows,flag);
   const groups=new Map(), details=new Map(), seen=new Map(), declared=new Set();
   const report={version:1,unit:'mm',profile:profile?profileRef(profile):null,scenario:longCargo?'LONG_CARGO_CONDITIONAL':'STANDARD',
@@ -123,11 +124,13 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
       (stamped!==undefined && resolveProfile(stamped)!==profile) ||
       (configured!==undefined && resolveProfile(configured)!==profile) ||
       (!legacy && (stamped===undefined || configured===undefined)) ||
-      (result?.config && (Boolean(result.config.longCargo)!==longCargo || Boolean(result.config.mirrored)!==Boolean(config.mirrored)))) {
+      (result?.config && (Boolean(result.config.longCargo)!==longCargo || Boolean(result.config.mirrored)!==Boolean(config.mirrored) ||
+        (result.config.packingEngine==='v2')!==singleLayer))) {
     fail('profile','PROFILE_MISMATCH','Geometri profili, mod, ayna yönü veya revizyonu uyuşmuyor.');
   }
   const max=config.maxPallets??6;
   if (!Number.isInteger(max) || max<1 || max>30) fail('input','PALLET_CAP','Fiziksel PMC sınırı geçersiz.');
+  if (singleLayer && (longCargo || config.allowOverhang)) fail('input','V2_SCOPE','V2 yalnız taşmasız tek katmanlı standart modda çalışır.');
   if (profile && !legacy && !longCargo && config.allowOverhang) fail('adjacency','STANDARD_MODE_OVERHANG','Standart TC-MCZ modunda komşuya taşma kapalı olmalı.');
   const lists=[result?.placements,result?.unplaced,result?.pallets];
   if (!lists.every(Array.isArray) || lists.some(list=>list.length>200)) {
@@ -157,6 +160,9 @@ export function validateGeometryPlan({rows, config = {}, result, positionAssignm
       continue;
     }
     const original=expected.get(id);
+    if (singleLayer && placement.z>NUMERICAL_EPS_MM/10) {
+      fail('input','V2_LAYER','V2 araştırma planında üst katman kullanılamaz.',{id});
+    }
     if ((placement.rowId!=null&&placement.rowId!==original.row.id) ||
         ![placement.x,placement.y,placement.z].every(Number.isFinite) ||
         placement.z < -NUMERICAL_EPS_MM/10 || ![placement.w,placement.l,placement.h].every(positive)) {

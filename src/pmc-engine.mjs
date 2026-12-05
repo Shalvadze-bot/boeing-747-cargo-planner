@@ -79,7 +79,7 @@ function* candidatePoints(grids,z){
   for(const x of xs)for(const g of active)if(g.xs.has(x))yield {x,y,z,w:g.w,l:g.l,h:g.h,face:g.face};
  }
 }
-function pack(items,c,strategy,roofAt){
+function pack(items,c,strategy,roofAt,trace){
  const placements=[],unplaced=[];let allocated=0;
  for(const item of items){
  let chosen=null;
@@ -107,6 +107,7 @@ function pack(items,c,strategy,roofAt){
    // Walk ordered coordinates lazily: allocating and sorting every x/y pair
    // is costly for the supported 200-piece mixed-dimension workload.
    for(const a of candidatePoints(grids,z)){
+    if(trace)trace.candidatesGenerated++;
     const roof = roofAt(a,p);
     if(roof!==null&&!between(a.z+a.h,roof))continue;
     // Most edge combinations are occupied. Reject them before the more
@@ -133,6 +134,7 @@ function pack(items,c,strategy,roofAt){
     }
     const box={id:item.instanceId,rowId:item.id,name:item.name,color:item.color,x:a.x,y:a.y,z:a.z,w:a.w,l:a.l,h:a.h,orientationFace:a.face,weight:item.weight??null,stackable:item.stackable,palletIndex:p,touchedPallets:touched,overhangCm:overhang,reviewRequired:overhang>EPS,supportIds,supportId:supportIds.length===1?supportIds[0]:null,rotated:Math.abs(a.w-item.width)>EPS};
     if(overhang>EPS&&placements.some(b=>overlaps(box,b)))continue;
+    if(trace)trace.candidatesAccepted++;
     chosen=box;break;
    }
   }
@@ -147,7 +149,7 @@ function pack(items,c,strategy,roofAt){
  * Pallet volume metrics clip incoming/outgoing overhang at physical deck boundaries;
  * weight is NOT apportioned to pallets: structural load distribution is unknown.
  */
-export function runPacking(inputRows,config={},strategy){
+export function runPacking(inputRows,config={},strategy,trace){
  const invalidConfig=config===null||typeof config!=='object'||Array.isArray(config);
  const rawConfig=invalidConfig?{}:config;
  const geometry = resolveProfile(rawConfig.geometryProfile);
@@ -182,7 +184,7 @@ export function runPacking(inputRows,config={},strategy){
  const orders=[(a,b)=>b.length*b.width*b.height-a.length*a.width*a.height,(a,b)=>b.height-a.height||b.width*b.length-a.width*a.length,(a,b)=>b.width*b.length-a.width*a.length||b.height-a.height];
  let best=null;
  const alternate=strategyOrder(strategy);
- for(const sort of alternate?[alternate]:orders){const run=pack([...ready].sort(sort),c,strategy,roofAt);if(!best||run.unplaced.length<best.unplaced.length||(run.unplaced.length===best.unplaced.length&&run.allocated<best.allocated))best=run;}
+ for(const sort of alternate?[alternate]:orders){if(trace)trace.iterationsCompleted++;const run=pack([...ready].sort(sort),c,strategy,roofAt,trace);if(!best||run.unplaced.length<best.unplaced.length||(run.unplaced.length===best.unplaced.length&&run.allocated<best.allocated))best=run;}
  const {placements,allocated}=best;const unplaced=[...best.unplaced,...held];result.placements=placements;result.unplaced=unplaced;
  result.pallets=Array.from({length:allocated},(_,index)=>{const parts=placements.filter(b=>b.touchedPallets.includes(index));return {index,items:parts,metrics:{itemCount:parts.length,originatingCount:parts.filter(b=>b.palletIndex===index).length,maxHeight:Math.max(0,...parts.map(b=>b.z+b.h)),volumeM3:parts.reduce((s,b)=>s+b.w*b.h*Math.max(0,Math.min(b.y+b.l,(index+1)*PMC.length)-Math.max(b.y,index*PMC.length))/1e6,0),reviewRequired:parts.some(b=>b.reviewRequired)}};});
  result.summary={requestedCount:items.length,placedCount:placements.length,unplacedCount:unplaced.length,palletCount:allocated,volumeM3:placements.reduce((s,b)=>s+b.w*b.l*b.h/1e6,0),knownWeightKg:placements.reduce((s,b)=>s+(b.weight??0),0),unknownWeightCount:placements.filter(b=>b.weight===null).length,overhangCount:placements.filter(b=>b.reviewRequired).length};

@@ -236,7 +236,7 @@ export function validatePmcCandidate(rows, config, result) {
 export function reviewPmcResult(rows, config, result, fresh = true) {
   const geometryReview = validateGeometryPlan({ rows, config, result, fresh });
   const profile = resolveProfile(config.geometryProfile);
-  if (profile?.kind==='legacy') {
+  if (profile?.kind==='legacy' && config.packingEngine!=='v2') {
     return { ...validatePmcCandidate(rows,config,result), geometryReview };
   }
   const errors=Object.entries(geometryReview.checks)
