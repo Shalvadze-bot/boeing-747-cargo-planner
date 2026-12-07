@@ -28,7 +28,7 @@ test('aircraft opens by default; deck, distribution and PMC round trips preserve
   assert.ok(document.querySelector('.workspace'));
   assert.match(document.querySelector('.cargo-nav-model').textContent,/A330-243F/);
   assert.match(document.querySelector('[role="heading"][aria-level="1"]').textContent,/Yükleme Planlayıcısı/);
-  assert.ok(document.querySelector('.planner-mode').nextElementSibling.matches('.planner-simulation-warning'));
+  assert.equal(document.querySelector('.warning.planner-simulation-warning'), null);
   dom.window.scrollTo = () => {};
   for (const selector of ['.cargo-nav-logo', '.cargo-nav-title', '.cargo-nav-model']) {
     await click('PMC · 3D paletleme');
@@ -61,7 +61,7 @@ test('aircraft opens by default; deck, distribution and PMC round trips preserve
   await click('Üstten');
   assert.equal(document.querySelector('.aircraft-image').getAttribute('src'), '/boeing-747-cargo-planner/assets/a330-plan.svg');
   assert.equal(document.querySelectorAll('.slot-grid .slot').length, 22);
-  assert.match(document.querySelector('.warning').textContent, /SİMÜLASYON.*onaylı değildir/);
+  assert.match(document.querySelector('.planner-simulation-note').textContent, /Simülasyon.*onaylı değildir/);
   const savedAircraft = localStorage.getItem('cargo-demo-a330-v1');
   const savedPmc = localStorage.getItem('cargo-pmc-v1');
   const pmc = document.querySelector('.pmc-planner');
@@ -99,7 +99,7 @@ test('aircraft opens by default; deck, distribution and PMC round trips preserve
   assert.equal(localStorage.getItem('cargo-demo-a330-v1'), lockedAircraft);
   await click('Üstten görünümü aç');
   assert.ok(document.querySelector('.aircraft-image'));
-  assert.match(document.querySelector('.warning').textContent, /SİMÜLASYON/);
+  assert.match(document.querySelector('.planner-simulation-note').textContent, /Simülasyon/);
  } finally {
   await act(async () => root.unmount());
   dom.window.close();
