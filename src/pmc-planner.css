@@ -24,10 +24,8 @@
     grid-column: 1;
     grid-row: 1 / span 3;
     position: sticky;
-    top: 16px;
-    max-height: calc(100dvh - 32px);
-    overflow-y: auto;
-    scrollbar-width: thin;
+    top: 12px;
+    overflow: visible;
   }
 }
 
@@ -71,4 +69,24 @@
   .pmc-main .pmc-plan-heading { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 6px 10px; }
   .pmc-plan-heading .pmc-pallet-select { grid-column: 1 / -1; grid-row: 2; }
   .pmc-view-options.pmc-display-controls { gap: 2px 10px; padding-inline: 10px; }
+}
+
+.pmc-settings .panel-heading{padding:10px 12px;min-height:42px}
+.pmc-settings .pmc-profile-diagram{margin:0 10px;padding:6px 0}
+.pmc-settings .pmc-profile-diagram figcaption{padding:0 5px 2px;font-size:12px}
+.pmc-settings .pmc-profile-diagram svg{height:clamp(84px,20dvh,153px)}
+.pmc-settings .pmc-profile-sides{padding:0 8px;font-size:11px}
+.pmc-settings .pmc-profile-fields{padding:8px 10px 10px;gap:6px}
+.pmc-settings .pmc-profile-fields>label{margin:0 0 7px;font-size:12px}
+.pmc-settings .pmc-profile-fields select,.pmc-settings .pmc-profile-fields input[type=number]{margin-top:3px;padding:4px 7px;min-height:29px}
+.pmc-settings .pmc-overhang{margin-top:6px;padding-top:5px}
+.pmc-settings .pmc-overhang label{margin:2px 0;font-size:12px}
+.pmc-settings .pmc-overhang .pmc-checkbox{min-height:26px;line-height:1.25}
+.pmc-settings .pmc-overhang .pmc-checkbox input{margin:0;flex:none}
+.pmc-overhang-link{display:inline-block;color:#9cceff;font-size:12px;padding:3px 0}
+.pmc-overhang-settings{min-width:0;margin:4px 0 14px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;scroll-margin-top:14px}
+.pmc-overhang-settings legend{padding-inline:5px}
+.pmc-overhang-settings label{display:grid;gap:5px;flex:1 1 200px}
+@media(max-width:800px){
+  .pmc-settings .pmc-profile-diagram{align-self:center;margin:6px 10px 10px}
 }

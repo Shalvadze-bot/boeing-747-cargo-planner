@@ -526,11 +526,19 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
               </select>
             </label>}
           </div>
-          {!config.longCargo && <details className="pmc-overhang"><summary>Komşu palete üst taşma</summary><label className="pmc-checkbox"><input type="checkbox" checked={config.allowOverhang} onChange={e => updateConfig('allowOverhang', e.target.checked)}/> Üst taşma senaryosunu aç</label>{config.allowOverhang && <><label>İzin verilen en fazla taşma (cm)<input type="number" min="0.1" max="300.5" step="0.1" value={config.maxOverhangCm ?? ''} placeholder="Onaylı değeri girin" onChange={e => updateConfig('maxOverhangCm', e.target.value)}/></label><label>Taşmanın başlayabileceği yükseklik (cm)<input type="number" min="0.1" step="0.1" value={config.minOverhangHeightCm ?? ''} placeholder="Onaylı değeri girin" onChange={e => updateConfig('minOverhangHeightCm', e.target.value)}/></label></>}</details>}
+          {!config.longCargo && <div className="pmc-overhang">
+            <label className="pmc-checkbox"><input type="checkbox" checked={config.allowOverhang}
+              onChange={e => updateConfig('allowOverhang', e.target.checked)}/> Komşu palete üst taşma</label>
+            {config.allowOverhang && <a className="pmc-overhang-link" href="#pmc-overhang-settings">Taşma sınırlarını düzenle</a>}
+          </div>}
         </fieldset>
-        {activityPanel}
       </aside>
       <div className="pmc-main">
+        {!config.longCargo && config.allowOverhang && <fieldset id="pmc-overhang-settings" className="panel pmc-overhang-settings" disabled={viewOnly}>
+          <legend>Üst taşma sınırları</legend>
+          <label>İzin verilen en fazla taşma (cm)<input type="number" min="0.1" max="300.5" step="0.1" value={config.maxOverhangCm ?? ''} placeholder="Onaylı değeri girin" onChange={e => updateConfig('maxOverhangCm', e.target.value)}/></label><label>Taşmanın başlayabileceği yükseklik (cm)<input type="number" min="0.1" step="0.1" value={config.minOverhangHeightCm ?? ''} placeholder="Onaylı değeri girin" onChange={e => updateConfig('minOverhangHeightCm', e.target.value)}/></label>
+        </fieldset>}
+        {activityPanel}
         {!viewOnly && <div ref={aiPanel}><AiPackingPanel ai={ai} onApply={applyAiPlan}/></div>}
         {!viewOnly && config.longCargo && <PmcLongBalanceSettings profile={config.pmcBalance}
           onChange={(key,value)=>setConfig(previous=>({...previous,pmcBalance:{...previous.pmcBalance,[key]:value}}))}/>}
