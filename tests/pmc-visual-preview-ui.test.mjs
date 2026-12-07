@@ -28,6 +28,7 @@ test('visual-only dialog preserves saved weight, cargo, plan and locks through r
   const saved=JSON.stringify({cargo,plan:initialPlan,locked:['M07']});
   localStorage.setItem('cargo-demo-a330-v1',saved);
   await act(async()=>root.render(React.createElement(App)));
+  await click(button('Uçak yerleşimi'));
   const pmcSaved=localStorage.getItem('cargo-pmc-v1');
   await click([...document.querySelectorAll('.cargo')].find(n=>n.textContent.includes('PAL-09')));
   const open=()=>button('Yalnız bu PMC’yi görsel önizle');

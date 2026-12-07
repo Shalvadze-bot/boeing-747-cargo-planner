@@ -62,7 +62,7 @@ test('aircraft home, list navigation, save in place and first list creation', as
     assert.equal(title(), record.name);
     await click(button('Listeler'));
   }
-  await click(button('Uçak yerleşimine dön'));
+  await click(button('Ana sayfaya dön'));
   assert.equal(title(), record.name);
   records = [];
   await mount('empty');

@@ -39,7 +39,7 @@ export function CargoNavbar({ listPage = false, projectName, syncState, viewOnly
           {viewOnly ? 'Görüntüleme erişimi' : (syncLabels[syncState] || syncLabels.error)}
         </span>}
         {listPage
-          ? <button type="button" className="cargo-nav-primary" disabled={busy} onClick={onHome}>Uçak yerleşimine dön</button>
+          ? <button type="button" className="cargo-nav-primary" disabled={busy} onClick={onHome}>Ana sayfaya dön</button>
           : <>
             <button type="button" onClick={onProjects}>Yük listesi</button>
             {!viewOnly && <button type="button" className="cargo-nav-primary" onClick={onSave}>

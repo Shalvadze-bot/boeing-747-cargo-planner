@@ -23,11 +23,11 @@ const button=text=>[...document.querySelectorAll('button')].find(node=>node.text
 const click=async node=>act(async()=>{assert.ok(node);node.dispatchEvent(new dom.window.MouseEvent('click',{bubbles:true}));});
 const saved=()=>JSON.parse(localStorage.getItem(AIRCRAFT_STORE));
 const custom={id:'PAL-09',name:'User PMC',weight:120000,l:317.5,w:243.84,h:140,priority:1,pmc:{items:[{id:'custom-box',l:100,w:80,h:140,x:8.5,y:8.5,z:0,color:'#123456'}]}};
-async function remount(){await act(async()=>root.unmount());root=createRoot(document.getElementById('root'));await act(async()=>root.render(React.createElement(App)));}
+async function remount(){await act(async()=>root.unmount());root=createRoot(document.getElementById('root'));await act(async()=>root.render(React.createElement(App)));await click(button('Uçak yerleşimi'));}
 test('confirm/cancel, recoverable demo deletion, undo, reload and large inventories preserve custom cargo',async()=>{
  try{
   localStorage.setItem(AIRCRAFT_STORE,JSON.stringify({cargo:[...initialCargo,custom],plan:{},locked:[]}));
-  await act(async()=>root.render(React.createElement(App)));
+  await act(async()=>root.render(React.createElement(App)));await click(button('Uçak yerleşimi'));
   const pmcSaved=localStorage.getItem('cargo-pmc-v1'),before=localStorage.getItem(AIRCRAFT_STORE);
   await click([...document.querySelectorAll('.cargo')].find(node=>node.textContent.includes('PAL-09')));
   await click(button('Demo paletlerini sil (8)'));

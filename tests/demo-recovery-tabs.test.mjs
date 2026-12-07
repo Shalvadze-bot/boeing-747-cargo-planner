@@ -31,6 +31,7 @@ test('two mounted workspaces cannot overwrite newer custom records even if stora
   const pal09={id:'PAL-09',name:'Protected PMC',weight:120000,l:317.5,w:243.84,h:140,priority:1,pmc:{items:[]}};
   localStorage.setItem(AIRCRAFT_STORE,JSON.stringify({cargo:[...initialCargo,pal09],plan:{},locked:[]}));
   await act(async()=>{rootA.render(React.createElement(App));rootB.render(React.createElement(App));});
+  await act(async()=>{button(a,'Uçak yerleşimi').click();button(b,'Uçak yerleşimi').click();});
   await add(b,'New record from B');
   const newer=localStorage.getItem(AIRCRAFT_STORE);
   assert.equal(JSON.parse(newer).cargo.length,10);

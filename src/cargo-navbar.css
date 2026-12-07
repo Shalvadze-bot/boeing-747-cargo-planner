@@ -19,7 +19,6 @@
 .cargo-nav-status svg{flex:none}.cargo-nav-status.is-saved svg{color:var(--green)}
 .projects-page .cargo-nav{max-width:none}
 .projects-page .projects-footer{background:transparent;border:0;color:var(--muted);text-align:left}
-.app .planner-simulation-note{margin:8px 0 14px;color:#9ba9ba;font-size:.86rem;line-height:1.45}
 @media(max-width:875px){
  .cargo-nav-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
  .cargo-nav-context{border-inline:0;border-left:1px solid var(--line)}

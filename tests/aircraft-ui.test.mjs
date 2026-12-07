@@ -22,21 +22,25 @@ const root = createRoot(document.getElementById('root'));
 const button = text => [...document.querySelectorAll('button')].find(node => node.textContent.trim() === text);
 const click = async text => act(async () => { const node = button(text); assert.ok(node, `Missing button: ${text}`); node.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); });
 
-test('aircraft opens by default; deck, distribution and PMC round trips preserve both plans', async () => {
+test('PMC opens by default; home controls, aircraft modes and round trips preserve both plans', async () => {
  try {
   await act(async () => root.render(React.createElement(App)));
-  assert.ok(document.querySelector('.workspace'));
+  assert.equal(document.querySelector('.workspace'), null);
+  assert.equal(document.querySelector('.planner-mode button').textContent.trim(), 'PMC · 3D paletleme');
+  assert.equal(button('PMC · 3D paletleme').className, 'active');
   assert.match(document.querySelector('.cargo-nav-model').textContent,/A330-243F/);
   assert.match(document.querySelector('[role="heading"][aria-level="1"]').textContent,/Yükleme Planlayıcısı/);
-  assert.equal(document.querySelector('.warning.planner-simulation-warning'), null);
+  assert.equal(document.querySelector('.planner-simulation-note, .planner-simulation-warning'), null);
+  assert.doesNotMatch(document.querySelector('.planner-mode').textContent, /paletlerini uçak görünümüne ekleyin/);
   dom.window.scrollTo = () => {};
   for (const selector of ['.cargo-nav-logo', '.cargo-nav-title', '.cargo-nav-model']) {
-    await click('PMC · 3D paletleme');
-    assert.equal(document.querySelector('.workspace'), null);
+    await click('Uçak yerleşimi');
+    assert.ok(document.querySelector('.workspace'));
     await act(async () => document.querySelector(selector).click());
-    assert.equal(button('Uçak yerleşimi').className, 'active');
-    assert.equal(button('3D uçak').className, 'active');
+    assert.equal(button('PMC · 3D paletleme').className, 'active');
+    assert.equal(document.querySelector('.workspace'), null);
   }
+  await click('Uçak yerleşimi');
   assert.equal(button('Uçak yerleşimi').className, 'active');
   assert.equal(button('3D uçak').className, 'active');
   // Native fullscreen rejection is nonfatal; Escape explicitly closes it.
@@ -61,7 +65,7 @@ test('aircraft opens by default; deck, distribution and PMC round trips preserve
   await click('Üstten');
   assert.equal(document.querySelector('.aircraft-image').getAttribute('src'), '/boeing-747-cargo-planner/assets/a330-plan.svg');
   assert.equal(document.querySelectorAll('.slot-grid .slot').length, 22);
-  assert.match(document.querySelector('.planner-simulation-note').textContent, /Simülasyon.*onaylı değildir/);
+  assert.equal(document.querySelector('.planner-simulation-note'), null);
   const savedAircraft = localStorage.getItem('cargo-demo-a330-v1');
   const savedPmc = localStorage.getItem('cargo-pmc-v1');
   const pmc = document.querySelector('.pmc-planner');
@@ -99,7 +103,7 @@ test('aircraft opens by default; deck, distribution and PMC round trips preserve
   assert.equal(localStorage.getItem('cargo-demo-a330-v1'), lockedAircraft);
   await click('Üstten görünümü aç');
   assert.ok(document.querySelector('.aircraft-image'));
-  assert.match(document.querySelector('.planner-simulation-note').textContent, /Simülasyon/);
+  assert.equal(document.querySelector('.planner-simulation-note'), null);
  } finally {
   await act(async () => root.unmount());
   dom.window.close();
