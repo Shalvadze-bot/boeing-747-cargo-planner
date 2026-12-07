@@ -23,3 +23,6 @@
   background: #ffd065;
   color: #111923;
 }
+
+.pmc-scene-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-inline-start:auto;min-width:0}
+.pmc-plan-download{white-space:nowrap}

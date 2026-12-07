@@ -33,6 +33,25 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
  await act(async()=>{root.render(React.createElement(PmcPlanner));await pause();});
  await act(pause);
  assert.equal(document.querySelector('.pmc-errors'),null);
+ const download=button('Planı indir');
+ const zoom=document.querySelector('.pmc-scene-zoom');
+ assert.equal(download.nextElementSibling,zoom);
+ assert.equal(button('JSON indir'),undefined);
+ assert.equal(download.disabled,false);
+ let downloaded,blob;
+ const originalClick=dom.window.HTMLAnchorElement.prototype.click;
+ const originalCreateObjectURL=URL.createObjectURL;
+ URL.createObjectURL=value=>{blob=value;return 'blob:pmc-workbook';};
+ dom.window.HTMLAnchorElement.prototype.click=function(){downloaded=this.download;};
+ try {
+   await click(download);
+   assert.equal(downloaded,'pmc-paletleme-plani.xlsx');
+   assert.equal(blob.type,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+   assert.deepEqual([...new Uint8Array(await blob.slice(0,4).arrayBuffer())],[80,75,3,4]);
+ } finally {
+   URL.createObjectURL=originalCreateObjectURL;
+   dom.window.HTMLAnchorElement.prototype.click=originalClick;
+ }
  const diagram=document.querySelector('.pmc-profile-diagram');
  for(const measure of ['96″ / 243,84 cm','39,5″','100,33 cm','56,5″','143,51 cm','41″','104,14 cm'])assert.ok(diagram.textContent.includes(measure),measure);
  // Display-only labels preserve the physical contour; clearance is drawn only at the base.
@@ -87,7 +106,7 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
  await click(field('Yük 1 tabanda döndürülebilir'));
  assert.equal(JSON.parse(localStorage.getItem('cargo-pmc-v1')).rows[0].allowRotation,false);
  assert.ok(document.querySelector('.pmc-stale'));
- assert.equal(button('JSON indir').disabled,true);
+ assert.equal(button('Planı indir').disabled,true);
  await click(field('Yük 1 üstüne yük konabilir'));
  assert.equal(JSON.parse(localStorage.getItem('cargo-pmc-v1')).rows[0].stackable,false);
  const originalPlace = document.querySelector('.pmc-input-footer .primary');

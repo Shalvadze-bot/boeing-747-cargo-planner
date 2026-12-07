@@ -19,7 +19,7 @@ export function ViewSwitch({ view, onChange, label='Plan görünümü' }) {
   </div>;
 }
 
-function PmcFloorView({ result, pallet, itemId, onItem, onPallet, labels=true, heightCut=Infinity, placementAction }) {
+function PmcFloorView({ result, pallet, itemId, onItem, onPallet, labels=true, heightCut=Infinity, placementAction, exportAction }) {
   const indices = pallet == null ? result.pallets.map(p => p.index) : [pallet];
   const items = result.placements.filter(p => p.z < heightCut && (pallet == null ||
     p.palletIndex === pallet || p.touchedPallets?.includes(pallet)));
@@ -33,7 +33,7 @@ function PmcFloorView({ result, pallet, itemId, onItem, onPallet, labels=true, h
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); callback(); }
   };
   return <div className="pmc-floor">
-    {placementAction && <div className="pmc-floor-actions">{placementAction}</div>}
+    {(placementAction || exportAction) && <div className="pmc-floor-actions">{placementAction}{exportAction}</div>}
     <svg viewBox={layout} role="group" aria-label="PMC yerleşimi, 2D üst görünüm">
       {indices.map(index => <g key={index} role="button" tabIndex={0} aria-label={port(index)+' ayrıntıları'}
         onClick={()=>onPallet?.(index)} onKeyDown={event=>activate(event,()=>onPallet?.(index))}>
@@ -105,7 +105,7 @@ export function PmcPlacementDetails({ result, pallet, itemId, onItem }) {
 export function PmcPlanView({ view,result,pallet,itemId,onItem,onPallet,...options }) {
   return view==='2D' ? <PmcFloorView result={result} pallet={pallet} itemId={itemId}
     onItem={onItem} onPallet={onPallet} labels={options.labels} heightCut={options.heightCut}
-    placementAction={options.placementAction}/> :
+    placementAction={options.placementAction} exportAction={options.exportAction}/> :
     <PmcScene placements={result.placements} palletCount={Math.max(1,result.pallets.length)} selectedPallet={pallet}
       selectedItemId={itemId} onSelectItem={onItem} onSelectPallet={onPallet}
       mirrorContour={!!result.config?.mirrored} geometryProfile={result.config?.geometryProfile} review={result.geometryReview} {...options}/>;

@@ -17,7 +17,7 @@ Türkçe, görsel kargo yerleşim simülasyonu. Koyu arayüz, sarı vurgular ve 
 - Palet sabitleme; sabitlenen yükleri koruyan otomatik öneri.
 - Mevcut ve önerilen planı karşılaştırma; yerleşemeyen paletlerin nedenlerini gösterme.
 - Site açıldığında ChatGPT oturumuyla yüklenen Projelerim ekranı. Proje oluşturma, açma, yeniden adlandırma ve silme.
-- Farklı cihazlarda açılabilen bulut kaydı, çakışma uyarısı, JSON indirme ve örnek planı sıfırlama.
+- Farklı cihazlarda açılabilen bulut kaydı, çakışma uyarısı ve örnek planı sıfırlama. PMC paletleme planı Excel (.xlsx) olarak indirilebilir.
 - Küçük ekranlar için dokunulabilir pozisyon listesi.
 
 Öneri motoru sınırlı genişlikte sezgisel arama kullanır; matematiksel olarak en iyi çözüm garantisi vermez. Uçak boş ağırlığı, yakıt, gerçek ağırlık merkezi zarfı, zemin/bağlama limitleri, tehlikeli maddeler ve operasyonel yükleme sırası modellenmez.

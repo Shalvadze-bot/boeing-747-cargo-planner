@@ -12,6 +12,7 @@ import {runLongCargo} from './pmc-long-cargo.mjs';
 import LongCargoDetails from './LongCargoDetails';
 import PmcLongBalanceSettings from './PmcLongBalanceSettings';
 import {preparePmcTransfer} from './pmc-aircraft.mjs';
+import { createPmcWorkbook, PMC_EXCEL_MIME } from './pmc-workbook.mjs';
 import './pmc-planner.css';
 import './ai-packing.css';
 import { STRATEGY_NAMES } from './pmc-search-strategies.mjs';
@@ -277,11 +278,21 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   }
   function openTransfer(){try{setTransferError('');setTransfer(preparePmcTransfer(result,{rows,config}));}catch(cause){setError(cause.message);}}
   function submitTransfer(event){event.preventDefault();if(stale || busy || !result){setTransferError('PMC girdileri değişti. Kapatıp yeniden hesaplayın.');return;}try{const form=new FormData(event.currentTarget);onImportAircraft(result,transfer.map(p=>Number(form.get('weight-'+p.index))),{rows,config});setTransfer(null);}catch(cause){setTransferError(cause.message);}}
-  function download() {
-    if (!result || stale || result.errors?.length) return;
-    const payload = { version: 1, label: 'SİMÜLASYON — UÇUŞ OPERASYONLARI İÇİN ONAYLI DEĞİLDİR', generatedAt: new Date().toISOString(), input: { rows, config }, result };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-    const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'pmc-3d-simulasyon-plani.json'; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const exportBlocked = !result || stale || busy || !!result.errors?.length;
+  function downloadExcel() {
+    if (exportBlocked) return;
+    try {
+      const workbook = createPmcWorkbook(result);
+      const url = URL.createObjectURL(new Blob([workbook], { type: PMC_EXCEL_MIME }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'pmc-paletleme-plani.xlsx';
+      document.body.append(anchor);
+      try { anchor.click(); }
+      finally { anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    } catch {
+      setError('Excel dosyası indirilemedi. Lütfen tekrar deneyin.');
+    }
   }
 
   function recordPmcResult(next, nextRows, nextConfig) {
@@ -404,7 +415,6 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
           <div className="panel-heading pmc-plan-heading">
             <h2>01 <span>{planView} palet planı</span></h2>
             <div className="pmc-pallet-select" aria-label="Görüntülenecek palet"><button className={selectedPallet === null ? 'active' : ''} disabled={!!configForResult.longCargo} onClick={() => { setSelectedPallet(null); setSelectedItemId(null); }}>Tüm paletler</button>{(result?.pallets || []).map(pallet => <button key={pallet.index} className={selectedPallet === pallet.index ? 'active' : ''} onClick={() => { setSelectedPallet(pallet.index); setSelectedItemId(null); }}><Cube size={17}/><span>PMC {String(pallet.index + 1).padStart(2, '0')}<small>{pallet.items.length} parça teması</small></span></button>)}</div>
-            <button className="text-btn" onClick={download} disabled={!result || stale || busy || !!result.errors?.length}><DownloadSimple size={17}/> JSON indir</button>
           </div>
           {stale && <div className="pmc-stale" role="status"><Warning size={17}/> Girdiler değişti. Görünüm önceki hesaplamayı gösteriyor; yeniden yerleştirin.</div>}
           <div className="pmc-view-options pmc-display-controls">
@@ -413,6 +423,8 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
           </div>
           {result ? <PmcPlanView view={planView} result={{...result,config:configForResult}}
             pallet={selectedPallet} itemId={selectedItemId} onItem={chooseItem} onPallet={choosePallet}
+            exportAction={<button className="pmc-plan-download" type="button" onClick={downloadExcel} disabled={exportBlocked}
+              title="Tüm paletleme planını Excel olarak indir"><DownloadSimple size={17} aria-hidden="true"/> Planı indir</button>}
             placementAction={viewOnly ? undefined : <>{placeButton}<AiPackingButton ai={ai} disabled={actionBlocked} showObjective={false}
               onStart={() => { void ai.start(); aiPanel.current?.scrollIntoView({block:'start'}); }}/></>} onMoveCargo={!viewOnly && result.config?.longCargo && !stale && !busy ? moveCargo : undefined}
             showContour={showContour} labels={labels} showDimensions={showDimensions} heightCut={heightCut === 244 ? Infinity : heightCut}/> : <div className="pmc-loading"><Cube size={48}/><p>{busy ? 'Paletler hazırlanıyor…' : 'Yüklerinizi girip yerleşimi hesaplayın.'}</p></div>}

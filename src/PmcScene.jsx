@@ -26,7 +26,7 @@ function cuboid(x, y, z, w, l, h) {
   ];
 }
 
-export default function PmcScene({ placementAction, onMoveCargo, placements = [], palletCount = 1, selectedPallet = null, selectedItemId, onSelectItem, onSelectPallet, mirrorContour = false, showContour = true, labels = true, showDimensions = true, heightCut = Infinity, geometryProfile, review }) {
+export default function PmcScene({ placementAction, exportAction, onMoveCargo, placements = [], palletCount = 1, selectedPallet = null, selectedItemId, onSelectItem, onSelectPallet, mirrorContour = false, showContour = true, labels = true, showDimensions = true, heightCut = Infinity, geometryProfile, review }) {
   const geometry=resolveProfile(geometryProfile);
   const legacy=geometry?.kind==='legacy';
   const outline=contourOutlineCm(geometry,mirrorContour);
@@ -102,9 +102,9 @@ export default function PmcScene({ placementAction, onMoveCargo, placements = []
         </div>
         {placementAction}
       </div>
-      <div className="pmc-scene-zoom" role="group" aria-label="Yakınlaştırma">
+      <div className="pmc-scene-tools">{exportAction}<div className="pmc-scene-zoom" role="group" aria-label="Yakınlaştırma">
         <button type="button" aria-label="Uzaklaştır" onClick={()=>setZoom(z=>Math.max(.55,z-.15))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Yakınlaştır" onClick={()=>setZoom(z=>Math.min(2.5,z+.15))}>+</button><button type="button" aria-label="Kamerayı sıfırla" title="Kamerayı sıfırla" onClick={reset}>↺</button>
-      </div>
+      </div></div>
     </div>
     {onMoveCargo && <div className="pmc-move-controls">
       <label><input type="checkbox" checked={moveMode} onChange={e=>{setMoveMode(e.target.checked);moveOrigins.current={};}}/> Yükü taşı · kamera sabit</label>
