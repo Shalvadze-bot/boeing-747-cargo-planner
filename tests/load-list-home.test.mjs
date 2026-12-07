@@ -15,7 +15,7 @@ test('aircraft home, list navigation, save in place and first list creation', as
   const output = resolve('node_modules/.cache/list-home-' + process.pid + '.mjs');
   await mkdir(resolve('node_modules/.cache'), { recursive: true });
   await build({ entryPoints: ['src/CloudPlanGate.jsx'], outfile: output, bundle: true,
-    platform: 'node', format: 'esm', packages: 'external', jsx: 'automatic',
+    loader: { '.css': 'empty' }, platform: 'node', format: 'esm', packages: 'external', jsx: 'automatic',
     plugins: [{ name: 'planner-controls', setup(builder) {
       builder.onResolve({ filter: /^\.\/App$/ }, () => ({ path: 'planner', namespace: 'stub' }));
       builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ loader: 'jsx', resolveDir: process.cwd(),
@@ -55,6 +55,13 @@ test('aircraft home, list navigation, save in place and first list creation', as
   assert.equal(title(), 'Yük listesi');
   assert.equal(document.querySelector('.online-card-count'), null);
   assert.doesNotMatch(document.body.textContent, /Test düzenleyici/);
+  assert.equal(document.querySelectorAll('.cargo-nav').length, 1);
+  assert.equal(document.querySelector('.warning'), null);
+  for (const control of ['.cargo-nav-logo', '.cargo-nav-title', '.cargo-nav-model']) {
+    await click(document.querySelector(control));
+    assert.equal(title(), record.name);
+    await click(button('Listeler'));
+  }
   await click(button('Uçak yerleşimine dön'));
   assert.equal(title(), record.name);
   records = [];

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { App } from './App';
 import { ProjectActivity } from './ProjectActivity';
-import { AIRCRAFT_MODEL } from './aircraft-profile.mjs';
+import { CargoNavbar } from './CargoNavbar';
 import { PLAN_HISTORY_KEY, normalizeHistory } from './plan-history.mjs';
 
 const AIRCRAFT_KEY = 'cargo-demo-a330-v1';
@@ -372,8 +372,8 @@ export function CloudPlanGate() {
     </section><SimulationNotice/></main>;
   }
 
-  return <main className="projects-page"><header className="projects-header"><div><span className="project-eyebrow">{AIRCRAFT_MODEL} · SİMÜLASYON</span><h1>Yük listesi</h1></div><button className="cloud-secondary" disabled={busy}
-      onClick={() => { setShowCreate(false); void showProjectList(undefined, true); }}>Uçak yerleşimine dön</button></header>
+  return <main className="projects-page"><CargoNavbar listPage busy={busy} onHome={() => { setShowCreate(false); setRenameDraft(null); void showProjectList(undefined, true); }}/>
+    <h1 className="cargo-visually-hidden">Yük listesi</h1>
     {error && <p className="cloud-error" role="alert">{error}</p>}
     <section className="projects-toolbar"><div><h2>Kayıtlı yük listeleri</h2><p>Bir liste seçerek yükleri ve kaydedilmiş yerleşimi açın.</p></div><button className="primary create-project-button" disabled={busy} onClick={() => { setRenameDraft(null); setShowCreate(value => !value); setError(''); }}>＋ Yeni yük listesi</button></section>
     {showCreate && <form className="create-project-form" onSubmit={event => { event.preventDefault(); void createProject(draftName); }}><label>Liste adı<input autoFocus maxLength="80" required value={draftName} onChange={event => setDraftName(event.target.value)} placeholder="Örn. Kasım siparişi"/></label><button className="primary" disabled={busy}>{busy ? 'Oluşturuluyor…' : 'Oluştur ve aç'}</button><button type="button" className="text-btn" onClick={() => setShowCreate(false)}>Vazgeç</button></form>}

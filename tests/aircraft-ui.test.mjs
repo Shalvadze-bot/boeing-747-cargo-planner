@@ -26,7 +26,17 @@ test('aircraft opens by default; deck, distribution and PMC round trips preserve
  try {
   await act(async () => root.render(React.createElement(App)));
   assert.ok(document.querySelector('.workspace'));
-  assert.match(document.querySelector('h1').textContent,/A330-243F/);
+  assert.match(document.querySelector('.cargo-nav-model').textContent,/A330-243F/);
+  assert.match(document.querySelector('[role="heading"][aria-level="1"]').textContent,/Yükleme Planlayıcısı/);
+  assert.ok(document.querySelector('.planner-mode').nextElementSibling.matches('.planner-simulation-warning'));
+  dom.window.scrollTo = () => {};
+  for (const selector of ['.cargo-nav-logo', '.cargo-nav-title', '.cargo-nav-model']) {
+    await click('PMC · 3D paletleme');
+    assert.equal(document.querySelector('.workspace'), null);
+    await act(async () => document.querySelector(selector).click());
+    assert.equal(button('Uçak yerleşimi').className, 'active');
+    assert.equal(button('3D uçak').className, 'active');
+  }
   assert.equal(button('Uçak yerleşimi').className, 'active');
   assert.equal(button('3D uçak').className, 'active');
   // Native fullscreen rejection is nonfatal; Escape explicitly closes it.
