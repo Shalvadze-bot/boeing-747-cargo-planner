@@ -1,4 +1,3 @@
-import { resolveProfile } from './profiles/aircraft-profiles.mjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ORIENTATION_MODES } from './pmc-engine.mjs';
 import { balanceProfile } from './pmc-long-balance.mjs';
@@ -11,10 +10,10 @@ export const packingSignature = (rows, config) => JSON.stringify([rows, unmarked
 const compactNumber = value => Number.isFinite(value) ? Number(value.toFixed(5)) : null;
 const orientationCode = value => ORIENTATION_MODES.indexOf(value ?? 'upright');
 
-export function toAiManifest(rows, research = false) {
+export function toAiManifest(rows) {
   return rows.map(row => [
     row.length,row.width,row.height,row.quantity,row.weight,
-    orientationCode(row.orientationMode),row.allowRotation ?? !research,row.stackable ?? !research,row.maxStackLoadKg ?? null,
+    orientationCode(row.orientationMode),row.allowRotation ?? true,row.stackable ?? true,row.maxStackLoadKg ?? null,
     Object.entries(row.pieceOrientations ?? {}).map(([piece,face]) => [Number(piece),orientationCode(face)]),
   ]);
 }
@@ -111,7 +110,7 @@ export function useAiPacking({ rows, config, projectId, aircraft, existing, disa
       const fixedCount = new Set([...Object.keys(c.manualXAnchors ?? {}),...Object.keys(c.highEdgeAnchors ?? {})]).size;
       const runId = crypto.randomUUID();
       const summary = {
-        runId, projectId, objective, manifest:toAiManifest(normalized.rows,resolveProfile(c.geometryProfile)?.kind!=='legacy'),
+        runId, projectId, objective, manifest:toAiManifest(normalized.rows),
         settings:[c.maxPallets,!!c.longCargo,!!c.mirrored,!!c.allowOverhang,
           c.maxOverhangCm,c.minOverhangHeightCm,c.longCargoAlignment ?? 'auto',fixedCount,Object.values(profile.input)],
         aircraft, baseline:metrics(standard.validation), current:metrics(current?.validation) ?? null,

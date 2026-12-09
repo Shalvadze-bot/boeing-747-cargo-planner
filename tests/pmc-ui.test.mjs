@@ -53,24 +53,24 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
    dom.window.HTMLAnchorElement.prototype.click=originalClick;
  }
  const diagram=document.querySelector('.pmc-profile-diagram');
- for(const measure of ['96″ / 243,84 cm','39,5″','100,33 cm','56,5″','143,51 cm','41″','104,14 cm'])assert.ok(diagram.textContent.includes(measure),measure);
+ for(const measure of ['96″ / 243,84 cm','107,92 cm','Bombeli dış kesit','243,6 cm','91,84 cm'])assert.ok(diagram.textContent.includes(measure),measure);
  // Display-only labels preserve the physical contour; clearance is drawn only at the base.
  assert.equal(diagram.querySelector('figcaption').textContent,'Burundan kuyruğa bakış');
- assert.deepEqual([...diagram.querySelectorAll('.pmc-profile-sides span')].map(n=>n.textContent),['Uçağın sağı','Uçağın solu']);
- const profileLowX=()=>Number([...diagram.querySelectorAll('svg text')].find(n=>n.textContent==='41″ / 104,14 cm').getAttribute('x'));
+ assert.deepEqual([...diagram.querySelectorAll('.pmc-profile-sides span')].map(n=>n.textContent),['Uçak orta hattı yönü','Sağ dış duvar']);
+ const profileLowX=()=>Number([...diagram.querySelectorAll('svg text')].find(n=>n.textContent==='36,16″ / 91,84 cm').getAttribute('x'));
  const sceneLowX=()=>Number(document.querySelector('[data-dimension="dim-low"] line').getAttribute('x1'));
  const contourSelect=field('Kontur yönü');
  const initialSavedPlan=localStorage.getItem('cargo-pmc-v1');
- assert.match(contourSelect.selectedOptions[0].textContent,/solda/);
- assert.equal(profileLowX(),45);
- await click(button('Burundan kuyruğa'));
- assert.ok(sceneLowX()<450);
- assert.equal(localStorage.getItem('cargo-pmc-v1'),initialSavedPlan);
- await change(contourSelect,'mirrored');
  assert.match(contourSelect.selectedOptions[0].textContent,/sağda/);
  assert.equal(profileLowX(),255);
- await click(button('Paletlere yerleştir'));
+ await click(button('Burundan kuyruğa'));
  assert.ok(sceneLowX()>450);
+ assert.equal(localStorage.getItem('cargo-pmc-v1'),initialSavedPlan);
+ await change(contourSelect,'mirrored');
+ assert.match(contourSelect.selectedOptions[0].textContent,/solda/);
+ assert.equal(profileLowX(),45);
+ await click(button('Paletlere yerleştir'));
+ assert.ok(sceneLowX()<450);
  await change(contourSelect,'standard');
  await click(button('Paletlere yerleştir'));
  await click(button('İzometrik'));
@@ -79,7 +79,7 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
  assert.equal(diagram.querySelector('.pmc-base-clearance path').getAttribute('d'),`M${45+210*8.5/243.84} 170 H${255-210*8.5/243.84}`);
  assert.equal([...diagram.querySelectorAll('path')].some(p=>p.getAttribute('d')==='M55 163 V45 H128 L245 117 V163 Z'),false);
  const dims=[...document.querySelectorAll('.pmc-scene-dimension text')].map(n=>n.textContent);
- assert.deepEqual(dims,['96″ / 243,84 cm · X','125″ / 317,5 cm · Y','Yüksek kenar96″ / 243,84 cm · Z','Düz üst39,5″ / 100,33 cm','Alçak kenar41″ / 104,14 cm']);
+ assert.deepEqual(dims,['96″ / 243,84 cm · X','125″ / 317,5 cm · Y','Yüksek kenar243,6 cm / 95,91 in · Z','Düz üst107,92 cm / 42,49 in','Alçak kenar91,84 cm / 36,16 in']);
  // Measurement visibility is display-only and independent from cargo labels/contour.
  const facesBefore=[...document.querySelectorAll('.pmc-scene-box')].map(n=>n.getAttribute('points'));
  const labelsBefore=document.querySelectorAll('.pmc-scene-item-label text').length;
@@ -252,48 +252,6 @@ test('worker normalizes edited numeric strings and rejects invalid inputs',()=>{
  assert.deepEqual(response.result.errors,[]);assert.equal(response.result.placements.length,2);assert.equal(response.result.summary.unknownWeightCount,2);
  self.onmessage({data:{rows:[{id:'bad',length:'',width:'80',height:'50',quantity:'1.5'}],config:{maxPallets:'2',mirrored:false,allowOverhang:false}}});
  assert.ok(response.result.errors.length>0);assert.equal(response.result.placements.length,0);
-});
-
-test('V2 is opt-in and the worker timeout cannot replace a newer plan',async()=>{
- const rows=[{id:'v2-test',name:'Sentetik',length:100,width:80,height:50,quantity:2,weight:25,
-  stackable:false,allowRotation:false,orientationMode:'upright'}];
- localStorage.setItem('cargo-pmc-v1',JSON.stringify({version:1,rows,config:{maxPallets:2}}));
- await act(async()=>{root.render(React.createElement(PmcPlanner,{key:'v2-timeout'}));await pause();});
- await act(pause);
- assert.equal(field('Yerleştirme motoru').value,'standard');
- assert.equal(JSON.parse(localStorage.getItem('cargo-pmc-v1')).config.packingEngine,undefined);
- await change(field('Yerleştirme motoru'),'v2');
- assert.ok(document.querySelector('.pmc-stale'));
- const Worker=globalThis.Worker, setTimeoutOriginal=globalThis.setTimeout;
- let blocked,expire;
- try{
-  globalThis.Worker=class {
-   constructor(){blocked=this;}
-   postMessage(){}
-   terminate(){this.terminated=true;}
-  };
-  globalThis.setTimeout=(callback,ms,...args)=>{
-   if(ms===30000) expire=()=>callback(...args);
-   return setTimeoutOriginal(callback,ms,...args);
-  };
-  await click(document.querySelector('.pmc-input-footer .primary'));
-  assert.ok(blocked);
-  assert.ok(expire);
-  await act(async()=>{expire();await pause();});
-  assert.ok(blocked.terminated);
-  assert.match(document.querySelector('.pmc-errors').textContent,/süresi doldu/);
- }finally{
-  globalThis.Worker=Worker;
-  globalThis.setTimeout=setTimeoutOriginal;
- }
- await click(document.querySelector('.pmc-input-footer .primary'));
- await act(pause);
- assert.equal(document.querySelector('.pmc-stale'),null);
- const before=document.querySelector('.pmc-results-stats').textContent;
- await act(async()=>{blocked.onmessage({data:{error:'Gecikmiş eski sonuç'}});await pause();});
- assert.equal(document.querySelector('.pmc-results-stats').textContent,before);
- assert.equal(document.querySelector('.pmc-errors'),null);
- assert.match(document.querySelector('.pmc-output').textContent,/V2 ·/);
 });
 
 test('automatic pallet count, explicit cap and restored settings',async()=>{

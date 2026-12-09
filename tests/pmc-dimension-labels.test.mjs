@@ -16,16 +16,16 @@ function render(mirrored,showContour=true){
  const dom=new JSDOM(renderToStaticMarkup(React.createElement(PmcScene,{mirrorContour:mirrored,showContour})));
  return dom;
 }
-test('marked flat-top and low-edge dimensions use actual unchanged contour values in both units',()=>{
- assert.equal(PMC.shoulderX,100.33);assert.equal(PMC.lowHeight,104.14);
- assert.ok(Math.abs(contourHeight(PMC.width)-104.14)<1e-9);
- assert.ok(Math.abs(contourHeight(0,true)-104.14)<1e-9);
- assert.equal(PMC.maxHeight,243.84);
+test('marked flat-top and low-edge dimensions use current curved contour values in both units',()=>{
+ assert.equal(PMC.shoulderX,107.92);assert.ok(Math.abs(PMC.lowHeight-91.8364)<1e-9);
+ assert.ok(Math.abs(contourHeight(PMC.width)-91.8364)<1e-9);
+ assert.ok(Math.abs(contourHeight(0,true)-91.8364)<1e-9);
+ assert.equal(PMC.maxHeight,243.6);
  for(const mirrored of [false,true]){
   const dom=render(mirrored),doc=dom.window.document;
-  assert.equal(doc.querySelector('[data-dimension="dim-flat"]').getAttribute('aria-label'),'Düz üst 39,5″ / 100,33 cm');
-  assert.equal(doc.querySelector('[data-dimension="dim-low"]').getAttribute('aria-label'),'Alçak kenar 41″ / 104,14 cm');
-  assert.match(doc.querySelector('[data-dimension="dim-z"]').textContent,/96″ \/ 243,84 cm/);
+  assert.equal(doc.querySelector('[data-dimension="dim-flat"]').getAttribute('aria-label'),'Düz üst 107,92 cm / 42,49 in');
+  assert.equal(doc.querySelector('[data-dimension="dim-low"]').getAttribute('aria-label'),'Alçak kenar 91,84 cm / 36,16 in');
+  assert.match(doc.querySelector('[data-dimension="dim-z"]').textContent,/243,6 cm \/ 95,91 in/);
   const flat=doc.querySelector('[data-dimension="dim-flat"] line');
   assert.equal(Number(flat.getAttribute('x2'))>Number(flat.getAttribute('x1')),!mirrored);
   const low=doc.querySelector('[data-dimension="dim-low"] line');

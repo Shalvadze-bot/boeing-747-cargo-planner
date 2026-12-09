@@ -6,7 +6,7 @@ const anchor={x:80,y:-91,w:88,l:400,h:166,rotated:false};
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 test('height-aware lateral range mirrors and preserves base inset',()=>{
  const a=lateralBounds({w:88,h:166}),b=lateralBounds({w:88,h:166},true);
- assert.equal(a.valid,true);close(a.min,8.5);close(a.max,92.2929090909);close(b.min,63.5470909091);close(b.max,147.34);close(a.max-a.min,83.7929090909);
+ assert.equal(a.valid,true);close(a.min,8.5);close(a.max,118.0069565217);close(b.min,37.8330434783);close(b.max,147.34);close(a.max-a.min,109.5069565217);
  close(lateralBounds({w:88,h:100}).max,147.34);
  close(lateralBounds({w:88,h:100,z:66}).max,a.max);
 });
@@ -21,7 +21,7 @@ test('manual X retains Y overhang orientation one PMC and weight',()=>{
 });
 test('manual X clamps to contour and cannot override safety with coordinates',()=>{
  const result=runLongCargo([row],{manualXAnchors:{'long:1':{...anchor,x:1000}}});
- close(result.placements[0].x,92.2929090909);assert.ok(result.warnings.some(s=>s.includes('kısıtlandı')));
+ close(result.placements[0].x,118.0069565217);assert.ok(result.warnings.some(s=>s.includes('kısıtlandı')));
 });
 test('changed dimensions invalidate saved anchors and overheight cargo remains unplaced',()=>{
  const changed=runLongCargo([{...row,width:90}],{manualXAnchors:{'long:1':anchor}});

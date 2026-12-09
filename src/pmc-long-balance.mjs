@@ -19,7 +19,7 @@ export function balanceProfile(raw = {}) {
   };
 }
 
-/** Long-mode v1 estimate in cargo-support cm, never a PMC-bottom or aircraft datum. */
+/** Long-mode estimate. Each item's internal CG is modeled at its box center. */
 export function measurePmcBalance(boxes, profile) {
   const weighted = boxes.every(box=>Number.isFinite(box.item.row.weight) && box.item.row.weight>0);
   if (!profile.hasTare || !weighted) return {status:'geometry',cg:null,gross:null};

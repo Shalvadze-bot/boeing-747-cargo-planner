@@ -1,5 +1,3 @@
-import { LEGACY_PMC_CM } from './geometry/pmc-geometry.mjs';
-
 // Airbus A330 Aircraft Characteristics, 2-6-1 fig. 004 and 2-6-2 fig. 001.
 // Pallet orientation and arrangement follow the 96 × 125 in examples.
 // Drawing coordinates and all weight/height limits are for simulation only.
@@ -9,7 +7,7 @@ export const AIRCRAFT_WIDTH = 5.64;
 export const AIRCRAFT_SPAN = 60.30;
 export const AIRBUS_LAYOUT_SOURCE = 'https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A330_20251201.pdf';
 
-const {width:short, length:long} = LEGACY_PMC_CM;
+const short = 243.84, long = 317.5;
 const pairedRows = ['AB','BC','CE','EF','FH','HJ','JK','KM','MP'];
 const aftRows = ['PP','RR','SS','TT'];
 const pitch = dimension => dimension / 100 + 0.05;

@@ -59,3 +59,25 @@
 .project-viewer-list li{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;overflow-wrap:anywhere}
 .project-viewer-list li button{flex:none;padding:3px}
 .pmc-view-fieldset{min-width:0;margin:0;padding:0;border:0}
+
+@media (max-width: 620px) {
+  .app > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .app > header .brand {
+    grid-column: 1 / -1;
+  }
+
+  .project-header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .cloud-saved svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+}

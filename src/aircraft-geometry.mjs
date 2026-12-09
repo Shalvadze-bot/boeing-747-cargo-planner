@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import {AIRCRAFT_LENGTH, AIRCRAFT_SPAN, AIRCRAFT_WIDTH, aircraftSlots} from './aircraft-profile.mjs';
 
-// These rendered heights are in scene metres and carry no physical TC-MCZ datum.
 export const DECK_HEIGHT = {main: -0.03, lower: -1.79};
 
 export function buildAircraft(scene) {

@@ -1,9 +1,7 @@
 import { palletSearchLimit } from './packing/pallet-limit.mjs';
-import { longRoofBoundsCm } from './geometry/pmc-geometry.mjs';
-import { legacyPalletGlobalY } from './geometry/coordinates.mjs';
-import { LEGACY_ZX11, resolveProfile, profileRef } from './profiles/aircraft-profiles.mjs';
 import { strategyOrder, strategyOrientations } from './pmc-search-strategies.mjs';
 import { balanceProfile, measurePmcBalance } from './pmc-long-balance.mjs';
+import { contourWidthAtHeight as profileLimit } from './pmc-right-contour.mjs';
 import { PMC, orientations, ORIENTATION_MODES, supportCoverage } from './pmc-engine.mjs';
 
 const EPS = 1e-6;
@@ -15,15 +13,14 @@ const overlap = (start, size, otherStart, otherSize) =>
   start < otherStart + otherSize - EPS && otherStart < start + size - EPS;
 
 /** Bounds for dragging within the base and contour on a single PMC. */
-export function lateralBounds(box, mirrored = false, neighbors = [], geometry = LEGACY_ZX11) {
+export function lateralBounds(box, mirrored = false, neighbors = []) {
   const { w, h, z = 0 } = box ?? {};
   const bad = reason => ({ valid:false, min:null, max:null, reason });
   if (![w,h,z].every(Number.isFinite) || w <= 0 || h <= 0 || z < 0)
     return bad('Geçerli genişlik, yükseklik ve taban yüksekliği gerekli.');
-  const roof = geometry && longRoofBoundsCm(geometry,z+h);
-  if (!roof)
+  if (z + h > PMC.maxHeight + EPS)
     return bad('Yükün üstü şematik kontur yüksekliğini aşıyor.');
-  const limit = roof.width;
+  const limit = profileLimit(z + h);
   let min = Math.max(PMC.margin, mirrored ? PMC.width - limit : 0);
   let max = Math.min(PMC.width - PMC.margin - w, mirrored ? PMC.width - w : limit - w);
   if (max < min - EPS)
@@ -46,15 +43,15 @@ function axisRange(size, deckSize) {
   return { min:Math.min(PMC.margin, far), max:Math.max(PMC.margin, far) };
 }
 
-function placementBounds({w,l,h}, mirrored, z, geometry) {
-  const roof = longRoofBoundsCm(geometry,z+h);
-  if (!roof) return null;
+function placementBounds({w,l,h}, mirrored, z = 0) {
+  const top = z + h;
+  if (top > PMC.maxHeight + EPS) return null;
   const x = axisRange(w, PMC.width);
   const y = axisRange(l, PMC.length);
-  if (!roof.belowLowest) {
+  if (top > PMC.lowHeight) {
     // Check the contour over the physical plate. Adjacent cells are only
     // reservations, so there is no aircraft profile to apply outside it.
-    const limit = roof.width;
+    const limit = profileLimit(top);
     if (mirrored) x.min = Math.max(x.min, PMC.width - limit);
     else x.max = Math.min(x.max, limit - w);
   }
@@ -107,14 +104,11 @@ function within(value, range) {
   return value >= range.min - EPS && value <= range.max + EPS;
 }
 
-function prepareItem(row, number, config, warnings, strategy, geometry) {
+function prepareItem(row, number, config, warnings, strategy) {
   const id = `${row.id}:${number}`;
   const mirrored = !!config.mirrored;
   const requested = config.longCargoAlignment ?? 'auto';
-  const face = row.pieceOrientations?.[number] ?? row.orientationMode;
-  const held = geometry.kind!=='legacy' && face==null;
-  const candidates = held ? [] : baseCandidates({...row, orientationMode:face ?? 'upright',
-    allowRotation:geometry.kind==='legacy' ? row.allowRotation : row.allowRotation===true},strategy);
+  const candidates = baseCandidates({...row, orientationMode:row.pieceOrientations?.[number] ?? row.orientationMode ?? 'upright'},strategy);
   const match = anchor => candidates.find(candidate =>
     candidate.w===anchor.w && candidate.l===anchor.l && candidate.h===anchor.h && candidate.rotated===anchor.rotated);
   const validY = anchor => Number.isFinite(anchor.y) && within(anchor.y, axisRange(anchor.l, PMC.length));
@@ -124,7 +118,7 @@ function prepareItem(row, number, config, warnings, strategy, geometry) {
 
   if (manual) {
     const shape = validY(manual) && Number.isFinite(manual.x) && match(manual);
-    const bounds = shape && lateralBounds(manual, mirrored, [], geometry);
+    const bounds = shape && lateralBounds(manual, mirrored);
     if (bounds?.valid) {
       const x = clamp(manual.x, bounds.min, bounds.max);
       choices = [{ ...shape, x, y:manual.y, alignment:'manual', fixedX:true, fixedY:true }];
@@ -135,7 +129,7 @@ function prepareItem(row, number, config, warnings, strategy, geometry) {
   }
   if (!choices && high) {
     const shape = validY(high) && match(high);
-    const bounds = shape && placementBounds(shape, mirrored, 0, geometry);
+    const bounds = shape && placementBounds(shape, mirrored);
     if (bounds) {
       choices = [{ ...shape, x:mirrored ? bounds.x.max : bounds.x.min, y:high.y, alignment:'high', fixedY:true }];
     } else {
@@ -153,12 +147,12 @@ function prepareItem(row, number, config, warnings, strategy, geometry) {
     }));
   }
   choices = choices.flatMap(choice => {
-    const bounds = placementBounds(choice, mirrored, 0, geometry);
+    const bounds = placementBounds(choice, mirrored);
     if (!bounds || (choice.fixedX && !within(choice.x,bounds.x)) || (choice.fixedY && !within(choice.y,bounds.y))) return [];
     return [{choice, bounds}];
   });
   const minArea = Math.min(...choices.map(({choice}) => Math.min(choice.w,PMC.usableWidth)*Math.min(choice.l,PMC.usableLength)));
-  return {id,row,candidates,choices,minArea,requested,geometry,held};
+  return {id,row,candidates,choices,minArea,requested};
 }
 
 function originOptions(range, preferred, fixed, blockers, supports, axis, sizeKey, size) {
@@ -214,7 +208,7 @@ function fitItem(item, pallet, {bias,compact=false,z=0,mirrored=false} = {}) {
   const supports = z > EPS ? pallet.boxes.filter(box => box.stackable && Math.abs(box.z+box.h-z)<=EPS) : [];
   for (const {choice,bounds:floorBounds} of item.choices) {
     if (z > EPS && choice.alignment==='manual') continue;
-    const bounds = z > EPS ? placementBounds(choice,mirrored,z,item.geometry) : floorBounds;
+    const bounds = z > EPS ? placementBounds(choice,mirrored,z) : floorBounds;
     if (!bounds || (choice.fixedX && !within(choice.x,bounds.x))) continue;
     const blockers = pallet.boxes.filter(box => overlap(z,choice.h,box.z,box.h));
     const canPreferEdge = !choice.fixedX && choice.w<=PMC.usableWidth && choice.alignment!=='high';
@@ -279,7 +273,7 @@ function groupItems(items, maxPallets, mirrored, bias, {maxPayload=Infinity, pie
   const deckArea = PMC.usableWidth*PMC.usableLength;
   for (const item of items) {
     if (!item.choices.length) {
-      unplaced.push({id:item.id,name:item.row.name,reason:item.held?'Yön izni bilinmiyor.':'İzin verilen yön ve hizalamada parça PMC konturuna veya taban sınırına sığmadı.', ...(item.held?{disposition:'HELD'}:{})});
+      unplaced.push({id:item.id,name:item.row.name,reason:'İzin verilen yön ve hizalamada parça PMC konturuna veya taban sınırına sığmadı.'});
       continue;
     }
     if ((item.row.weight ?? 0)>maxPayload+EPS) {
@@ -371,7 +365,7 @@ function translateGroup(boxes, ids, axis, desired, mirrored, {rigid=false,weight
   const size = AXIS_SIZE[axis];
   let min=-Infinity, max=Infinity;
   for (const box of moving) {
-    const bounds=placementBounds(box,mirrored,box.z,box.item.geometry);
+    const bounds=placementBounds(box,mirrored,box.z);
     if (!bounds) return boxes;
     const range=bounds[axis];
     min=Math.max(min,range.min-box[axis]);
@@ -490,9 +484,6 @@ function describePlacement(box, requested) {
 
 export function runLongCargo(rows,config={},strategy) {
   const result={config:{...config,longCargo:true},positionModel:'INDEPENDENT_SCENARIOS_EQUAL_PITCH_NOT_AIRCRAFT_ALLOCATION',errors:[],warnings:['YALNIZCA TEST / GEOMETRİK ÖNİZLEME — uçuş veya yükleme onayı değildir.',...TECHNICAL_CHECKS.map(s=>s+': teknik bilgi / doğrulama bekliyor.')],placements:[],pallets:[],unplaced:[],summary:{requestedCount:0,placedCount:0,palletCount:0,physicalPmcCount:0,positionCount:0,knownWeightKg:0,unknownWeightCount:0}};
-  const geometry = resolveProfile(config.geometryProfile);
-  if (config.geometryProfile !== undefined) result.geometryProfile = geometry ? profileRef(geometry) : config.geometryProfile;
-  if (!geometry) { result.errors.push('Geometri profili veya revizyonu bilinmiyor.'); return result; }
   if(!Array.isArray(rows)||rows.length>100){result.errors.push('En fazla 100 yük satırı.');return result;}
   const count=rows.reduce((s,r)=>s+r.quantity,0);
   if(!Number.isInteger(count)||count>200||rows.some(r=>!Number.isInteger(r.quantity)||r.quantity<1||['width','length','height'].some(k=>!Number.isFinite(r[k])||r[k]<=0||r[k]>10000)||(r.weight!=null&&(!Number.isFinite(r.weight)||r.weight<=0)))){result.errors.push('Geçerli pozitif ölçüler (en fazla 10.000 cm), adet (toplam en fazla 200) ve varsa ağırlık girin.');return result;}
@@ -502,7 +493,7 @@ export function runLongCargo(rows,config={},strategy) {
   if(!Number.isFinite(max)){result.errors.push('Fiziksel PMC sınırı 1–30 olmalı.');return result;}
   if(!['auto',...ALIGNMENTS].includes(config.longCargoAlignment??'auto')){result.errors.push('Yerleşim seçimi geçersiz.');return result;}
 
-  const items=rows.flatMap(row=>Array.from({length:row.quantity},(_,i)=>prepareItem(row,i+1,config,result.warnings,strategy,geometry)));
+  const items=rows.flatMap(row=>Array.from({length:row.quantity},(_,i)=>prepareItem(row,i+1,config,result.warnings,strategy)));
   const alternate=strategyOrder(strategy,item=>item.row);
   const grouped=compareLayouts(alternate?[...items].sort(alternate):items,max,!!config.mirrored,balanceProfile(config.pmcBalance));
   const placed=new Map();
@@ -511,10 +502,10 @@ export function runLongCargo(rows,config={},strategy) {
       const box=placementGeometry(placement);
       const part={...box,id:item.id,rowId:item.row.id,name:item.row.name,color:item.row.color,
         weight:item.row.weight??null,palletIndex:index,touchedPallets:[index],
-        localY:box.y,y:legacyPalletGlobalY(box.y,index,PMC.length),overhangCm:Math.max(...Object.values(box.overhang)),
+        localY:box.y,y:box.y+index*PMC.length,overhangCm:Math.max(...Object.values(box.overhang)),
         reviewRequired:true,supportId:box.supportIds.length===1 ? box.supportIds[0] : null,
         candidates:item.candidates.filter(candidate => {
-          const bounds=placementBounds(candidate,!!config.mirrored,0,geometry);
+          const bounds=placementBounds(candidate,!!config.mirrored);
           return bounds && within(candidate.x,bounds.x) && within(candidate.y,bounds.y);
         }).map(placementGeometry),
         rationale:describePlacement(box,item.requested),

@@ -1,12 +1,8 @@
 import { MAX_MANUAL_PALLETS } from './packing/pallet-limit.mjs';
-import { GEOMETRY_PROFILES, LEGACY_ZX11, profileRef, resolveProfile } from './profiles/aircraft-profiles.mjs';
-import { contourOutlineCm } from './geometry/pmc-geometry.mjs';
-import { legacyPalletLocalY } from './geometry/coordinates.mjs';
-import { validateGeometryPlan } from './geometry/validate-plan.mjs';
-import PmcGeometryReview from './PmcGeometryReview';
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Cube, Plus, Trash, MagicWand, DownloadSimple, Warning, Info, ArrowCounterClockwise, CheckCircle, X } from '@phosphor-icons/react';
-import { DEFAULT_CONFIG, SAMPLE_CARGO, PMC, contourHeight } from './pmc-engine.mjs';
+import {contourOutline, contourArea, PMC_CONTOUR_NAME} from './pmc-right-contour.mjs';
+import { DEFAULT_CONFIG, SAMPLE_CARGO, PMC } from './pmc-engine.mjs';
 import { PmcPlanView, PmcPlacementDetails, ViewSwitch } from './PmcPlanView';
 import {runLongCargo} from './pmc-long-cargo.mjs';
 import LongCargoDetails from './LongCargoDetails';
@@ -50,32 +46,20 @@ function restore() {
   return { rows: freshRows(), config: { ...DEFAULT_CONFIG } };
 }
 
-function PmcProfile({ mirrored, geometry = LEGACY_ZX11 }) {
-  if (geometry?.kind !== 'legacy') {
-    const outline = contourOutlineCm(geometry,mirrored);
-    return <figure className="pmc-profile-diagram">
-      <figcaption>{geometry?.label ?? 'Bilinmeyen geometri profili'}</figcaption>
-      {outline.length>0&&<svg viewBox="0 0 300 185" role="img" aria-label="Varsayımlı SBS basamak kesiti">
-        <polygon className="pmc-profile-outline" points={outline.map(([x,z])=>[255-210*x/PMC.width,165-140*z/PMC.maxHeight].join(',')).join(' ')}
-          fill="#283544" stroke="#8ca0b8"/>
-        <path d={`M${45+profileMargin} 165 H${255-profileMargin}`} stroke="#ffbc24" strokeDasharray="4 4"/>
-      </svg>}
-      <p>{outline.length?'Altı seviyeli koşullu model.':'Doğrulanmış hesap kesiti yok.'} Gerçek kontur ve dikey ofset belirsiz.</p>
-    </figure>;
-  }
-  // In the nose-to-tail schematic, increasing pallet X points toward screen left.
-  const screenX = x => 255 - 210 * x / PMC.width;
+function PmcProfile({ mirrored }) {
+  // In the nose-to-tail schematic, increasing pallet X points toward the right outer wall.
+  const screenX = x => 45 + 210 * x / PMC.width;
   const screenZ = z => 170 - 140 * z / PMC.maxHeight;
   const high = screenX(mirrored ? PMC.width : 0);
   const shoulder = screenX(mirrored ? PMC.width - PMC.shoulderX : PMC.shoulderX);
   const low = screenX(mirrored ? 0 : PMC.width);
-  const top = screenZ(PMC.maxHeight);
   const lowTop = screenZ(PMC.lowHeight);
+  const outline = contourOutline(mirrored).map(([x,z],i) => (i?'L':'M')+screenX(x)+' '+screenZ(z)).join(' ')+' Z';
 
   return <figure className="pmc-profile-diagram">
     <figcaption>Burundan kuyruğa bakış</figcaption>
-    <svg viewBox="0 0 300 209" role="img" aria-label="ZX-11 şematik palet kesiti">
-      <path className="pmc-profile-outline" d={`M${high} 170 V${top} H${shoulder} L${low} ${lowTop} V170 Z`}
+    <svg viewBox="0 0 300 209" role="img" aria-label="A330F sağ tarafı şematik palet kesiti">
+      <path className="pmc-profile-outline" d={outline}
         fill="#283544" stroke="#8ca0b8" strokeWidth="1.5"/>
       <g className="pmc-base-clearance" aria-label="8,5 cm kenar boşluğu yalnızca tabanda; yükseklikten çıkarılmaz">
         <path d={`M${45+profileMargin} 170 H${255-profileMargin}`} fill="none" stroke="#ffbc24" strokeDasharray="4 4"/>
@@ -85,13 +69,13 @@ function PmcProfile({ mirrored, geometry = LEGACY_ZX11 }) {
       <path d="M45 185 H255" stroke="#5e7187"/>
       <g fill="#c1cddd" fontSize="12" textAnchor="middle">
         <text x="150" y="202">96″ / 243,84 cm</text>
-        <text x={(high+shoulder)/2} y="12" fontSize="10">39,5″ / 100,33 cm</text>
-        <text x={(shoulder+low)/2} y="47" fontSize="10">56,5″ / 143,51 cm</text>
-        <text transform={`translate(${high + (mirrored ? -13 : 13)} 100) rotate(-90)`} fontSize="10">96″ / 243,84 cm</text>
-        <text x={low} y={lowTop-19} fontSize="10" fill="#ffce64">41″ / 104,14 cm</text>
+        <text x={(high+shoulder)/2} y="12" fontSize="10">{format(PMC.shoulderX/2.54,2)}″ / {format(PMC.shoulderX,2)} cm</text>
+        <text x={(shoulder+low)/2} y="47" fontSize="10">Bombeli dış kesit</text>
+        <text transform={`translate(${high + (mirrored ? -13 : 13)} 100) rotate(-90)`} fontSize="10">{format(PMC.maxHeight/2.54,2)}″ / {format(PMC.maxHeight,2)} cm</text>
+        <text x={low} y={lowTop-19} fontSize="10" fill="#ffce64">{format(PMC.lowHeight/2.54,2)}″ / {format(PMC.lowHeight,2)} cm</text>
       </g>
     </svg>
-    <div className="pmc-profile-sides"><span>Uçağın sağı</span><span>Uçağın solu</span></div>
+    <div className="pmc-profile-sides"><span>{mirrored?'Sol dış duvar (ayna)':'Uçak orta hattı yönü'}</span><span>{mirrored?'Uçak orta hattı yönü':'Sağ dış duvar'}</span></div>
   </figure>;
 }
 
@@ -123,11 +107,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   const stale = !!result && resultSignature !== currentSignature;
   const lastPmc = history.pmc[0];
   const previousOutdated = lastPmc && lastPmc.cargoKey !== cargoKey(rows);
-  const geometry = resolveProfile(config.geometryProfile);
-  const researchProfile = geometry?.kind!=='legacy';
-  const v2 = config.packingEngine==='v2';
-  const previousModeChanged = lastPmc && (!!lastPmc.config?.longCargo !== !!config.longCargo ||
-    resolveProfile(lastPmc.config?.geometryProfile)!==geometry || (lastPmc.config?.packingEngine==='v2')!==v2);
+  const previousModeChanged = lastPmc && !!lastPmc.config?.longCargo !== !!config.longCargo;
   const historyCheck = useRef(null);
   const chooseItem = id => {
     setSelectedItemId(id);
@@ -153,20 +133,13 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   const volume = placements.reduce((sum, p) => sum + p.w * p.l * p.h / 1e6, 0);
   const overhangs = placements.filter(p => p.overhangCm > 0);
   const configForResult = result?.config || config;
-  const legacyResult = resolveProfile(configForResult.geometryProfile)?.kind==='legacy';
-  const v2Result = configForResult.packingEngine==='v2';
-  const optimization=result?.optimization;
-  const calculationScope=geometry?.kind==='conditional'?'Koşullu TC-MCZ konturu':
-    geometry?.kind==='recorded'?'Yalnız taban araştırması':geometry?.kind==='legacy'?'Tarihsel ZX-11':'Belirsiz profil';
-  const reviewById = new Map(result?.geometryReview?.placements.map(box=>[box.id,box]));
   const selectedAlignment = Object.keys(config.manualXAnchors ?? {}).length
     ? 'manual'
     : Object.keys(config.highEdgeAnchors ?? {}).length
       ? 'high'
       : config.longCargoAlignment || 'auto';
   const isPreviousAlignment = ['front', 'rear'].includes(selectedAlignment);
-  const envelopeArea = (PMC.shoulderX - PMC.margin) * PMC.maxHeight +
-    (PMC.width - PMC.margin - PMC.shoulderX) * (PMC.maxHeight + contourHeight(PMC.width - PMC.margin)) / 2;
+  const envelopeArea = contourArea(PMC.margin,PMC.width-PMC.margin);
   const clippedVolume = placements.reduce((sum, item) => sum + (item.touchedPallets || [item.palletIndex]).reduce((v, index) => v + item.w * item.h * Math.max(0, Math.min(item.y + item.l, (index + 1) * PMC.length - PMC.margin) - Math.max(item.y, index * PMC.length + PMC.margin)), 0), 0);
   const utilization = palletCount ? clippedVolume / (envelopeArea * PMC.usableLength * palletCount) * 100 : 0;
 
@@ -187,7 +160,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
       setBusy(true);
       measuredEngine({rows:initial.rows,config:initial.config,baseline:savedResult},check.signal).then(checked=>{
         if (check.signal.aborted) return;
-        if (checked.result?.geometryReview) {
+        if (checked.validation.valid) {
           setResult(checked.result);setResultSignature(signature(initial.rows,initial.config));setBusy(false);
         } else calculate(initial.rows,initial.config,strategy);
       }).catch(()=>{ if(!check.signal.aborted) calculate(initial.rows,initial.config,strategy); });
@@ -222,7 +195,6 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     instance.onmessage = ({ data }) => {
       if (worker.current !== instance) return;
       stop();
-      if (currentInputs.current.signature!==snap) return;
       if (data.error) {
         if (strategy) { calculate(nextRows, nextConfig); return; }
         setError(data.error); return;
@@ -253,18 +225,17 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     const next={...config,manualXAnchors:{...config.manualXAnchors,[item.id]:{x,y:item.localY,w:item.w,l:item.l,h:item.h,rotated:item.rotated}}};
     const normalized=rows.map(r=>({...r,length:Number(r.length),width:Number(r.width),height:Number(r.height),quantity:Number(r.quantity),weight:r.weight===''||r.weight==null?null:Number(r.weight)}));
     const updated=runLongCargo(normalized,next);
-    const geometryReview=validateGeometryPlan({rows:normalized,config:next,result:updated,fresh:true});
-    setConfig(next);setResult({...updated,geometryReview});setResultSignature(signature(rows,next));
+    setConfig(next);setResult(updated);setResultSignature(signature(rows,next));
   }
   function updateRow(id, key, value) { setRows(previous => previous.map(row => {
     if (row.id !== id) return row;
-    if (key === 'orientationMode') return {...row, orientationMode:value || undefined, pieceOrientations:{}};
+    if (key === 'orientationMode') return {...row, orientationMode:value, pieceOrientations:{}};
     if (key === 'quantity') return {...row, quantity:value, pieceOrientations:Object.fromEntries(Object.entries(row.pieceOrientations||{}).filter(([i])=>Number(i)<=Number(value)))};
     return {...row, [key]: value};
   })); }
   function updateConfig(key, value) { setConfig(previous => ({ ...previous, [key]: value })); }
   function addRow() {
-    setRows(previous => [...previous, { id: `K${String(Math.max(0, ...previous.map(row => Number(row.id.match(/^K(\d+)$/)?.[1]) || 0)) + 1).padStart(2, '0')}`, name: `Yük ${previous.length + 1}`, length: 100, width: 80, height: 60, quantity: 1, weight: '', stackable: false, allowRotation: !researchProfile&&!v2, color: Array.from({length:200}, (_, i) => nextColor(i)).find(color => !previous.some(row => row.color === color)) || nextColor(previous.length) }]);
+    setRows(previous => [...previous, { id: `K${String(Math.max(0, ...previous.map(row => Number(row.id.match(/^K(\d+)$/)?.[1]) || 0)) + 1).padStart(2, '0')}`, name: `Yük ${previous.length + 1}`, length: 100, width: 80, height: 60, quantity: 1, weight: '', stackable: false, allowRotation: true, color: Array.from({length:200}, (_, i) => nextColor(i)).find(color => !previous.some(row => row.color === color)) || nextColor(previous.length) }]);
   }
   function importRows(incoming) {
     if (rows.length + incoming.length > 100) { setError('Yük listesi en fazla 100 satır olabilir. Önce mevcut satırları azaltın.'); return false; }
@@ -276,8 +247,8 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     }
     setRows(next); setError(''); return true;
   }
-  function openTransfer(){try{setTransferError('');setTransfer(preparePmcTransfer(result,{rows,config}));}catch(cause){setError(cause.message);}}
-  function submitTransfer(event){event.preventDefault();if(stale || busy || !result){setTransferError('PMC girdileri değişti. Kapatıp yeniden hesaplayın.');return;}try{const form=new FormData(event.currentTarget);onImportAircraft(result,transfer.map(p=>Number(form.get('weight-'+p.index))),{rows,config});setTransfer(null);}catch(cause){setTransferError(cause.message);}}
+  function openTransfer(){try{setTransferError('');setTransfer(preparePmcTransfer(result));}catch(cause){setError(cause.message);}}
+  function submitTransfer(event){event.preventDefault();if(stale || busy || !result){setTransferError('PMC girdileri değişti. Kapatıp yeniden hesaplayın.');return;}try{const form=new FormData(event.currentTarget);onImportAircraft(result,transfer.map(p=>Number(form.get('weight-'+p.index))));setTransfer(null);}catch(cause){setTransferError(cause.message);}}
   const exportBlocked = !result || stale || busy || !!result.errors?.length;
   function downloadExcel() {
     if (exportBlocked) return;
@@ -301,9 +272,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     let basis;
     try { basis = JSON.parse(resultSignature); } catch { /* No completed geometry yet. */ }
     const previous = existing && !existing.errors?.length && basis && (
-      layoutKey(existing) !== layoutKey(next) || cargoKey(basis.rows) !== cargoKey(nextRows) ||
-      resolveProfile(basis.config.geometryProfile)!==resolveProfile(nextConfig.geometryProfile) ||
-      basis.config.packingEngine!==nextConfig.packingEngine)
+      layoutKey(existing) !== layoutKey(next) || cargoKey(basis.rows) !== cargoKey(nextRows))
       ? makePmcSnapshot(existing,basis.rows,basis.config) : null;
     setHistory(writeHistory(current=>({ ...current,
       currentPmc:makePmcSnapshot(next,nextRows,nextConfig),
@@ -435,53 +404,29 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
               {!previousOutdated && previousModeChanged && <small>Önceki plan farklı bir PMC modunda.</small>}
             </div>}
           {historyNotice && <p className="placement-warning" role="status">{historyNotice}</p>}
-          <div className="pmc-results-stats"><div><span>{configForResult.longCargo?'Fiziksel PMC':'Kullanılan palet'}</span><strong>{palletCount}<small> PMC</small></strong></div><div><span>Yerleşen parça</span><strong>{placements.length}<small> / {result?.summary?.requestedCount ?? totalRequested}</small></strong></div><div><span>Yerleşen hacim</span><strong>{format(volume, 2)}<small> m³</small></strong></div><div title="Net taban üzerindeki ZX-11 geometrik zarfına oran. Kenar boşluklarına taşan hacim dahil değildir."><span>Geometrik zarf doluluğu</span><strong>{configForResult.longCargo || !legacyResult ? '—' : format(utilization, 1)}{legacyResult&&!configForResult.longCargo&&<small>%</small>}</strong></div><div><span>{configForResult.longCargo?'Kenar taşması':'Üst taşma'}</span><strong className={overhangs.length ? 'pmc-amber-text' : ''}>{overhangs.length}<small> inceleme</small></strong></div></div>
-          {optimization&&<p className="placement-warning" role="status">
-            V2 · {optimization.sortingStrategy??'Arama yok'} · {optimization.termination==='CANDIDATE_LIMIT'?'Aday bütçesine ulaşıldı':
-              optimization.termination==='COMPLETED_STARTS'?'Denemeler tamamlandı':'Arama sonuçlanmadı'} ·
-            {' '}{optimization.candidatesGenerated??0} aday · {result.summary?.heldCount??0} izin bekleyen
-          </p>}
+          <div className="pmc-results-stats"><div><span>{configForResult.longCargo?'Fiziksel PMC':'Kullanılan palet'}</span><strong>{palletCount}<small> PMC</small></strong></div><div><span>Yerleşen parça</span><strong>{placements.length}<small> / {result?.summary?.requestedCount ?? totalRequested}</small></strong></div><div><span>Yerleşen hacim</span><strong>{format(volume, 2)}<small> m³</small></strong></div><div title="Net taban üzerindeki A330F kesitinin geometrik zarfına oran. Kenar boşluklarına taşan hacim dahil değildir."><span>Geometrik zarf doluluğu</span><strong>{configForResult.longCargo ? '—' : format(utilization, 1)}<small>%</small></strong></div><div><span>{configForResult.longCargo?'Kenar taşması':'Üst taşma'}</span><strong className={overhangs.length ? 'pmc-amber-text' : ''}>{overhangs.length}<small> inceleme</small></strong></div></div>
         </section>
         <section className="pmc-input-panel panel">
           <fieldset className="pmc-view-fieldset" disabled={viewOnly}>
           <div className="panel-heading"><div><h2>02 <span>Yük listesi</span></h2><p>Her yük grubuna ayrı renk · Tüm ölçüler cm · En fazla 200 parça</p></div><button className="outline amber" onClick={addRow} disabled={rows.length >= 100}><Plus size={17}/> Yük ekle</button></div>
-          <div className="pmc-table-scroll"><table className="pmc-input-table"><thead><tr><th>Yük / renk</th><th>Uzunluk</th><th>Genişlik</th><th>Yükseklik</th><th>Adet</th><th>kg / parça</th><th title="Yalnızca tabanda 90° döndürür; yükseklik ve dik konum korunur.">90° çevir</th><th title="Satırdaki tüm parçaların izin verilen yönünü seçin.">Yön izni</th><th title="İşaretli yük başka bir parçayı üstünde taşıyabilir. Ezilme dayanımı hesaplanmaz.">Üstüne yük</th><th><span className="pmc-sr-only">Sil</span></th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.id}><td><div className="pmc-name-input"><input aria-label={`Yük ${index + 1} rengi`} type="color" value={/^#[0-9a-f]{6}$/i.test(row.color) ? row.color : COLORS[index % COLORS.length]} onChange={e => updateRow(row.id, 'color', e.target.value)}/><input aria-label={`Yük ${index + 1} adı`} value={row.name} maxLength="60" onChange={e => updateRow(row.id, 'name', e.target.value)}/></div></td>{[['length','uzunluk'],['width','genişlik'],['height','yükseklik'],['quantity','adet'],['weight','ağırlık']].map(([key, label]) => <td key={key}><input aria-label={`Yük ${index + 1} ${label}`} type="number" min={key === 'quantity' ? 1 : 0.01} step={key === 'quantity' ? 1 : 'any'} placeholder={key === 'weight' ? 'İsteğe bağlı' : ''} value={row[key] ?? ''} onChange={e => updateRow(row.id, key, e.target.value)}/></td>)}<td><input type="checkbox" aria-label={`Yük ${index + 1} tabanda döndürülebilir`} checked={row.allowRotation} onChange={e => updateRow(row.id, 'allowRotation', e.target.checked)}/></td><td><select aria-label={`Yük ${index + 1} yön izni`} value={Object.keys(row.pieceOrientations ?? {}).length ? 'saved' : row.orientationMode || (researchProfile||v2?'':'upright')} onChange={e=>updateRow(row.id, 'orientationMode', e.target.value)}>{Object.keys(row.pieceOrientations ?? {}).length>0&&<option value="saved" disabled>Özel yönler (kayıtlı)</option>}{(researchProfile||v2)&&<option value="">Yön izni bilinmiyor</option>}<OrientationOptions/></select></td><td><input type="checkbox" aria-label={`Yük ${index + 1} üstüne yük konabilir`} checked={row.stackable} onChange={e => updateRow(row.id, 'stackable', e.target.checked)}/></td><td><button className="pmc-icon-button" aria-label={`Yük ${index + 1} sil`} onClick={() => setRows(previous => previous.filter(item => item.id !== row.id))}><Trash size={17}/></button></td></tr>)}</tbody></table></div>
+          <div className="pmc-table-scroll"><table className="pmc-input-table"><thead><tr><th>Yük / renk</th><th>Uzunluk</th><th>Genişlik</th><th>Yükseklik</th><th>Adet</th><th>kg / parça</th><th title="Yalnızca tabanda 90° döndürür; yükseklik ve dik konum korunur.">90° çevir</th><th title="Satırdaki tüm parçaların izin verilen yönünü seçin.">Yön izni</th><th title="İşaretli yük başka bir parçayı üstünde taşıyabilir. Ezilme dayanımı hesaplanmaz.">Üstüne yük</th><th><span className="pmc-sr-only">Sil</span></th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.id}><td><div className="pmc-name-input"><input aria-label={`Yük ${index + 1} rengi`} type="color" value={/^#[0-9a-f]{6}$/i.test(row.color) ? row.color : COLORS[index % COLORS.length]} onChange={e => updateRow(row.id, 'color', e.target.value)}/><input aria-label={`Yük ${index + 1} adı`} value={row.name} maxLength="60" onChange={e => updateRow(row.id, 'name', e.target.value)}/></div></td>{[['length','uzunluk'],['width','genişlik'],['height','yükseklik'],['quantity','adet'],['weight','ağırlık']].map(([key, label]) => <td key={key}><input aria-label={`Yük ${index + 1} ${label}`} type="number" min={key === 'quantity' ? 1 : 0.01} step={key === 'quantity' ? 1 : 'any'} placeholder={key === 'weight' ? 'İsteğe bağlı' : ''} value={row[key] ?? ''} onChange={e => updateRow(row.id, key, e.target.value)}/></td>)}<td><input type="checkbox" aria-label={`Yük ${index + 1} tabanda döndürülebilir`} checked={row.allowRotation} onChange={e => updateRow(row.id, 'allowRotation', e.target.checked)}/></td><td><select aria-label={`Yük ${index + 1} yön izni`} value={Object.keys(row.pieceOrientations ?? {}).length ? 'saved' : row.orientationMode || 'upright'} onChange={e=>updateRow(row.id, 'orientationMode', e.target.value)}>{Object.keys(row.pieceOrientations ?? {}).length>0&&<option value="saved" disabled>Özel yönler (kayıtlı)</option>}<OrientationOptions/></select></td><td><input type="checkbox" aria-label={`Yük ${index + 1} üstüne yük konabilir`} checked={row.stackable} onChange={e => updateRow(row.id, 'stackable', e.target.checked)}/></td><td><button className="pmc-icon-button" aria-label={`Yük ${index + 1} sil`} onClick={() => setRows(previous => previous.filter(item => item.id !== row.id))}><Trash size={17}/></button></td></tr>)}</tbody></table></div>
           {!rows.length && <p className="pmc-empty-input">Başlamak için bir yük ekleyin.</p>}
           <div className="pmc-input-footer"><span><b>{rows.length}</b> yük grubu · <b>{format(totalRequested, 0)}</b> parça<small>{saved ? 'Girdiler bu tarayıcıda kaydedilir.' : 'Tarayıcı kaydı kullanılamıyor.'}</small></span><div>{busy && <button onClick={stop}>İptal</button>}{placeButton}<AiPackingButton ai={ai} disabled={actionBlocked}/></div></div>
           </fieldset>
         </section>
       </div>
       <div className="pmc-intro">
-        <div><span className="pmc-eyebrow">PALET İÇİ YERLEŞİM / {researchProfile?'TC-MCZ ARAŞTIRMA':'ZX-11'}</span><h2>Her parçayı görün. Alanı değerlendirin.</h2><p>Yük ölçülerini girin, paletlere dağıtımı büyük ve döndürülebilir 3D görünümde inceleyin.</p></div>
+        <div><span className="pmc-eyebrow">{PMC_CONTOUR_NAME}</span><h2>Her parçayı görün. Alanı değerlendirin.</h2><p>Yük ölçülerini girin, paletlere dağıtımı büyük ve döndürülebilir 3D görünümde inceleyin.</p></div>
         <div className="pmc-base-stat"><span>NET YÜKLENEBİLİR TABAN</span><strong>226,84 <b>×</b> 300,5 <small>cm</small></strong><small>≈89,31 × 118,31 inç net taban</small><small>96 × 125 inç / 243,84 × 317,5 cm PMC</small><small>Her kenardan 8,5 cm / ≈3,35 inç çıkarıldı</small></div>
       </div>
       <aside className="pmc-settings panel">
         <div className="panel-heading"><h2><Cube size={21}/> Palet profili</h2><span className="pmc-tag">PMC</span></div>
-        <PmcProfile mirrored={config.mirrored} geometry={geometry}/>
+        <PmcProfile mirrored={config.mirrored}/>
         <fieldset className="pmc-profile-fields pmc-view-fieldset" disabled={viewOnly}>
-          <label>Yerleştirme motoru
-            <select aria-label="Yerleştirme motoru" value={v2?'v2':'standard'} disabled={!!config.longCargo||busy}
-              onChange={event=>setConfig(previous=>({...previous,packingEngine:event.target.value==='v2'?'v2':undefined,
-                allowOverhang:false,aiApplied:undefined}))}>
-              <option value="standard">Standart Motor · Legacy</option>
-              <option value="v2">Packing Optimizer V2 · Araştırma</option>
-            </select>
-          </label>
-          {v2&&<p className="placement-warning">{calculationScope} · Tek katman, yatay yönler, taşmasız.</p>}
-          <label>Geometri profili
-            <select aria-label="Geometri profili" value={geometry?.id ?? 'unresolved'} onChange={event=>{
-              const selected=GEOMETRY_PROFILES.find(profile=>profile.id===event.target.value);
-              setConfig(previous=>({...previous,geometryProfile:selected.kind==='legacy'?undefined:profileRef(selected),
-                allowOverhang:false,manualXAnchors:null,highEdgeAnchors:null,aiApplied:undefined}));
-            }}>
-              {!geometry&&<option value="unresolved" disabled>Bilinmeyen profil / revizyon</option>}
-              {GEOMETRY_PROFILES.map(profile=><option value={profile.id} key={profile.id}>{profile.label}</option>)}
-            </select>
-          </label>
           <label>Kontur yönü · ekrana göre
             <select aria-label="Kontur yönü" value={config.mirrored ? 'mirrored' : 'standard'} onChange={e => updateConfig('mirrored', e.target.value === 'mirrored')}>
-              <option value="standard">Alçak kenar solda</option>
-              <option value="mirrored">Alçak kenar sağda (ayna)</option>
+              <option value="standard">Sağ dış duvar (alçak kenar sağda)</option>
+              <option value="mirrored">Sol dış duvar (alçak kenar solda, ayna)</option>
             </select>
           </label>
           <label>Palet sayısı
@@ -497,7 +442,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
           </label>}
           <div className="pmc-overhang">
             <label className="pmc-checkbox">
-              <input type="checkbox" checked={!!config.longCargo} onChange={e => setConfig(previous => ({...previous, longCargo:e.target.checked, packingEngine:e.target.checked?undefined:previous.packingEngine, allowOverhang:false}))}/>
+              <input type="checkbox" checked={!!config.longCargo} onChange={e => setConfig(previous => ({...previous, longCargo:e.target.checked, allowOverhang:false}))}/>
               Tek PMC üzerinde uzun yük · TEST
             </label>
             {config.longCargo && <label>Yerleşim seçimi
@@ -545,15 +490,14 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
         {(error || result?.errors?.length > 0) && <div className="pmc-errors" role="alert"><Warning size={21}/><div>{error && <p>{error}</p>}{result?.errors?.map((item, i) => <p key={i}>{typeof item === 'string' ? item : item.message || JSON.stringify(item)}</p>)}</div></div>}
         {result && <section className="panel pmc-output">
           <div className="panel-heading"><h2><span>Yerleşim ayrıntıları</span></h2></div>
-          <PmcGeometryReview review={result?.geometryReview} stale={stale}/>
-          {onImportAircraft && !configForResult.longCargo && <div className="pmc-aircraft-transfer"><button className="outline amber" disabled={!result || stale || busy || !legacyResult || v2Result || !!result.errors?.length || !placements.length} onClick={openTransfer}>Uçak paletlerine ekle</button><p>{legacyResult&&!v2Result?'Renkli yükler uçak 3D görünümüne kopyalanır. Mevcut yükler korunur.':'Araştırma planı uçak pozisyonlarına aktarım için doğrulanmadı.'}</p></div>}
+          {onImportAircraft && !configForResult.longCargo && <div className="pmc-aircraft-transfer"><button className="outline amber" disabled={!result || stale || busy || !!result.errors?.length || !placements.length} onClick={openTransfer}>Uçak paletlerine ekle</button><p>Renkli yükler uçak 3D görünümüne kopyalanır. Mevcut yükler korunur; sonraki PMC düzenlemeleri kopyayı değiştirmez.</p></div>}
           {result && <PmcPlacementDetails result={result} pallet={selectedPallet} itemId={selectedItemId} onItem={chooseItem}/>}
           <div className="pmc-color-legend">{[...new Map(placements.map(item => [item.rowId, item])).values()].map(item => <span key={item.rowId}><i style={{background:item.color}}/>{item.name}</span>)}</div>
           {result?.config?.longCargo && <LongCargoDetails pallets={result.pallets.filter(pallet => selectedPallet === null || pallet.index === selectedPallet)}/>}
-          {result && <div className="pmc-geometry-note"><Info size={17}/><p>Sezgisel geometrik arama; en iyi çözüm garantisi yoktur. Hacim, paketlerin dış ölçülerinden hesaplanır. {legacyResult?'Doluluk net taban üzerindeki ZX-11 zarfına oranlanır.':'Gerçek TC-MCZ zarf doluluğu belirsiz.'} Bu görünüm uçuşa uygunluk veya operasyon onayı değildir.</p></div>}
+          {result && <div className="pmc-geometry-note"><Info size={17}/><p>Sezgisel geometrik arama; en iyi çözüm garantisi yoktur. Hacim, paketlerin dış ölçülerinden hesaplanır. Doluluk, net taban üzerindeki A330F kesit zarfına oranlanır; kenar boşluklarındaki taşma hacmi hariçtir. Bu görünüm uçuşa uygunluk veya operasyon onayı değildir.</p></div>}
         </section>}
         {result?.unplaced?.length > 0 && <section className="panel pmc-unplaced"><h3><Warning size={19}/> Yerleşemeyen parçalar</h3><ul>{result.unplaced.map((item, i) => <li key={`${item.id}-${i}`}><b>{item.name || item.id}</b>{item.quantity ? ` (${item.quantity} adet)` : ''}: {item.reason}</li>)}</ul></section>}
-        {result && <details className="panel pmc-details"><summary>Yerleşim listesi ve kontrol notları ({visibleItems.length} parça)</summary><div className="pmc-table-scroll"><table><thead><tr><th>Parça</th><th>Palet</th><th>Ölçü (G × U × Y), cm</th><th>Konum (x, y, z), cm</th><th>Durum</th></tr></thead><tbody>{visibleItems.map(item => <tr key={item.id} className={selectedItemId === item.id ? 'pmc-selected-row' : ''}><td><button className="text-btn" onClick={() => setSelectedItemId(item.id)}><i className="pmc-small-dot" style={{background:item.color}}/>{item.name} · {item.id}</button></td><td>{item.touchedPallets?.map(index => `PMC ${index + 1}`).join(' + ') || `PMC ${item.palletIndex + 1}`}</td><td>{[item.w,item.l,item.h].map(n => format(n)).join(' × ')}</td><td>{[item.x,legacyPalletLocalY(item.y,item.palletIndex,PMC.length),item.z].map(n => format(n)).join(', ')}</td><td>{item.status==='TECHNICAL_VALIDATION_PENDING' ? 'Teknik doğrulama bekliyor' : item.overhangCm > 0 ? `${format(item.overhangCm)} cm taşma · İncele` : reviewById.get(item.id)?.researchContour==='PASS' ? 'Simülasyon konturu içinde' : reviewById.get(item.id)?.researchContour==='FAIL' ? 'Kontur ihlali' : 'Kontur belirsiz'}</td></tr>)}</tbody></table></div><p className="pmc-coordinates">x: fiziksel plakanın sol kenarından; y: ana paletin ön kenarından; z: yük destek yüzeyinden. Konumlar köşe koordinatlarıdır.</p><ul className="pmc-warning-list">{(result.warnings || []).map((item, i) => <li key={i}>{typeof item === 'string' ? item : item.message || JSON.stringify(item)}</li>)}</ul></details>}
+        {result && <details className="panel pmc-details"><summary>Yerleşim listesi ve kontrol notları ({visibleItems.length} parça)</summary><div className="pmc-table-scroll"><table><thead><tr><th>Parça</th><th>Palet</th><th>Ölçü (G × U × Y), cm</th><th>Konum (x, y, z), cm</th><th>Durum</th></tr></thead><tbody>{visibleItems.map(item => <tr key={item.id} className={selectedItemId === item.id ? 'pmc-selected-row' : ''}><td><button className="text-btn" onClick={() => setSelectedItemId(item.id)}><i className="pmc-small-dot" style={{background:item.color}}/>{item.name} · {item.id}</button></td><td>{item.touchedPallets?.map(index => `PMC ${index + 1}`).join(' + ') || `PMC ${item.palletIndex + 1}`}</td><td>{[item.w,item.l,item.h].map(n => format(n)).join(' × ')}</td><td>{[item.x,item.y-item.palletIndex*317.5,item.z].map(n => format(n)).join(', ')}</td><td>{item.status==='TECHNICAL_VALIDATION_PENDING' ? 'Teknik doğrulama bekliyor' : item.overhangCm > 0 ? `${format(item.overhangCm)} cm taşma · İncele` : 'Kontur içinde'}</td></tr>)}</tbody></table></div><p className="pmc-coordinates">x: fiziksel plakanın sol kenarından; y: ana paletin ön kenarından; z: plaka üstünden. Konumlar köşe koordinatlarıdır.</p><ul className="pmc-warning-list">{(result.warnings || []).map((item, i) => <li key={i}>{typeof item === 'string' ? item : item.message || JSON.stringify(item)}</li>)}</ul></details>}
         <div className="pmc-bottom"><span><CheckCircle size={16}/> Mevcut uçak yerleşim planınız ayrı olarak korunur.</span><button className="text-btn" disabled={viewOnly} onClick={() => setResetOpen(true)}><ArrowCounterClockwise size={16}/> Örnek yükleri getir</button></div>
       </div>
     </div>

@@ -37,13 +37,36 @@
 .pmc-balance-groups legend{padding:0 5px;color:#d9e3ef;font-size:13px}
 .pmc-balance-groups label{display:grid;gap:5px;color:#c5d0de;font-size:13px}
 .pmc-balance-groups input{width:100%;min-width:0}
-.pmc-geometry-review { margin: .7rem 0; padding: .75rem; border: 1px solid #40516a; border-radius: .55rem; }
-.pmc-geometry-review summary { cursor: pointer; color: #f3cc69; }
-.pmc-geometry-review p { margin: .5rem 0; }
-.pmc-geometry-review dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .4rem .65rem; }
-.pmc-geometry-review dl div { display: flex; flex-wrap: wrap; gap: .15rem .45rem; justify-content: space-between; }
-.pmc-geometry-review dt,.pmc-geometry-review dd { margin: 0; }
-.pmc-geometry-review ul:empty { display: none; }
+
+/* Keep the screen-reader label inside the horizontally scrolling table. */
+.pmc-input-table th:last-child {
+  position: relative;
+}
+
+@media (max-width: 800px) {
+  .pmc-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pmc-table-scroll {
+    overscroll-behavior-x: contain;
+  }
+}
+
+@media (max-width: 520px) {
+  .pmc-profile-fields,
+  .pmc-results-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pmc-main .panel-heading {
+    flex-wrap: wrap;
+  }
+
+  .pmc-input-footer > div {
+    min-width: 0;
+  }
+}
 
 .pmc-main .pmc-plan-heading {
   display: grid;
