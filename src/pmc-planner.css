@@ -113,3 +113,10 @@
 @media(max-width:800px){
   .pmc-settings .pmc-profile-diagram{align-self:center;margin:6px 10px 10px}
 }
+
+.pmc-research{padding:14px 18px}
+.pmc-research p{line-height:1.5}
+.pmc-research fieldset{min-inline-size:0;border:1px solid #34445c;border-radius:8px;padding:12px}
+.pmc-research-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:10px}
+.pmc-research-fields label{display:grid;gap:4px;min-width:0}
+.pmc-research input[type=number],.pmc-research select{min-width:0;padding:5px 8px;border:1px solid #34445c;border-radius:6px;color:#e0e9f7;background:#101d30}

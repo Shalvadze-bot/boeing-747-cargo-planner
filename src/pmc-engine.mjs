@@ -1,4 +1,4 @@
-import { PMC_WIDTH,MAX_HEIGHT,FLAT_END,contourHeight,contourOutline,PMC_CONTOUR_NAME } from './pmc-right-contour.mjs';
+import { ACTIVE_PMC_CM,ACTIVE_PMC_PROFILE,contourHeight,contourOutline,PMC_CONTOUR_NAME } from './pmc-right-contour.mjs';
 export { contourHeight } from './pmc-right-contour.mjs';
 import { palletSearchLimit } from './packing/pallet-limit.mjs';
 import { strategyOrder, strategyOrientations } from './pmc-search-strategies.mjs';
@@ -10,7 +10,7 @@ import { strategyOrder, strategyOrientations } from './pmc-search-strategies.mjs
  * y is global: pallet p starts at p * PMC.length. Overhang is forward-only.
  * Heuristic output is feasible under this simplified model, not an optimum or load approval.
  */
-export const PMC = Object.freeze({width:PMC_WIDTH,length:317.5,margin:8.5,usableWidth:226.84,usableLength:300.5,maxHeight:MAX_HEIGHT,shoulderX:FLAT_END,lowHeight:contourHeight(PMC_WIDTH)});
+export const PMC = ACTIVE_PMC_CM;
 export const DEFAULT_CONFIG = Object.freeze({maxPallets:null,mirrored:false,allowOverhang:false,maxOverhangCm:null,minOverhangHeightCm:null});
 export const SAMPLE_CARGO = Object.freeze([
   {id:'a',name:'Koli A',length:100,width:70,height:60,quantity:8,weight:25,stackable:true,allowRotation:true,color:'#f4c44e'},
@@ -18,7 +18,7 @@ export const SAMPLE_CARGO = Object.freeze([
   {id:'c',name:'Dik yük',length:90,width:65,height:180,quantity:2,weight:90,stackable:false,allowRotation:true,color:'#c084fc'},
 ]);
 const EPS=1e-6, COLORS=['#f4c44e','#60a5fa','#c084fc','#34d399','#fb7185','#fb923c'];
-const PROFILE=Object.freeze({name:PMC_CONTOUR_NAME,source:'contour-check.html · A330F sağ kesit · 500 nokta',status:'Doğrulanmamış simülasyon geometrisi; sertifikalı operasyon limiti değildir.',points:contourOutline()});
+const PROFILE=Object.freeze({name:PMC_CONTOUR_NAME,source:ACTIVE_PMC_PROFILE.source,status:'Doğrulanmamış simülasyon geometrisi; sertifikalı operasyon limiti değildir.',points:contourOutline()});
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const between=(a,b)=>a<=b+EPS;
 const overlaps=(a,b)=>a.x<b.x+b.w-EPS&&a.x+a.w>b.x+EPS&&a.y<b.y+b.l-EPS&&a.y+a.l>b.y+EPS&&a.z<b.z+b.h-EPS&&a.z+a.h>b.z+EPS;

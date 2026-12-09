@@ -148,3 +148,8 @@ Sol ve sağ kısa kenar seçimleri Y=0 ve Y=317,5 cm kenarlarına karşılık ge
 
 ### Elle yatay konum (tek PMC test modu)
 Yükü seçip **Yükü taşı** açıldığında fare/dokunmatik pointer sürüklemesi fiziksel X ekseniyle sınırlıdır. Kamera sürükleme sırasında sabittir; kenardan bakışta hassas kontrol için kaydırıcı ve cm alanı bulunur. Y, dönüş, boyuna taşma ve tek destek PMC değişmez. Hareket aralığını 8,5 cm taban kenarı, A330F sağ kesit konturu ve aynı PMC’deki diğer parçalar sınırlar. Üstteki parçalar ve onları destekleyen parçalar istifin bütünlüğünü korumak için elle kaydırılmaz. Ayna yönü uygulanır. Hareket, yüksek/alçak kenara kalan yatay hareket, fiziksel taban kenarı boşlukları ve dikey üst boşluk ayrı cm/in değerleridir. İmkânsız aralıkta kontrol sunulmaz; eski geçersiz konum açıkça işaretlenir. Bu kontrol komşu pozisyon konturlarını, destek/CG/bağlama/kapı/limitleri doğrulamaz. Senaryolar birbirinden bağımsızdır; uçuş onayı veya gerçek uçak tahsisi değildir.
+
+### P02 — Geometri temeli
+- Varsayılan plan, v36 bombeli simülasyon konturunu ve cm kayıt biçimini korur. Fiziksel PMC ölçüleri mm olarak merkezî tanımdan gelir. Eski ZX-11, v36 bombeli kontur ve TC-MCZ birbirinden ayrıdır.
+- TC-MCZ geometri araştırması ayrı bir tek-parça sınır testidir. Pozisyon bazında kaynak brüt değerlerini ve varsayımlı SBS konturunu gösterir; gerçek konturun/doğrulanmamış ofsetin yerine bir değer uydurmaz. Gerçek uçak atama algoritmasının, kayıtlı planların, istif ve uzun yük davranışının yerini almaz.
+- P02 kaynak noktası: 84b85b09037e9e56bf5320de7c5ffce7b0997fcf. Yalnız profil verileri, geometri yardımcıları ve ilgili testler esas alınmıştır; P03 bağımsız tam-plan doğrulayıcısı dahil değildir. Uçuş operasyonları için onaylı değildir.
