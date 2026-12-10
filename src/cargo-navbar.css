@@ -35,20 +35,3 @@
 }
 .cargo-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* Compact planning header; keep the project-list page unchanged. */
-.app>.cargo-nav{margin-bottom:8px}
-.app .cargo-nav-layout{min-height:56px;padding:6px 12px;gap:14px}
-.app .cargo-nav-brand,.app .cargo-nav-actions{gap:8px}
-.app .cargo-nav .cargo-nav-logo{width:32px;height:32px}
-.app .cargo-nav-logo svg{width:20px;height:20px}
-.app .cargo-nav .cargo-nav-title{min-height:22px;font-size:18px;padding:0;line-height:1.2}
-.app .cargo-nav .cargo-nav-model{min-height:18px;font-size:12px;padding:0;gap:5px}
-.app .cargo-nav-model svg{width:14px;height:14px}
-.app .cargo-nav-context{padding:0 12px}
-.app .cargo-nav-context small{font-size:10px}
-.app .cargo-nav-context strong{font-size:16px;margin-top:2px}
-.app .cargo-nav-actions button{font-size:12px;min-height:32px;padding:6px 10px}
-.app .cargo-nav-status{font-size:12px;gap:5px}
-.app .cargo-nav-status svg{width:16px;height:16px}
-@media(max-width:875px){.app .cargo-nav-actions{padding-top:7px}.app .cargo-nav-layout{gap:8px}}
-@media(max-width:480px){.app .cargo-nav-context{padding:7px 0 0}.app .cargo-nav-actions button{min-height:36px}.app .cargo-nav .cargo-nav-title{font-size:16px}}

@@ -162,10 +162,7 @@
 .pmc-command-bar button svg{width:16px;height:16px}
 @media(pointer:coarse){.pmc-command-bar button,.pmc-command-bar select{min-height:38px;height:38px}}
 
-/* Keep the 3D viewport unchanged; reclaim space only in navigation and summary. */
-.planner-mode{gap:6px;margin:0 0 12px}
-.planner-mode button{min-height:28px;padding:5px 10px;font-size:12px;border-radius:6px;gap:6px}
-.planner-mode button svg{width:16px;height:16px}
+/* Compact live plan summary in the sidebar. */
 .pmc-plan-summary{grid-column:1/-1;border-top:1px solid var(--line);padding:10px 12px 12px;min-width:0}
 .pmc-plan-summary h3{margin:0 0 7px;font-size:13px;line-height:1.4;font-weight:650}
 .pmc-plan-summary .pmc-results-stats{display:block;padding:0;border:0;background:none}
@@ -178,4 +175,3 @@
 .pmc-plan-summary progress::-webkit-progress-bar{background:#253244}
 .pmc-plan-summary progress::-webkit-progress-value{background:var(--amber);border-radius:3px}
 .pmc-plan-summary progress::-moz-progress-bar{background:var(--amber);border-radius:3px}
-@media(pointer:coarse){.planner-mode button{min-height:36px}}
