@@ -4,7 +4,7 @@ import PmcGeometryResearch from './PmcGeometryResearch';
 import { MAX_MANUAL_PALLETS } from './packing/pallet-limit.mjs';
 import React, { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Cube, CaretDown, Plus, Trash, MagicWand, DownloadSimple, Warning, Info, ArrowCounterClockwise, CheckCircle, X } from '@phosphor-icons/react';
-import {contourOutline, contourArea, PMC_CONTOUR_NAME} from './pmc-right-contour.mjs';
+import {contourOutline, contourArea} from './pmc-right-contour.mjs';
 import { DEFAULT_CONFIG, SAMPLE_CARGO, PMC } from './pmc-engine.mjs';
 import { PmcPlanView, PmcPlacementDetails, ViewSwitch } from './PmcPlanView';
 import {runLongCargo} from './pmc-long-cargo.mjs';
@@ -446,10 +446,6 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
           <div className="pmc-input-footer"><span><b>{rows.length}</b> yük grubu · <b>{format(totalRequested, 0)}</b> parça<small>{saved ? 'Girdiler bu tarayıcıda kaydedilir.' : 'Tarayıcı kaydı kullanılamıyor.'}</small></span><div>{busy && <button onClick={stop}>İptal</button>}{placeButton}<AiPackingButton ai={ai} disabled={actionBlocked}/></div></div>
           </fieldset>
         </section>
-      </div>
-      <div className="pmc-intro">
-        <div><span className="pmc-eyebrow">{PMC_CONTOUR_NAME}</span><h2>Her parçayı görün. Alanı değerlendirin.</h2><p>Yük ölçülerini girin, paletlere dağıtımı büyük ve döndürülebilir 3D görünümde inceleyin.</p></div>
-        <div className="pmc-base-stat"><span>NET YÜKLENEBİLİR TABAN</span><strong>226,84 <b>×</b> 300,5 <small>cm</small></strong><small>≈89,31 × 118,31 inç net taban</small><small>96 × 125 inç / 243,84 × 317,5 cm PMC</small><small>Her kenardan 8,5 cm / ≈3,35 inç çıkarıldı</small></div>
       </div>
       <aside className="pmc-settings panel">
         <div className="panel-heading"><h2><Cube size={21}/> Palet profili</h2><span className="pmc-tag">PMC</span></div>

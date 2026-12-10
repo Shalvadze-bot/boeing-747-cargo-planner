@@ -96,7 +96,7 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
  assert.equal(localStorage.getItem('cargo-pmc-v1'),savedBefore);
  await click(field('Ölçüler'));
  assert.equal(document.querySelectorAll('[data-dimension]').length,5);
- assert.match(document.querySelector('.pmc-base-stat').textContent,/≈89,31 × 118,31/);
+ assert.equal(document.querySelector('.pmc-intro'),null);
  assert.match(document.querySelector('.pmc-scene-legend').textContent,/8,5 cm \/ ≈3,35″/);
  assert.match(document.querySelector('.pmc-scene-legend').textContent,/226,84 × 300,5 cm \/ ≈89,31 × 118,31″/);
  assert.equal(96*2.54,243.84);assert.equal(125*2.54,317.5);
