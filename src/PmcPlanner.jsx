@@ -436,7 +436,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
               {!previousOutdated && previousModeChanged && <small>Önceki plan farklı bir PMC modunda.</small>}
             </div>}
           {historyNotice && <p className="placement-warning" role="status">{historyNotice}</p>}
-          <div className="pmc-results-stats"><div><span>{configForResult.longCargo?'Fiziksel PMC':'Kullanılan palet'}</span><strong>{palletCount}<small> PMC</small></strong></div><div><span>Yerleşen parça</span><strong>{placements.length}<small> / {result?.summary?.requestedCount ?? totalRequested}</small></strong></div><div><span>Yerleşen hacim</span><strong>{format(volume, 2)}<small> m³</small></strong></div><div title="Net taban üzerindeki A330F kesitinin geometrik zarfına oran. Kenar boşluklarına taşan hacim dahil değildir."><span>Geometrik zarf doluluğu</span><strong>{configForResult.longCargo ? '—' : format(utilization, 1)}<small>%</small></strong></div><div><span>{configForResult.longCargo?'Kenar taşması':'Üst taşma'}</span><strong className={overhangs.length ? 'pmc-amber-text' : ''}>{overhangs.length}<small> inceleme</small></strong></div></div>
+
         </section>
         <section className="pmc-input-panel panel">
           <fieldset className="pmc-view-fieldset" disabled={viewOnly}>
@@ -512,6 +512,10 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
         <P03Panel assessment={p03Assessment} busy={busy || restoring} stale={stale} selectedPallet={selectedPallet}
           onItem={chooseItem} targetPosition={targetPosition} onTargetPosition={setTargetPosition}
           rotation={palletRotation} onRotation={setPalletRotation}/>
+        <section className="pmc-plan-summary" aria-label="Plan özeti">
+          <h3>Plan özeti</h3>
+          <div className="pmc-results-stats"><div><span>{configForResult.longCargo?'Fiziksel PMC':'Kullanılan palet'}</span><strong>{palletCount}<small> PMC</small></strong></div><div><span>Yerleşen parça</span><strong>{placements.length}<small> / {result?.summary?.requestedCount ?? totalRequested}</small></strong></div><div><span>Yerleşen hacim</span><strong>{format(volume, 2)}<small> m³</small></strong></div><div title="Net taban üzerindeki A330F kesitinin geometrik zarfına oran. Kenar boşluklarına taşan hacim dahil değildir."><span>Geometrik doluluk</span><strong>{configForResult.longCargo ? '—' : format(utilization, 1)}<small>{configForResult.longCargo ? '' : '%'}</small></strong>{!configForResult.longCargo && <progress aria-label="Geometrik doluluk" max="100" value={Math.max(0, Math.min(100, utilization))}/>}</div><div><span>{configForResult.longCargo?'Kenar taşması':'Üst taşma'}</span><strong className={overhangs.length ? 'pmc-amber-text' : ''}>{overhangs.length}<small> inceleme</small></strong></div></div>
+        </section>
       </aside>
       <div className="pmc-main">
         {!config.longCargo && config.allowOverhang && <fieldset id="pmc-overhang-settings" className="panel pmc-overhang-settings" disabled={viewOnly}>
