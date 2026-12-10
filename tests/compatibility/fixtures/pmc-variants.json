@@ -1,0 +1,894 @@
+{
+  "stamped": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "[{\"id\":\"SYN-A\",\"name\":\"Sentetik yük\",\"width\":85,\"length\":85,\"height\":200,\"quantity\":1,\"weight\":100,\"stackable\":true,\"allowRotation\":false,\"orientationMode\":\"upright\"}]",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 0,
+          "items": [
+            "SYN-A:1"
+          ]
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "geometryProfile": {
+        "id": "a330f-curved-v36",
+        "revision": 1,
+        "hash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56"
+      },
+      "engineVersion": "pmc-curved-v36-r1",
+      "validationOrigin": {
+        "rows": [
+          {
+            "id": "SYN-A",
+            "name": "Sentetik yük",
+            "width": 85,
+            "length": 85,
+            "height": 200,
+            "quantity": 1,
+            "weight": 100,
+            "stackable": true,
+            "allowRotation": false,
+            "orientationMode": "upright"
+          }
+        ],
+        "configuration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        },
+        "resultConfiguration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        }
+      }
+    }
+  },
+  "profileless": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "[{\"id\":\"SYN-A\",\"name\":\"Sentetik yük\",\"width\":85,\"length\":85,\"height\":200,\"quantity\":1,\"weight\":100,\"stackable\":true,\"allowRotation\":false,\"orientationMode\":\"upright\"}]",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 0,
+          "items": [
+            "SYN-A:1"
+          ]
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "engineVersion": "pmc-curved-v36-r1",
+      "validationOrigin": {
+        "rows": [
+          {
+            "id": "SYN-A",
+            "name": "Sentetik yük",
+            "width": 85,
+            "length": 85,
+            "height": 200,
+            "quantity": 1,
+            "weight": 100,
+            "stackable": true,
+            "allowRotation": false,
+            "orientationMode": "upright"
+          }
+        ],
+        "configuration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        },
+        "resultConfiguration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        }
+      }
+    }
+  },
+  "missingOrigin": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "[{\"id\":\"SYN-A\",\"name\":\"Sentetik yük\",\"width\":85,\"length\":85,\"height\":200,\"quantity\":1,\"weight\":100,\"stackable\":true,\"allowRotation\":false,\"orientationMode\":\"upright\"}]",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 0,
+          "items": [
+            "SYN-A:1"
+          ]
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "geometryProfile": {
+        "id": "a330f-curved-v36",
+        "revision": 1,
+        "hash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56"
+      },
+      "engineVersion": "pmc-curved-v36-r1"
+    }
+  },
+  "unknownRevision": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "[{\"id\":\"SYN-A\",\"name\":\"Sentetik yük\",\"width\":85,\"length\":85,\"height\":200,\"quantity\":1,\"weight\":100,\"stackable\":true,\"allowRotation\":false,\"orientationMode\":\"upright\"}]",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 0,
+          "items": [
+            "SYN-A:1"
+          ]
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "geometryProfile": {
+        "id": "a330f-curved-v36",
+        "revision": 88,
+        "hash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56"
+      },
+      "engineVersion": "pmc-curved-v36-r1",
+      "validationOrigin": {
+        "rows": [
+          {
+            "id": "SYN-A",
+            "name": "Sentetik yük",
+            "width": 85,
+            "length": 85,
+            "height": 200,
+            "quantity": 1,
+            "weight": 100,
+            "stackable": true,
+            "allowRotation": false,
+            "orientationMode": "upright"
+          }
+        ],
+        "configuration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        },
+        "resultConfiguration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        }
+      }
+    }
+  },
+  "wrongHash": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "[{\"id\":\"SYN-A\",\"name\":\"Sentetik yük\",\"width\":85,\"length\":85,\"height\":200,\"quantity\":1,\"weight\":100,\"stackable\":true,\"allowRotation\":false,\"orientationMode\":\"upright\"}]",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 0,
+          "items": [
+            "SYN-A:1"
+          ]
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "geometryProfile": {
+        "id": "a330f-curved-v36",
+        "revision": 1,
+        "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "engineVersion": "pmc-curved-v36-r1",
+      "validationOrigin": {
+        "rows": [
+          {
+            "id": "SYN-A",
+            "name": "Sentetik yük",
+            "width": 85,
+            "length": 85,
+            "height": 200,
+            "quantity": 1,
+            "weight": 100,
+            "stackable": true,
+            "allowRotation": false,
+            "orientationMode": "upright"
+          }
+        ],
+        "configuration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        },
+        "resultConfiguration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        }
+      }
+    }
+  },
+  "missingRef": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "[{\"id\":\"SYN-A\",\"name\":\"Sentetik yük\",\"width\":85,\"length\":85,\"height\":200,\"quantity\":1,\"weight\":100,\"stackable\":true,\"allowRotation\":false,\"orientationMode\":\"upright\"}]",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 0,
+          "items": [
+            "SYN-A:1",
+            "GHOST:1"
+          ]
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "geometryProfile": {
+        "id": "a330f-curved-v36",
+        "revision": 1,
+        "hash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56"
+      },
+      "engineVersion": "pmc-curved-v36-r1",
+      "validationOrigin": {
+        "rows": [
+          {
+            "id": "SYN-A",
+            "name": "Sentetik yük",
+            "width": 85,
+            "length": 85,
+            "height": 200,
+            "quantity": 1,
+            "weight": 100,
+            "stackable": true,
+            "allowRotation": false,
+            "orientationMode": "upright"
+          }
+        ],
+        "configuration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        },
+        "resultConfiguration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        }
+      }
+    }
+  },
+  "missingOwner": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "[{\"id\":\"SYN-A\",\"name\":\"Sentetik yük\",\"width\":85,\"length\":85,\"height\":200,\"quantity\":1,\"weight\":100,\"stackable\":true,\"allowRotation\":false,\"orientationMode\":\"upright\"}]",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 0,
+          "items": []
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "geometryProfile": {
+        "id": "a330f-curved-v36",
+        "revision": 1,
+        "hash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56"
+      },
+      "engineVersion": "pmc-curved-v36-r1",
+      "validationOrigin": {
+        "rows": [
+          {
+            "id": "SYN-A",
+            "name": "Sentetik yük",
+            "width": 85,
+            "length": 85,
+            "height": 200,
+            "quantity": 1,
+            "weight": 100,
+            "stackable": true,
+            "allowRotation": false,
+            "orientationMode": "upright"
+          }
+        ],
+        "configuration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        },
+        "resultConfiguration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        }
+      }
+    }
+  },
+  "duplicateRef": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "[{\"id\":\"SYN-A\",\"name\":\"Sentetik yük\",\"width\":85,\"length\":85,\"height\":200,\"quantity\":1,\"weight\":100,\"stackable\":true,\"allowRotation\":false,\"orientationMode\":\"upright\"}]",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 0,
+          "items": [
+            "SYN-A:1",
+            "SYN-A:1"
+          ]
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "geometryProfile": {
+        "id": "a330f-curved-v36",
+        "revision": 1,
+        "hash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56"
+      },
+      "engineVersion": "pmc-curved-v36-r1",
+      "validationOrigin": {
+        "rows": [
+          {
+            "id": "SYN-A",
+            "name": "Sentetik yük",
+            "width": 85,
+            "length": 85,
+            "height": 200,
+            "quantity": 1,
+            "weight": 100,
+            "stackable": true,
+            "allowRotation": false,
+            "orientationMode": "upright"
+          }
+        ],
+        "configuration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        },
+        "resultConfiguration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        }
+      }
+    }
+  },
+  "duplicatePlacement": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "[{\"id\":\"SYN-A\",\"name\":\"Sentetik yük\",\"width\":85,\"length\":85,\"height\":200,\"quantity\":1,\"weight\":100,\"stackable\":true,\"allowRotation\":false,\"orientationMode\":\"upright\"}]",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        },
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 150,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 0,
+          "items": [
+            "SYN-A:1"
+          ]
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "geometryProfile": {
+        "id": "a330f-curved-v36",
+        "revision": 1,
+        "hash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56"
+      },
+      "engineVersion": "pmc-curved-v36-r1",
+      "validationOrigin": {
+        "rows": [
+          {
+            "id": "SYN-A",
+            "name": "Sentetik yük",
+            "width": 85,
+            "length": 85,
+            "height": 200,
+            "quantity": 1,
+            "weight": 100,
+            "stackable": true,
+            "allowRotation": false,
+            "orientationMode": "upright"
+          }
+        ],
+        "configuration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        },
+        "resultConfiguration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        }
+      }
+    }
+  },
+  "wrongOwner": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "[{\"id\":\"SYN-A\",\"name\":\"Sentetik yük\",\"width\":85,\"length\":85,\"height\":200,\"quantity\":1,\"weight\":100,\"stackable\":true,\"allowRotation\":false,\"orientationMode\":\"upright\"}]",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 1,
+          "items": [
+            "SYN-A:1"
+          ]
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "geometryProfile": {
+        "id": "a330f-curved-v36",
+        "revision": 1,
+        "hash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56"
+      },
+      "engineVersion": "pmc-curved-v36-r1",
+      "validationOrigin": {
+        "rows": [
+          {
+            "id": "SYN-A",
+            "name": "Sentetik yük",
+            "width": 85,
+            "length": 85,
+            "height": 200,
+            "quantity": 1,
+            "weight": 100,
+            "stackable": true,
+            "allowRotation": false,
+            "orientationMode": "upright"
+          }
+        ],
+        "configuration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        },
+        "resultConfiguration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        }
+      }
+    }
+  },
+  "invalidManifest": {
+    "at": "2026-12-10T12:00:00.000Z",
+    "cargoKey": "{",
+    "config": {
+      "mirrored": false,
+      "longCargo": false,
+      "maxPallets": 2,
+      "manualXAnchors": null,
+      "highEdgeAnchors": null
+    },
+    "result": {
+      "placements": [
+        {
+          "id": "SYN-A:1",
+          "rowId": "SYN-A",
+          "palletIndex": 0,
+          "x": 8.5,
+          "y": 8.5,
+          "z": 0,
+          "w": 85,
+          "l": 85,
+          "h": 200,
+          "weight": 100,
+          "orientationFace": "upright",
+          "rotated": false
+        }
+      ],
+      "pallets": [
+        {
+          "index": 0,
+          "items": [
+            "SYN-A:1"
+          ]
+        }
+      ],
+      "unplaced": [],
+      "held": [],
+      "errors": [],
+      "config": {
+        "mirrored": false,
+        "longCargo": false,
+        "maxPallets": 2,
+        "manualXAnchors": null,
+        "highEdgeAnchors": null
+      },
+      "geometryProfile": {
+        "id": "a330f-curved-v36",
+        "revision": 1,
+        "hash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56"
+      },
+      "engineVersion": "pmc-curved-v36-r1",
+      "validationOrigin": {
+        "rows": [
+          {
+            "id": "SYN-A",
+            "name": "Sentetik yük",
+            "width": 85,
+            "length": 85,
+            "height": 200,
+            "quantity": 1,
+            "weight": 100,
+            "stackable": true,
+            "allowRotation": false,
+            "orientationMode": "upright"
+          }
+        ],
+        "configuration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        },
+        "resultConfiguration": {
+          "mirrored": false,
+          "longCargo": false,
+          "maxPallets": 2,
+          "manualXAnchors": null,
+          "highEdgeAnchors": null
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {installStorageLocks} from './helpers/storage-locks.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, rm } from 'node:fs/promises';
@@ -11,7 +12,8 @@ test('aircraft home, list navigation, save in place and first list creation', as
   const dom = new JSDOM('<div id="root"></div>', { url: 'https://example.test/' });
   Object.assign(globalThis, { window: dom.window, document: dom.window.document,
     localStorage: dom.window.localStorage, IS_REACT_ACT_ENVIRONMENT: true });
-  const { createRoot } = await import('react-dom/client');
+  installStorageLocks(dom.window);
+const { createRoot } = await import('react-dom/client');
   const output = resolve('node_modules/.cache/list-home-' + process.pid + '.mjs');
   await mkdir(resolve('node_modules/.cache'), { recursive: true });
   await build({ entryPoints: ['src/CloudPlanGate.jsx'], outfile: output, bundle: true,

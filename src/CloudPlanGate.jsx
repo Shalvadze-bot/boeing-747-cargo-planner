@@ -1,8 +1,10 @@
+import {withLocalWriteLock} from './persistence/write-lock.mjs';
+import {CACHE_SESSION,replaceCache,recoverCache,readJson,assertCacheSession} from './persistence/local-cache.mjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { App } from './App';
 import { ProjectActivity } from './ProjectActivity';
 import { CargoNavbar } from './CargoNavbar';
-import { PLAN_HISTORY_KEY, normalizeHistory } from './plan-history.mjs';
+import { PLAN_HISTORY_KEY } from './plan-history.mjs';
 
 const AIRCRAFT_KEY = 'cargo-demo-a330-v1';
 const PREVIOUS_AIRCRAFT_KEY = 'cargo-demo-v1';
@@ -10,26 +12,22 @@ const PMC_KEY = 'cargo-pmc-v1';
 const RECOVERY_KEY = 'cargo-demo-recovery-v1';
 const LAST_LIST_KEY = 'cargo-last-open-list';
 const OWNER_KEY = 'cargo-cloud-owner-id';
-const CACHE_KEYS = [AIRCRAFT_KEY, PREVIOUS_AIRCRAFT_KEY, PMC_KEY, RECOVERY_KEY, OWNER_KEY, PLAN_HISTORY_KEY];
 const EMPTY_PAYLOAD = { version: 1, aircraft: null, pmc: null, recovery: [] };
 
 function readLocalPayload() {
-  const read = key => {
-    try { return JSON.parse(localStorage.getItem(key) || 'null'); }
-    catch { return null; }
-  };
+  const read = key => readJson(localStorage,key);
   const aircraft = read(AIRCRAFT_KEY) || read(PREVIOUS_AIRCRAFT_KEY);
   const pmc = read(PMC_KEY);
   const recovery = read(RECOVERY_KEY);
   const history = read(PLAN_HISTORY_KEY);
   return aircraft || pmc || recovery || history
     ? { version: 1, aircraft, pmc, recovery: Array.isArray(recovery) ? recovery : [],
-      ...(history?.version === 1 ? { optimizationHistory:normalizeHistory(history) } : {}) }
+      ...(history !== null ? { optimizationHistory:history } : {}) }
     : null;
 }
 
-function clearLocalPlan() {
-  for (const key of CACHE_KEYS) localStorage.removeItem(key);
+async function clearLocalPlan() {
+  await withLocalWriteLock(()=>replaceCache(localStorage,{}));
 }
 
 function readLegacyPlan() {
@@ -37,12 +35,16 @@ function readLegacyPlan() {
   catch { return null; }
 }
 
-function hydrateLocalPlan(payload) {
-  for (const [key, value] of [[AIRCRAFT_KEY, payload.aircraft], [PMC_KEY, payload.pmc], [RECOVERY_KEY, payload.recovery], [PLAN_HISTORY_KEY, payload.optimizationHistory]]) {
-    if (value == null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
-  }
-  localStorage.setItem(OWNER_KEY, 'sites');
+async function hydrateLocalPlan(payload) {
+  return withLocalWriteLock(()=>{
+    const values={};
+    for(const [key,value] of [[AIRCRAFT_KEY,payload.aircraft],[PMC_KEY,payload.pmc],[RECOVERY_KEY,payload.recovery],[PLAN_HISTORY_KEY,payload.optimizationHistory]])
+      values[key]=value==null?null:JSON.stringify(value);
+    values[OWNER_KEY]='sites';
+    values[CACHE_SESSION]=crypto.randomUUID();
+    replaceCache(localStorage,values);
+    return values[CACHE_SESSION];
+  });
 }
 
 function validPayload(value) {
@@ -95,6 +97,7 @@ export function CloudPlanGate() {
   const showProjectList = useCallback(async (signal, home = false) => {
     setError(''); setView('loading');
     try {
+      await withLocalWriteLock(()=>recoverCache(localStorage));
       const { projects: items } = await projectRequest('', { signal });
       if (signal?.aborted) return;
       setProjects(items);
@@ -104,9 +107,9 @@ export function CloudPlanGate() {
         const selected = items.find(item => item.id === lastId) ?? items[0];
         if (selected && !draft) {
           const data = await projectRequest('/' + selected.id, { signal });
-          if (!signal?.aborted) activateProject(data);
+          if (!signal?.aborted) await activateProject(data);
         } else {
-          if (!draft) clearLocalPlan();
+          if (!draft) await clearLocalPlan();
           setView('draft');
         }
       } else {
@@ -142,12 +145,11 @@ export function CloudPlanGate() {
     return () => { clearInterval(timer); request?.abort(); };
   }, [view, busy]);
 
-  function activateProject(data) {
+  async function activateProject(data) {
     if (!validPayload(data.payload)) throw new Error('Yük listesinin veri biçimi tanınmıyor.');
-    clearLocalPlan();
-    hydrateLocalPlan(data.payload);
+    const session=await hydrateLocalPlan(data.payload);
     localStorage.setItem(LAST_LIST_KEY, data.id);
-    projectRef.current = { id: data.id, updatedAt: data.updated_at, canEdit: data.can_edit === true };
+    projectRef.current = { id: data.id, updatedAt: data.updated_at, canEdit: data.can_edit === true, session, basePayload:data.payload };
     setRenameDraft(null);
     setActiveProject(data);
     setSyncState('saved');
@@ -157,7 +159,7 @@ export function CloudPlanGate() {
   async function openProject(project) {
     setBusy(true); setError(''); setView('loading-project');
     try {
-      activateProject(await projectRequest('/' + project.id));
+      await activateProject(await projectRequest('/' + project.id));
     } catch (loadError) {
       setError(loadError.message);
       setView('projects');
@@ -176,19 +178,24 @@ export function CloudPlanGate() {
       setSyncState('saving');
       let serialized;
       do {
-        const payload = readLocalPayload() || EMPTY_PAYLOAD;
+        const payload = await withLocalWriteLock(()=>{
+          assertCacheSession(localStorage,project.session);
+          return {...project.basePayload,...(readLocalPayload() || EMPTY_PAYLOAD)};
+        });
         serialized = JSON.stringify(payload);
+        if(new TextEncoder().encode(JSON.stringify({payload,expected:project.updatedAt})).length>2_000_000)throw new Error('Kayıt istek sınırını aşıyor. Yerel plan korundu.');
         const data = await projectRequest('/' + project.id, {
           method: 'PATCH', body: { payload, expected: project.updatedAt },
         });
         project.updatedAt = data.updated_at;
-      } while (JSON.stringify(readLocalPayload() || EMPTY_PAYLOAD) !== serialized);
+        assertCacheSession(localStorage,project.session);
+      } while (JSON.stringify({...project.basePayload,...(readLocalPayload() || EMPTY_PAYLOAD)}) !== serialized);
       setSyncState('saved');
       return true;
     }
 
     saveInFlight.current = saveLatest().catch(saveError => {
-      setSyncState([404, 409].includes(saveError.status) ? 'conflict' : 'error');
+      setSyncState(([404, 409].includes(saveError.status)||saveError.code==='STALE') ? 'conflict' : 'error');
       return false;
     }).finally(() => { saveInFlight.current = null; });
     return saveInFlight.current;
@@ -230,7 +237,7 @@ export function CloudPlanGate() {
         if (pollError.status === 404 && !project.canEdit) {
           projectRef.current = null;
           setActiveProject(null);
-          clearLocalPlan();
+          await clearLocalPlan();
           void showProjectList();
         } else if (pollError.status === 404) setSyncState('conflict');
       } finally {
@@ -254,7 +261,7 @@ export function CloudPlanGate() {
     setBusy(true); setError('');
     try {
       const project = await projectRequest('', { method: 'POST', body: { name: cleanName, payload } });
-      activateProject(project);
+      await activateProject(project);
       setShowCreate(false); setDraftName('');
       if (payload !== EMPTY_PAYLOAD) setLegacyPlan(null);
     } catch (createError) {
@@ -307,7 +314,7 @@ export function CloudPlanGate() {
       if (!(await savePlan())) return;
       projectRef.current = null;
       setActiveProject(null);
-      clearLocalPlan();
+      await clearLocalPlan();
       await showProjectList();
     } finally {
       leaving.current = false;

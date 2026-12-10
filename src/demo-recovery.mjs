@@ -1,3 +1,6 @@
+import {inspectAircraft} from './persistence/inspect-record.mjs';
+import {preserveRaw,assertToken,storageError} from './persistence/archive.mjs';
+import {assertCacheReady} from './persistence/local-cache.mjs';
 import {initialCargo,initialPlan,slots,place,violations} from './engine.mjs';
 import {AIRCRAFT_MODEL} from './aircraft-profile.mjs';
 
@@ -5,12 +8,19 @@ export const AIRCRAFT_STORE='cargo-demo-a330-v1';
 const PREVIOUS_AIRCRAFT_STORE='cargo-demo-v1';
 
 export function readAircraftState(storage) {
- const raw=storage.getItem(AIRCRAFT_STORE);
- const data=JSON.parse(raw ?? storage.getItem(PREVIOUS_AIRCRAFT_STORE));
- if(!Array.isArray(data?.cargo))return {cargo:initialCargo,plan:initialPlan,locked:[],storageToken:raw};
- if(raw===null)return {cargo:data.cargo,plan:{},locked:[],storageToken:null,previousPlan:Object.keys(data.plan||{}).length>0};
- if(!data.plan||violations(data.plan,data.cargo,false).length)return {cargo:data.cargo,plan:{},locked:[],storageToken:raw};
- return {...data,storageToken:raw};
+ assertCacheReady(storage);
+ const raw=storage.getItem(AIRCRAFT_STORE), previous=raw===null?storage.getItem(PREVIOUS_AIRCRAFT_STORE):null;
+ const originalRaw=raw??previous;
+ if(originalRaw===null)return {cargo:initialCargo,plan:initialPlan,locked:[],storageToken:null};
+ let data;try{data=JSON.parse(originalRaw);}catch{/* Original raw remains untouched. */}
+ if(previous!==null && Array.isArray(data?.cargo))return {cargo:data.cargo,plan:{},locked:[],storageToken:null,previousPlan:!!Object.keys(data.plan||{}).length};
+ if(inspectAircraft(data))return {...data,locked:data.locked??[],storageToken:raw};
+ // Retain historical positions and locks for inspection, but never accept or
+ // autosave this projection. Invalid shapes remain available as originalRaw.
+ const cargo=Array.isArray(data?.cargo)?data.cargo.filter(c=>c&&typeof c.id==='string'&&typeof c.name==='string'&&['weight','l','w','h'].every(k=>Number.isFinite(c[k]))):[];
+ return {cargo,plan:data?.plan&&typeof data.plan==='object'&&!Array.isArray(data.plan)?data.plan:{},
+   locked:Array.isArray(data?.locked)?data.locked:[],storageToken:raw,readOnly:true,originalRaw,
+   storageNotice:'Kayıt doğrulanamadı. Özgün yerleşim ve kilitler korundu; bu uçak kaydı yalnızca inceleme için açık.'};
 }
 export const RECOVERY_STORE='cargo-demo-recovery-v1';
 // All aircraft writes in the app share this cross-tab exclusive transaction.
@@ -55,11 +65,22 @@ function writeVerified(storage,key,value,message){
  catch{throw new Error(message);}
 }
 export function saveAircraftState(storage,state,expectedRaw){
- if(storage.getItem(AIRCRAFT_STORE)!==expectedRaw)throw stale();
- writeVerified(storage,AIRCRAFT_STORE,snapshot(state),'Plan kaydı doğrulanamadı.');
- return JSON.stringify(snapshot(state));
+ assertCacheReady(storage);
+ assertToken(storage,AIRCRAFT_STORE,expectedRaw);
+ if(expectedRaw!==null){
+  let previous;try{previous=JSON.parse(expectedRaw);}catch{}
+  if(!inspectAircraft(previous))throw storageError('Doğrulanamayan özgün uçak kaydının üzerine yazılamaz.');
+ }
+ const previous=expectedRaw===null?storage.getItem(PREVIOUS_AIRCRAFT_STORE):null;
+ if(previous!==null)preserveRaw(storage,'legacy-aircraft',previous);
+ // Preserve unknown extension fields from compatible records.
+ const encoded=JSON.stringify({...JSON.parse(expectedRaw??'{}'),...snapshot(state)});
+ if(encoded===expectedRaw)return expectedRaw;
+ writeVerified(storage,AIRCRAFT_STORE,JSON.parse(encoded),'Plan kaydı doğrulanamadı.');
+ return encoded;
 }
 function assertCurrent(storage,state){
+ assertCacheReady(storage);
  const raw=storage.getItem(AIRCRAFT_STORE);
  if(raw===null)return;
  let current;

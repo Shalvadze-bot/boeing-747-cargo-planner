@@ -1,3 +1,6 @@
+import {cacheSession,assertCacheSession} from './persistence/local-cache.mjs';
+import {withLocalWriteLock} from './persistence/write-lock.mjs';
+import {PLAN_HISTORY_KEY} from './plan-history.mjs';
 import {acceptedAircraftAssignment} from './p03/aircraft-gateway.mjs';
 import React,{useState,useEffect,useRef} from 'react';
 import {Airplane,Stack,Package,Plus,ArrowCounterClockwise,DownloadSimple,LockSimple,LockSimpleOpen,Trash,MagicWand,X,ArrowsOutCardinal,Info,ArrowRight} from '@phosphor-icons/react';
@@ -16,7 +19,7 @@ import {AIRCRAFT_MODEL,AIRBUS_LAYOUT_SOURCE,slotLabel} from './aircraft-profile.
 const HOME_MODE='pmc';
 const fmt=n=>n.toLocaleString('tr-TR');
 const I=({as:C,...p})=><C size={20} weight="regular" {...p}/>;
-const initial=()=>{try{return readAircraftState(localStorage);}catch{return {cargo:initialCargo,plan:initialPlan,locked:[],storageToken:null};}};
+const initial=()=>{try{return readAircraftState(localStorage);}catch{return {cargo:initialCargo,plan:initialPlan,locked:[],storageToken:null,readOnly:true};}};
 // Top view uses a centered 66 m square as its shared drawing surface.
 const slotStyle=s=>({
   left:50+s.station/66*100+'%',
@@ -24,13 +27,16 @@ const slotStyle=s=>({
   top:'calc(50% + '+s.lateral/66*100+'cqw)',
   height:s.w/66+'cqw',
 });
-export function App({cloudProjectId,cloudProjectName,viewOnly=false,activityPanel,syncState='saved',onReloadCloud,onGoProjects,onSaveProject}){const [mode,setMode]=useState(HOME_MODE);const [start]=useState(initial);const[cargo,setCargo]=useState(start.cargo),[plan,setPlan]=useState(start.plan),[locked,setLocked]=useState(start.locked||[]),[selected,setSelected]=useState(start.cargo[0]?.id||''),[deck,setDeck]=useState('main'),[view,setView]=useState('3d'),[list,setList]=useState('all'),[notice,setNotice]=useState(start.previousPlan?'Yük listeniz aktarıldı. Önceki uçak planı tarayıcıda ayrı saklanıyor. A330 üzerindeki atamaları yeniden yapabilirsiniz.':''),[proposal,setProposal]=useState(null),[busy,setBusy]=useState(false),[modal,setModal]=useState(null),[hover,setHover]=useState(null),[saved,setSaved]=useState(true);
+export function App({cloudProjectId,cloudProjectName,viewOnly=false,activityPanel,syncState='saved',onReloadCloud,onGoProjects,onSaveProject}){const [mode,setMode]=useState(HOME_MODE);const [start]=useState(initial);const[cargo,setCargo]=useState(start.cargo),[plan,setPlan]=useState(start.plan),[locked,setLocked]=useState(start.locked||[]),[selected,setSelected]=useState(start.cargo[0]?.id||''),[deck,setDeck]=useState('main'),[view,setView]=useState('3d'),[list,setList]=useState('all'),[notice,setNotice]=useState(start.storageNotice|| (start.previousPlan?'Yük listeniz aktarıldı. Önceki uçak planı tarayıcıda ayrı saklanıyor. A330 üzerindeki atamaları yeniden yapabilirsiniz.':'')),[proposal,setProposal]=useState(null),[busy,setBusy]=useState(false),[modal,setModal]=useState(null),[hover,setHover]=useState(null),[saved,setSaved]=useState(true);
+const session=useRef(cacheSession(localStorage));
+const currentAircraft=useRef(null);currentAircraft.current={cargo,plan,locked};
 const persistedSnapshot=useRef(start.storageToken);
 const pmcChatRef=useRef(null);
 const [storageConflict,setStorageConflict]=useState(false),[cleanupError,setCleanupError]=useState(''),[cleanupBusy,setCleanupBusy]=useState(false);
-const mutationsBlocked=viewOnly||storageConflict||cleanupBusy;
+const mutationsBlocked=viewOnly||start.readOnly||storageConflict||cleanupBusy;
 const originalPlan=useRef({cargo,plan,locked});
 const [focusedSlot,setFocusedSlot]=useState(null);
+const historyToken=useRef(localStorage.getItem(PLAN_HISTORY_KEY));
 const [aircraftHistory,setAircraftHistory]=useState(()=>readHistory().aircraft);
 const lastAircraft=aircraftHistory[0];
 const olderAircraft=lastAircraft && lastAircraft.cargoKey!==cargoKey(cargo);
@@ -43,27 +49,36 @@ function beginDrag(e,id){if(mutationsBlocked||e.pointerType==='touch'||e.button!
 function dragMove(e){const d=dragRef.current;if(!d)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>6)d.moved=true;if(d.moved){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');setHover(el?.dataset.slot||null);}}
 function endDrag(e){const d=dragRef.current;dragRef.current=null;setHover(null);if(d?.moved){suppressClick.current=true;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');if(el)move(d.id,el.dataset.slot);}}
 const st=stats(plan,cargo),errors=violations(plan,cargo),c=cargo.find(c=>c.id===selected),position=Object.keys(plan).find(k=>plan[k]===selected),active=slots.filter(s=>s.deck===deck),placed=new Set(Object.values(plan));
-useEffect(()=>{const original=originalPlan.current;if(viewOnly||storageConflict||(cloudBacked&&cargo===original.cargo&&plan===original.plan&&locked===original.locked))return;setSaved(false);let cancelled=false;withAircraftWriteLock(()=>{if(cancelled)return;persistedSnapshot.current=saveAircraftState(localStorage,{cargo,plan,locked},persistedSnapshot.current);}).then(()=>{if(!cancelled){setSaved(true);window.dispatchEvent(new Event('cargo:local-plan-change'));}}).catch(error=>{if(cancelled)return;setSaved(false);if(error.code==='STALE')setStorageConflict(true);});return()=>{cancelled=true;};},[cargo,plan,locked,storageConflict,viewOnly,cloudBacked]);
-useEffect(()=>{const listener=event=>{if((event.key===AIRCRAFT_STORE||event.key===null)&&event.newValue!==persistedSnapshot.current){setStorageConflict(true);setSaved(false);setProposal(null);setCleanupError('Plan başka bir sekmede değişti. Yenilemeden işlem yapılmaz.');}};window.addEventListener('storage',listener);return()=>window.removeEventListener('storage',listener);},[]);
+useEffect(()=>{const original=originalPlan.current;if(viewOnly||start.readOnly||storageConflict||(cloudBacked&&cargo===original.cargo&&plan===original.plan&&locked===original.locked))return;setSaved(false);let cancelled=false;withAircraftWriteLock(()=>{if(cancelled)return;assertCacheSession(localStorage,session.current);persistedSnapshot.current=saveAircraftState(localStorage,{cargo,plan,locked},persistedSnapshot.current);}).then(()=>{if(!cancelled){setSaved(true);window.dispatchEvent(new window.Event('cargo:local-plan-change'));}}).catch(error=>{if(cancelled)return;setSaved(false);if(error.code==='STALE')setStorageConflict(true);setNotice(error.message);});return()=>{cancelled=true;};},[cargo,plan,locked,storageConflict,viewOnly,cloudBacked]);
+useEffect(()=>{const listener=event=>{if((event.key===AIRCRAFT_STORE||event.key==='cargo-cache-session-v1'||event.key===null)&&((event.key===AIRCRAFT_STORE&&event.newValue!==persistedSnapshot.current)||localStorage.getItem(AIRCRAFT_STORE)!==persistedSnapshot.current||cacheSession(localStorage)!==session.current)){setStorageConflict(true);setSaved(false);setProposal(null);setCleanupError('Plan başka bir sekmede değişti. Yenilemeden işlem yapılmaz.');}};window.addEventListener('storage',listener);return()=>window.removeEventListener('storage',listener);},[]);
 const commit=p=>{if(mutationsBlocked)return;setPlan(p);setProposal(null);};
 function choosePosition(sid){
  setFocusedSlot(sid);
  if(plan[sid])setSelected(plan[sid]);else if(selected)move(selected,sid);
 }
-function applyAircraftCandidate(candidate) {
+async function saveAircraftHistory(update){
+ const expected=currentAircraft.current;
+ return withLocalWriteLock(()=>{
+  assertCacheSession(localStorage,session.current);
+  if(currentAircraft.current!==expected)throw new Error('Uçak planı değişti; önceki plan korundu.');
+  if(localStorage.getItem(AIRCRAFT_STORE)!==persistedSnapshot.current)throw new Error('Plan başka bir sekmede değişmiş.');
+  const h=writeHistory(update,localStorage,historyToken.current);historyToken.current=localStorage.getItem(PLAN_HISTORY_KEY);return h;
+ });
+}
+async function applyAircraftCandidate(candidate) {
  if (mutationsBlocked || !candidate) throw new Error('Uçak planı şu anda düzenlenemiyor.');
  const failed=violations(candidate.plan,cargo,true);
  if(failed.length||locked.some(sid=>candidate.plan[sid]!==plan[sid])) throw new Error('Öneri güncel kısıtları sağlamıyor.');
  if(JSON.stringify(plan)!==JSON.stringify(candidate.plan)){
   const previous=aircraftSnapshot(cargo,plan,locked,deck,selected);
-  setAircraftHistory(writeHistory(h=>({...h,aircraft:[previous,...h.aircraft]})).aircraft);
+  setAircraftHistory((await saveAircraftHistory(h=>({...h,aircraft:[previous,...h.aircraft]}))).aircraft);
  }
  commit(candidate.plan);setNotice('Önerilen simülasyon planı uygulandı.');
 }
-function applyAircraftProposal(){
- try{applyAircraftCandidate(proposal);}catch(error){setNotice(error.message);}
+async function applyAircraftProposal(){
+ try{await applyAircraftCandidate(proposal);}catch(error){setNotice(error.message);}
 }
-function restoreAircraftPlan(){
+async function restoreAircraftPlan(){
  if(mutationsBlocked||!lastAircraft||olderAircraft)return false;
  const next=lastAircraft;
  const geometry=violations(next.plan,cargo,false);
@@ -71,7 +86,7 @@ function restoreAircraftPlan(){
   setNotice('Önceki uçak planı güncel pozisyon sınırlarında geçerli değil.');return false;
  }
  try{
-  setAircraftHistory(writeHistory(h=>({...h,aircraft:h.aircraft.slice(1)})).aircraft);
+  setAircraftHistory((await saveAircraftHistory(h=>({...h,aircraft:h.aircraft.slice(1)}))).aircraft);
   setPlan({...next.plan});setLocked([...next.locked]);setDeck(next.deck);setSelected(next.selected);setFocusedSlot(null);
   setNotice(violations(next.plan,cargo,true).length?
    'Önceki uçak planı geri yüklendi. Örnek denge uyarılarını inceleyin.':'Önceki uçak planı ve kilitler geri yüklendi.');
@@ -81,13 +96,13 @@ function restoreAircraftPlan(){
 function move(id,sid){setFocusedSlot(sid);if(mutationsBlocked)return;const old=Object.keys(plan).find(k=>plan[k]===id);if(locked.includes(old)||locked.includes(sid)){setNotice('Sabitlenen paleti taşımak için kilidi kaldırın.');return;}const r=place(plan,cargo,id,sid);if(r.error)setNotice(r.error);else{commit(r.plan);setSelected(id);setNotice(id+' → '+slotLabel(sid)+' yerleştirildi.');}}
 function remove(){if(mutationsBlocked)return;if(!position)return;if(locked.includes(position)){setNotice('Önce paletin kilidini kaldırın.');return;}commit(Object.fromEntries(Object.entries(plan).filter(([k])=>k!==position)));setNotice(selected+' yük listesine geri alındı.');}
 function suggest(){if(mutationsBlocked)return;setBusy(true);setNotice('');setTimeout(()=>{try{if(localStorage.getItem(AIRCRAFT_STORE)!==persistedSnapshot.current){setStorageConflict(true);setSaved(false);return;}const r=optimize(cargo,plan,locked);if(r.error)setNotice(r.error);else setProposal(r);}catch{setNotice('Tarayıcı kaydı okunamadı; öneri oluşturulmadı. Yeniden deneyebilirsiniz.');}finally{setBusy(false);}},40);}
-function download(){const data={label:'SIMÜLASYON — UÇUŞ OPERASYONLARI İÇİN ONAYLI DEĞİLDİR',aircraftModel:AIRCRAFT_MODEL,profile:'A330-200F palet şeması; yük ve kontur sınırları simülasyon',cargo,plan,locked,positions:slots.filter(s=>plan[s.id]).map(s=>({position:s.label,cargo:plan[s.id]})),summary:stats(plan,cargo),operationalStatus:'UNKNOWN',operationalApproved:false,validationReports:slots.filter(s=>plan[s.id]).map(s=>{const item=cargo.find(c=>c.id===plan[s.id]);return {position:s.label,cargo:item?.id,...(item?.pmc?acceptedAircraftAssignment(item,s):{classification:'LEGACY_SCHEMATIC_UNVERIFIED'})};}),warnings:violations(plan,cargo)};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='a330-243f-simulasyon-plani.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function download(){const data={...(start.readOnly?{classification:'DIAGNOSTIC',originalRaw:start.originalRaw}:{}),label:'SIMÜLASYON — UÇUŞ OPERASYONLARI İÇİN ONAYLI DEĞİLDİR',aircraftModel:AIRCRAFT_MODEL,profile:'A330-200F palet şeması; yük ve kontur sınırları simülasyon',cargo,plan,locked,positions:slots.filter(s=>plan[s.id]).map(s=>({position:s.label,cargo:plan[s.id]})),summary:stats(plan,cargo),operationalStatus:'UNKNOWN',operationalApproved:false,validationReports:slots.filter(s=>plan[s.id]).map(s=>{const item=cargo.find(c=>c.id===plan[s.id]);return {position:s.label,cargo:item?.id,...(item?.pmc?acceptedAircraftAssignment(item,s):{classification:'LEGACY_SCHEMATIC_UNVERIFIED'})};}),warnings:violations(plan,cargo)};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='a330-243f-simulasyon-plani.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function importPmc(result,weights,originalRows,currentConfiguration){if(mutationsBlocked)throw new Error('Plan başka bir sekmede değişti. Önce sayfayı yenileyin.');const next=importPmcPallets({cargo,plan,locked,result,weights,originalRows,currentConfiguration});setCargo(next.cargo);setPlan(next.plan);setSelected(next.added[0].id);setProposal(null);setMode('aircraft');setView('3d');setDeck('main');setList('all');setNotice(`${next.added.length} PMC paleti eklendi. ${next.waiting.length ? next.waiting.length+' palet ağırlık, doluluk veya hedef kontur doğrulaması nedeniyle bekliyor.' : 'Boş pozisyonlara yerleştirildi.'}`);}
 function applyRecoveredState(next){persistedSnapshot.current=JSON.stringify(next);setCargo(next.cargo);setPlan(next.plan);setLocked(next.locked);setProposal(null);}
 async function deleteDemos(){
  if(busy||mutationsBlocked)return;setCleanupError('');setCleanupBusy(true);
  try{
-  const result=await withAircraftWriteLock(()=>removeDemosWithRecovery(localStorage,{cargo,plan,locked}));
+  const result=await withAircraftWriteLock(()=>{assertCacheSession(localStorage,session.current);return removeDemosWithRecovery(localStorage,{cargo,plan,locked});});
   const nextSelected=result.next.cargo.find(item=>item.id===selected)||result.next.cargo.find(item=>item.pmc?.items?.length)||result.next.cargo[0];
   applyRecoveredState(result.next);setRecoveryHistory(result.history);setSelected(nextSelected?.id||'');setList('all');
   setModal(nextSelected?.pmc?.items?.length?'preview':null);
@@ -97,7 +112,7 @@ async function deleteDemos(){
 async function undoDemos(){
  if(busy||mutationsBlocked)return;setCleanupBusy(true);
  try{
-  const result=await withAircraftWriteLock(()=>undoDemoRemoval(localStorage,{cargo,plan,locked}));
+  const result=await withAircraftWriteLock(()=>{assertCacheSession(localStorage,session.current);return undoDemoRemoval(localStorage,{cargo,plan,locked});});
   applyRecoveredState(result.next);setRecoveryHistory(result.history);setModal(null);
   if(!result.next.cargo.some(item=>item.id===selected))setSelected(result.next.cargo[0]?.id||'');
   setNotice(result.warning||`${result.added} demo paleti geri alındı.${result.conflicts.length?' Aynı kimlikteki özel/düzenlenmiş kayıtlar korunuyor; çakışan kayıtlar yedekte kaldı.':''}${result.unplaced.length?' Dolu veya uygun olmayan eski pozisyonlar değiştirilmedi; ilgili demolar bekliyor.':''}`);

@@ -1,3 +1,4 @@
+import {installStorageLocks} from './helpers/storage-locks.mjs';
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdir,rm} from 'node:fs/promises';
@@ -11,6 +12,7 @@ import {stampPlannerResult} from '../src/p03/planner-validation.mjs';
 import {makePmcSnapshot,PLAN_HISTORY_KEY} from '../src/plan-history.mjs';
 const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost/'});
 for(const [k,v] of Object.entries({window:dom.window,document:dom.window.document,localStorage:dom.window.localStorage,HTMLElement:dom.window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true}))globalThis[k]=v;
+installStorageLocks(dom.window);
 const {createRoot}=await import('react-dom/client');
 const handlers={};
 for(const name of ['pmc-worker','pmc-ai-worker']){

@@ -1,3 +1,7 @@
+import {withLocalWriteLock} from './persistence/write-lock.mjs';
+import {assertToken,storageError} from './persistence/archive.mjs';
+import {assertCacheReady,cacheSession,assertCacheSession} from './persistence/local-cache.mjs';
+import {PLAN_HISTORY_KEY} from './plan-history.mjs';
 import {evaluateCandidate} from './p03/candidate-gateway.mjs';
 import P03Panel from './P03Panel';
 import {stampPlannerResult,validatePlannerResult,completeLocalGeometry} from './p03/planner-validation.mjs';
@@ -39,15 +43,18 @@ function nextColor(index) {
 const freshRows = () => SAMPLE_CARGO.map((row, i) => ({ ...row, color: COLORS[i % COLORS.length] }));
 function restore() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE));
+    assertCacheReady(localStorage);
+    const raw=localStorage.getItem(STORE);
+    const saved = JSON.parse(raw);
     if (saved?.version === 1 && Array.isArray(saved.rows) && saved.rows.length <= 100 && saved.config && typeof saved.config === 'object') {
       const ids = saved.rows.map(row => row?.id);
       if (ids.every(id => typeof id === 'string' && id.length < 80) && new Set(ids).size === ids.length && saved.rows.every(row => typeof row.name === 'string' && row.name.length <= 60 && ['length','width','height','quantity','weight'].every(key => row[key] == null || typeof row[key] === 'number' || typeof row[key] === 'string') && typeof row.stackable === 'boolean' && typeof row.allowRotation === 'boolean')) {
-        return { rows: saved.rows, config: { ...DEFAULT_CONFIG, ...saved.config } };
+        return { rows: saved.rows, config: { ...DEFAULT_CONFIG, ...saved.config }, storageToken:raw };
       }
     }
-  } catch { /* Start with examples if browser storage is unavailable or invalid. */ }
-  return { rows: freshRows(), config: { ...DEFAULT_CONFIG } };
+  } catch { /* Preserve unreadable storage; never overwrite it with examples. */ }
+  let raw;try{raw=localStorage.getItem(STORE);}catch{raw='unreadable';}
+  return { rows: raw===null?freshRows():[], config: { ...DEFAULT_CONFIG }, storageToken:raw, storageBlocked:raw!==null };
 }
 
 function PmcProfile({ mirrored }) {
@@ -87,6 +94,11 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   const [transfer,setTransfer] = useState(null);
   const [transferError,setTransferError] = useState('');
   const [initial] = useState(restore);
+  const session = useRef(cacheSession(localStorage));
+  const persistedPmc = useRef(initial.storageToken);
+  const [storageBlocked,setStorageBlocked] = useState(!!initial.storageBlocked);
+  viewOnly = viewOnly || storageBlocked;
+  const historyToken = useRef(localStorage.getItem(PLAN_HISTORY_KEY));
   const [rows, setRows] = useState(initial.rows);
   const [config, setConfig] = useState(initial.config);
   const [result, setResult] = useState(null);
@@ -96,7 +108,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   const [restoring, setRestoring] = useState(false);
   const [historyNotice, setHistoryNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initial.storageBlocked?'Kayıt okunamadı. Özgün yük bilgileri korundu; bu kayıt değiştirilemez.':'');
   const [saved, setSaved] = useState(true);
   const [selectedPallet, setSelectedPallet] = useState(0);
   const [selectedItemId, setSelectedItemId] = useState(null);
@@ -162,9 +174,32 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
 
   useEffect(() => {
     if (viewOnly || (cloudBacked && rows === initial.rows && config === initial.config)) return;
-    try { localStorage.setItem(STORE, JSON.stringify({ version: 1, rows, config })); setSaved(true); window.dispatchEvent(new Event('cargo:local-plan-change')); }
-    catch { setSaved(false); }
+    let cancelled=false;
+    withLocalWriteLock(()=>{
+      if(cancelled)return;
+      assertCacheSession(localStorage,session.current);assertToken(localStorage,STORE,persistedPmc.current);
+      const raw=JSON.stringify({...JSON.parse(persistedPmc.current??'{}'),version:1,rows,config});
+      localStorage.setItem(STORE,raw);
+      if(localStorage.getItem(STORE)!==raw)throw storageError('Yük kaydı doğrulanamadı.');
+      persistedPmc.current=raw;
+    }).then(()=>{if(!cancelled){setSaved(true);window.dispatchEvent(new window.Event('cargo:local-plan-change'));}})
+      .catch(e=>{if(!cancelled){setSaved(false);setError(e.message);if(e.code==='STALE')setStorageBlocked(true);}});
+    return()=>{cancelled=true;};
   }, [rows, config, initial, viewOnly, cloudBacked]);
+  useEffect(()=>{
+    const listener=e=>{if((e.key===STORE||e.key==='cargo-cache-session-v1'||e.key===null)&&(localStorage.getItem(STORE)!==persistedPmc.current||cacheSession(localStorage)!==session.current)){setStorageBlocked(true);setSaved(false);setError('Yük listesi başka bir sekmede değişti. Yenilemeden kayıt yapılmaz.');}};
+    window.addEventListener('storage',listener);return()=>window.removeEventListener('storage',listener);
+  },[]);
+  async function saveHistory(update) {
+    const expected=currentInputs.current.signature;
+    return withLocalWriteLock(()=>{
+      assertCacheSession(localStorage,session.current);
+      if(currentInputs.current.signature!==expected)throw storageError('Yük girdileri değişti; önceki plan korundu.');
+      assertToken(localStorage,STORE,persistedPmc.current);
+      const next=writeHistory(update,localStorage,historyToken.current);
+      historyToken.current=localStorage.getItem(PLAN_HISTORY_KEY);return next;
+    });
+  }
   useEffect(() => {
     const saved = initial.config.aiApplied;
     const strategy = STRATEGY_NAMES.includes(saved?.strategy) &&
@@ -212,7 +247,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     try { instance = new Worker(new URL('./pmc-worker.mjs', import.meta.url), { type: 'module' }); }
     catch { setBusy(false); setError('Hesaplama işçisi açılamadı. Tarayıcıyı yenileyip tekrar deneyin.'); return; }
     worker.current = instance;
-    instance.onmessage = ({ data }) => {
+    instance.onmessage = async ({ data }) => {
       if (worker.current !== instance) return;
       stop();
       if (data.error) {
@@ -235,7 +270,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
         }
         try {
           const clean = unmarkedConfig(nextConfig);
-          recordPmcResult(data.result,nextRows,clean);
+          await recordPmcResult(data.result,nextRows,clean);
           if (nextConfig.aiApplied) setConfig(clean);
           setResultSignature(signature(nextRows,clean));
         }
@@ -295,7 +330,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     }
   }
 
-  function recordPmcResult(next, nextRows, nextConfig) {
+  async function recordPmcResult(next, nextRows, nextConfig) {
     const latest = currentInputs.current;
     const existing = latest.result;
     let basis;
@@ -303,7 +338,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     const previous = existing && !existing.errors?.length && basis && (
       layoutKey(existing) !== layoutKey(next) || cargoKey(basis.rows) !== cargoKey(nextRows))
       ? makePmcSnapshot(existing,basis.rows,basis.config) : null;
-    setHistory(writeHistory(current=>({ ...current,
+    setHistory(await saveHistory(current=>({ ...current,
       currentPmc:makePmcSnapshot(next,nextRows,nextConfig),
       pmc:previous ? [previous,...current.pmc] : current.pmc,
     })));
@@ -331,7 +366,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
       const next = { ...unmarkedConfig(config), aiApplied:{
         strategy:candidate.strategy, fingerprint:packingSignature(rows,config),
       } };
-      recordPmcResult(checked.result,rows,next);
+      await recordPmcResult(checked.result,rows,next);
       setConfig(next);
       setResult(checked.result);
       setResultSignature(signature(rows,next));
@@ -358,7 +393,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
       }
       if (!checked.validation.valid) throw new Error('Önceki plan güncel kısıtlarda geçerli değil: '+checked.validation.errors[0]);
       const next = {...checked.result,config:{...saved.config,...targetConfig}};
-      setHistory(writeHistory(current=>({...current,pmc:current.pmc.slice(1),currentPmc:makePmcSnapshot(next,rows,targetConfig)})));
+      setHistory(await saveHistory(current=>({...current,pmc:current.pmc.slice(1),currentPmc:makePmcSnapshot(next,rows,targetConfig)})));
       setConfig(targetConfig);
       setResult(next);
       setResultSignature(signature(rows,targetConfig));

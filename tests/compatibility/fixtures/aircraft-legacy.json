@@ -1,0 +1,50 @@
+{
+  "cargo": [
+    {
+      "id": "SYN-PAL",
+      "name": "Synthetic legacy PMC",
+      "weight": 200,
+      "l": 317.5,
+      "w": 243.84,
+      "h": 200,
+      "priority": 1,
+      "pmc": {
+        "version": 1,
+        "index": 0,
+        "items": [
+          {
+            "id": "SYN-A:1",
+            "rowId": "SYN-A",
+            "palletIndex": 0,
+            "x": 8.5,
+            "y": 8.5,
+            "z": 0,
+            "w": 85,
+            "l": 85,
+            "h": 200,
+            "weight": 100,
+            "orientationFace": "upright",
+            "rotated": false
+          }
+        ],
+        "mirrored": false,
+        "sourceKey": "synthetic-old-key"
+      }
+    },
+    {
+      "id": "SYN-WAIT",
+      "name": "Waiting pallet",
+      "weight": 100,
+      "l": 100,
+      "w": 80,
+      "h": 100,
+      "priority": 1
+    }
+  ],
+  "plan": {
+    "M02": "SYN-PAL"
+  },
+  "locked": [
+    "M02"
+  ]
+}
