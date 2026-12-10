@@ -1,3 +1,4 @@
+import {stampPlannerResult} from './p03/planner-validation.mjs';
 import {runLongCargo} from './pmc-long-cargo.mjs';
 import { runPacking } from './pmc-engine.mjs';
 import { normalizePmcInput, STRATEGY_NAMES } from './pmc-search-strategies.mjs';
@@ -12,7 +13,7 @@ self.onmessage = ({ data }) => {
       self.postMessage({ error: 'Kayıtlı AI yerleşimi mevcut ayarlarla doğrulanamadı.' });
       return;
     }
-    self.postMessage({ result });
+    self.postMessage({result:stampPlannerResult(result)});
   } catch {
     self.postMessage({ error: 'Hesaplama tamamlanamadı. Girdileri kontrol edip yeniden deneyin.' });
   }
