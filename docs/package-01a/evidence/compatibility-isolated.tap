@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: I01 pinned source blobs match GitHub SHA-1
+ok 1 - I01 pinned source blobs match GitHub SHA-1
+  ---
+  duration_ms: 2.78625
+  type: 'test'
+  ...
+# Subtest: I02 compact snapshot retains exact profile, provenance and geometry; strips transient candidates
+ok 2 - I02 compact snapshot retains exact profile, provenance and geometry; strips transient candidates
+  ---
+  duration_ms: 2.118583
+  type: 'test'
+  ...
+# Subtest: I03 legacy profileless expansion never stamps, raw input unchanged
+ok 3 - I03 legacy profileless expansion never stamps, raw input unchanged
+  ---
+  duration_ms: 0.115833
+  type: 'test'
+  ...
+# Subtest: I04 unknown revision is retained, not upgraded
+ok 4 - I04 unknown revision is retained, not upgraded
+  ---
+  duration_ms: 0.051667
+  type: 'test'
+  ...
+# Subtest: I05 wrong hash is retained, not repaired
+ok 5 - I05 wrong hash is retained, not repaired
+  ---
+  duration_ms: 0.108875
+  type: 'test'
+  ...
+# Subtest: I06 missing piece reference expands to explicit placeholder; NOT acceptance
+ok 6 - I06 missing piece reference expands to explicit placeholder; NOT acceptance
+  ---
+  duration_ms: 0.051083
+  type: 'test'
+  ...
+# Subtest: I07 duplicate piece reference not silently removed by expansion
+ok 7 - I07 duplicate piece reference not silently removed by expansion
+  ---
+  duration_ms: 0.096458
+  type: 'test'
+  ...
+# Subtest: I08 malformed compact arrays return null
+ok 8 - I08 malformed compact arrays return null
+  ---
+  duration_ms: 0.044458
+  type: 'test'
+  ...
+# Subtest: I09 restore config uses current settings and archived anchors only
+ok 9 - I09 restore config uses current settings and archived anchors only
+  ---
+  duration_ms: 0.290459
+  type: 'test'
+  ...
+# Subtest: I10 canonical SHA-256 independently matches node crypto
+ok 10 - I10 canonical SHA-256 independently matches node crypto
+  ---
+  duration_ms: 2.672917
+  type: 'test'
+  ...
+# Subtest: I11 golden hash triplet matches pinned fixture
+ok 11 - I11 golden hash triplet matches pinned fixture
+  ---
+  duration_ms: 0.303167
+  type: 'test'
+  ...
+# Subtest: I12 object key order is hash invariant
+ok 12 - I12 object key order is hash invariant
+  ---
+  duration_ms: 1.566333
+  type: 'test'
+  ...
+# Subtest: I13 changed cargo quantity only invalidates inputHash
+ok 13 - I13 changed cargo quantity only invalidates inputHash
+  ---
+  duration_ms: 2.904125
+  type: 'test'
+  ...
+# Subtest: I14 changed placement invalidates placementHash
+ok 14 - I14 changed placement invalidates placementHash
+  ---
+  duration_ms: 3.012542
+  type: 'test'
+  ...
+# Subtest: I15 unplaced/held partitions affect placementHash
+ok 15 - I15 unplaced/held partitions affect placementHash
+  ---
+  duration_ms: 8.644625
+  type: 'test'
+  ...
+# Subtest: I16 profile revision, hash, target, mirroring and engine affect configurationHash
+ok 16 - I16 profile revision, hash, target, mirroring and engine affect configurationHash
+  ---
+  duration_ms: 10.248833
+  type: 'test'
+  ...
+# Subtest: I17 array order matters and JSON type tags distinguish malformed values
+ok 17 - I17 array order matters and JSON type tags distinguish malformed values
+  ---
+  duration_ms: 2.24925
+  type: 'test'
+  ...
+# Subtest: I18 all three hashes required; target disposition and geometry gate enforced
+ok 18 - I18 all three hashes required; target disposition and geometry gate enforced
+  ---
+  duration_ms: 8.23375
+  type: 'test'
+  ...
+# Subtest: I19 aircraft snapshot retains cargo, slot locks, deck and selection
+ok 19 - I19 aircraft snapshot retains cargo, slot locks, deck and selection
+  ---
+  duration_ms: 0.6095
+  type: 'test'
+  ...
+# Subtest: I20 baseline cargoKey is raw JSON and order-sensitive (known migration risk)
+ok 20 - I20 baseline cargoKey is raw JSON and order-sensitive (known migration risk)
+  ---
+  duration_ms: 0.117208
+  type: 'test'
+  ...
+# Subtest: I21 size boundary 819999 and 820000 UTF-8 bytes writes successfully
+ok 21 - I21 size boundary 819999 and 820000 UTF-8 bytes writes successfully
+  ---
+  duration_ms: 62.87475
+  type: 'test'
+  ...
+# Subtest: I22 820001-byte record rejects and leaves existing bytes untouched
+ok 22 - I22 820001-byte record rejects and leaves existing bytes untouched
+  ---
+  duration_ms: 65.428625
+  type: 'test'
+  ...
+# Subtest: I23 921196-byte synthetic history rejects without writing
+ok 23 - I23 921196-byte synthetic history rejects without writing
+  ---
+  duration_ms: 24.102333
+  type: 'test'
+  ...
+# Subtest: I24 simulated quota failure preserves existing storage in fake storage
+ok 24 - I24 simulated quota failure preserves existing storage in fake storage
+  ---
+  duration_ms: 0.326833
+  type: 'test'
+  ...
+# Subtest: I25 baseline retention truncates to three without durable archive (known behavior)
+ok 25 - I25 baseline retention truncates to three without durable archive (known behavior)
+  ---
+  duration_ms: 0.191
+  type: 'test'
+  ...
+# Subtest: I26 malformed JSON reads as empty without write; future overwrite needs guarding
+ok 26 - I26 malformed JSON reads as empty without write; future overwrite needs guarding
+  ---
+  duration_ms: 0.251584
+  type: 'test'
+  ...
+# Subtest: I27 oversized histories evict older entries before writing (known behavior)
+ok 27 - I27 oversized histories evict older entries before writing (known behavior)
+  ---
+  duration_ms: 10.863333
+  type: 'test'
+  ...
+# Subtest: I28 UTF-8 byte count differs from string length
+ok 28 - I28 UTF-8 byte count differs from string length
+  ---
+  duration_ms: 0.099084
+  type: 'test'
+  ...
+# Subtest: I29 expanded placement objects alias the raw snapshot (known behavior; future inspection must isolate edits)
+ok 29 - I29 expanded placement objects alias the raw snapshot (known behavior; future inspection must isolate edits)
+  ---
+  duration_ms: 0.084708
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 418.218541

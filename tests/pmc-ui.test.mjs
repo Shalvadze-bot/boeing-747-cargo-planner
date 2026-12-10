@@ -1,3 +1,4 @@
+import {installStorageLocks} from './helpers/storage-locks.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, rm } from 'node:fs/promises';
@@ -10,6 +11,7 @@ import React, { act } from 'react';
 
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'https://example.test/boeing-747-cargo-planner/' });
 for (const [key,value] of Object.entries({window:dom.window,document:dom.window.document,localStorage:dom.window.localStorage,HTMLElement:dom.window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true})) globalThis[key]=value;
+installStorageLocks(dom.window);
 const { createRoot } = await import('react-dom/client');
 let activeWorker;
 globalThis.self = { postMessage(data) { if (activeWorker && !activeWorker.terminated) activeWorker.onmessage?.({ data }); } };
@@ -32,7 +34,7 @@ const change=async(node,value)=>act(async()=>{const setter=Object.getOwnProperty
 test('PMC interface handles packing, edits, toggles and reset', async()=>{
  await act(async()=>{root.render(React.createElement(PmcPlanner));await pause();});
  await act(pause);
- assert.equal(document.querySelector('.pmc-errors'),null);
+ assert.equal(document.querySelector('.pmc-errors')?.textContent,undefined);
  assert.equal(document.querySelector('.pmc-command-bar input[type=range]'),null);
  assert.equal(document.querySelector('.pmc-command-bar').textContent.includes('Optimize'),false);
  assert.equal(document.querySelector('.p03-details').open,false);
@@ -117,12 +119,12 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
  assert.equal(scenePlace.textContent,originalPlace.textContent);
  await click(scenePlace);
  assert.equal(document.querySelector('.pmc-stale'),null);
- assert.equal(document.querySelector('.pmc-errors'),null);
+ assert.equal(document.querySelector('.pmc-errors')?.textContent,undefined);
  await click(button('Yük ekle'));
  assert.equal(document.querySelectorAll('.pmc-input-table tbody tr').length,4);
  // New item has unknown weight; worker normalization must accept blank/null.
  await click(button('Paletlere yerleştir'));
- assert.equal(document.querySelector('.pmc-errors'),null);
+ assert.equal(document.querySelector('.pmc-errors')?.textContent,undefined);
  await change(field('Görüntülenecek palet'),'all');
  assert.match(document.querySelector('.pmc-scene-badge').textContent,/TÜM PALETLER/);
  await change(field('Kamera görünümü'),'top');await change(field('Kamera görünümü'),'nose');await change(field('Kamera görünümü'),'iso');

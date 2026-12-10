@@ -1,0 +1,26 @@
+{
+  "candidate": {
+    "tests": 249,
+    "pass": 249,
+    "fail": 0,
+    "skipped": 0
+  },
+  "compatibility-candidate": {
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "skipped": 0
+  },
+  "compatibility-isolated": {
+    "tests": 29,
+    "pass": 29,
+    "fail": 0,
+    "skipped": 0
+  },
+  "compatibility-native": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0,
+    "skipped": 0
+  }
+}

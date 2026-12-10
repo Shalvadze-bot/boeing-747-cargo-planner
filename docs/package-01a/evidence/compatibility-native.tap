@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: N01 historical profile resolves exact id/revision/hash; unknown and wrong hash do not
+ok 1 - N01 historical profile resolves exact id/revision/hash; unknown and wrong hash do not
+  ---
+  duration_ms: 1.452458
+  type: 'test'
+  ...
+# Subtest: N02 fresh, compact, expanded and JSON-roundtripped plan passes; operational UNKNOWN
+ok 2 - N02 fresh, compact, expanded and JSON-roundtripped plan passes; operational UNKNOWN
+  ---
+  duration_ms: 5.680583
+  type: 'test'
+  ...
+# Subtest: N03 legacy plan without profile rejected for restore/export/transfer; diagnostic view permitted
+ok 3 - N03 legacy plan without profile rejected for restore/export/transfer; diagnostic view permitted
+  ---
+  duration_ms: 10.587958
+  type: 'test'
+  ...
+# Subtest: N04 unknown revision and wrong profile hash rejected; original profile retained
+ok 4 - N04 unknown revision and wrong profile hash rejected; original profile retained
+  ---
+  duration_ms: 4.83775
+  type: 'test'
+  ...
+# Subtest: N05 missing original provenance cannot yield CURRENT
+ok 5 - N05 missing original provenance cannot yield CURRENT
+  ---
+  duration_ms: 1.228292
+  type: 'test'
+  ...
+# Subtest: N06 ghost, missing owner, duplicate membership, duplicate physical ID, wrong owner rejected
+ok 6 - N06 ghost, missing owner, duplicate membership, duplicate physical ID, wrong owner rejected
+  ---
+  duration_ms: 15.963542
+  type: 'test'
+  ...
+# Subtest: N07 direct saved adapter rejects unresolved piece references and missing manifest
+ok 7 - N07 direct saved adapter rejects unresolved piece references and missing manifest
+  ---
+  duration_ms: 0.624792
+  type: 'test'
+  ...
+# Subtest: N08 stale original input or config cannot restore; previous result survives
+ok 8 - N08 stale original input or config cannot restore; previous result survives
+  ---
+  duration_ms: 4.290083
+  type: 'test'
+  ...
+# Subtest: N09 native P03 fingerprint compatibility and stale stored hash
+ok 9 - N09 native P03 fingerprint compatibility and stale stored hash
+  ---
+  duration_ms: 1.576167
+  type: 'test'
+  ...
+# Subtest: N10 validated aircraft assignment survives JSON round trip with exact hashes and locks
+ok 10 - N10 validated aircraft assignment survives JSON round trip with exact hashes and locks
+  ---
+  duration_ms: 60.954958
+  type: 'test'
+  ...
+# Subtest: N11 180-degree derived assignment retains coordinates, source hash and UNKNOWN physical permission
+ok 11 - N11 180-degree derived assignment retains coordinates, source hash and UNKNOWN physical permission
+  ---
+  duration_ms: 71.19475
+  type: 'test'
+  ...
+# Subtest: N12 modified transformed coordinate or source/target hash invalidates aircraft assignment
+ok 12 - N12 modified transformed coordinate or source/target hash invalidates aircraft assignment
+  ---
+  duration_ms: 49.805375
+  type: 'test'
+  ...
+# Subtest: N13 legacy aircraft PMC source missing blocks assignment; known baseline load projection clears plan and locks, not storage
+ok 13 - N13 legacy aircraft PMC source missing blocks assignment; known baseline load projection clears plan and locks, not storage
+  ---
+  duration_ms: 21.115084
+  type: 'test'
+  ...
+# Subtest: N14 stale storage token refuses overwrite
+ok 14 - N14 stale storage token refuses overwrite
+  ---
+  duration_ms: 30.0475
+  type: 'test'
+  ...
+# Subtest: N15 missing assignment cannot be manually placed or optimized in locked invalid position
+ok 15 - N15 missing assignment cannot be manually placed or optimized in locked invalid position
+  ---
+  duration_ms: 21.069459
+  type: 'test'
+  ...
+# Subtest: N16 parent source scope, fingerprints, manifest and assignment survive aircraft snapshot
+ok 16 - N16 parent source scope, fingerprints, manifest and assignment survive aircraft snapshot
+  ---
+  duration_ms: 32.058208
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 518.081291

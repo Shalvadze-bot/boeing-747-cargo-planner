@@ -1,0 +1,48 @@
+{
+  "rows": [
+    {
+      "id": "SYN-A",
+      "quantity": 1,
+      "w": 850,
+      "l": 850,
+      "h": 2000,
+      "weight": 100,
+      "allowRotation": false
+    }
+  ],
+  "placements": [
+    {
+      "id": "SYN-A:1",
+      "rowId": "SYN-A",
+      "palletId": "P1",
+      "x": 85,
+      "y": 85,
+      "z": 0,
+      "w": 850,
+      "l": 850,
+      "h": 2000,
+      "face": "upright",
+      "rotated": false
+    }
+  ],
+  "unplaced": [],
+  "held": [],
+  "pallets": [
+    {
+      "id": "P1",
+      "mirrored": false
+    }
+  ],
+  "profileId": "a330f-curved-v36",
+  "profileRevision": 1,
+  "profileHash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56",
+  "engineId": "standard",
+  "engineVersion": "pmc-curved-v36-r1",
+  "mode": "standard",
+  "scenarioId": "synthetic-contract",
+  "target": {
+    "positionId": "ABR",
+    "palletId": "P1",
+    "rotation": 0
+  }
+}
