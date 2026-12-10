@@ -1,0 +1,264 @@
+{
+  "single": {
+    "sha256": "34283af68ffca46cdcc9b904b581d2bfb8a4edc1173bdb2230a3fd2b991532d6",
+    "requestedCount": 1,
+    "placedCount": 1,
+    "unplacedCount": 0,
+    "palletCount": 1,
+    "volumeM3": 1.445,
+    "knownWeightKg": 100,
+    "unknownWeightCount": 0,
+    "overhangCount": 0,
+    "verdict": "PASS",
+    "completeness": "COMPLETE",
+    "operational": "UNKNOWN",
+    "placements": [
+      {
+        "id": "F1:1",
+        "x": 8.5,
+        "y": 8.5,
+        "z": 0,
+        "w": 85,
+        "l": 85,
+        "h": 200,
+        "supportId": null,
+        "supportIds": []
+      }
+    ],
+    "roofMarginsMm": [
+      436
+    ]
+  },
+  "multilayer": {
+    "sha256": "18c0334758298bfd04cea3a13fc2f4b18ebf1c2afd75f908c78d324aa0ef09e6",
+    "requestedCount": 3,
+    "placedCount": 3,
+    "unplacedCount": 0,
+    "palletCount": 1,
+    "volumeM3": 7.83,
+    "knownWeightKg": 300,
+    "unknownWeightCount": 0,
+    "overhangCount": 0,
+    "verdict": "PASS",
+    "completeness": "COMPLETE",
+    "operational": "UNKNOWN",
+    "placements": [
+      {
+        "id": "S1:1",
+        "x": 8.5,
+        "y": 8.5,
+        "z": 0,
+        "w": 200,
+        "l": 290,
+        "h": 45,
+        "supportId": null,
+        "supportIds": []
+      },
+      {
+        "id": "S1:2",
+        "x": 8.5,
+        "y": 8.5,
+        "z": 45,
+        "w": 200,
+        "l": 290,
+        "h": 45,
+        "supportId": "S1:1",
+        "supportIds": [
+          "S1:1"
+        ]
+      },
+      {
+        "id": "S1:3",
+        "x": 8.5,
+        "y": 8.5,
+        "z": 90,
+        "w": 200,
+        "l": 290,
+        "h": 45,
+        "supportId": "S1:2",
+        "supportIds": [
+          "S1:2"
+        ]
+      }
+    ],
+    "roofMarginsMm": [
+      1174.9479999999996,
+      724.9479999999996,
+      274.94799999999964
+    ]
+  },
+  "partial": {
+    "sha256": "baef376032166c21fa7a6e02ef1bbc9ef597d8abdf46a54cd2235a25449ea5f6",
+    "requestedCount": 2,
+    "placedCount": 1,
+    "unplacedCount": 1,
+    "palletCount": 1,
+    "volumeM3": 2.61,
+    "knownWeightKg": 100,
+    "unknownWeightCount": 0,
+    "overhangCount": 0,
+    "verdict": "PASS",
+    "completeness": "PARTIAL",
+    "operational": "UNKNOWN",
+    "placements": [
+      {
+        "id": "U1:1",
+        "x": 8.5,
+        "y": 8.5,
+        "z": 0,
+        "w": 200,
+        "l": 290,
+        "h": 45,
+        "supportId": null,
+        "supportIds": []
+      }
+    ],
+    "roofMarginsMm": [
+      1174.9479999999996
+    ]
+  },
+  "long": {
+    "sha256": "e6e99a4e6e1e395153d5a96ccb04c0a36ab1f71994e593b76d4de8ee6296adbe",
+    "requestedCount": 2,
+    "placedCount": 2,
+    "palletCount": 1,
+    "physicalPmcCount": 1,
+    "positionCount": 3,
+    "knownWeightKg": 200,
+    "unknownWeightCount": 0,
+    "unplacedCount": 0,
+    "verdict": "UNKNOWN",
+    "completeness": "COMPLETE",
+    "operational": "UNKNOWN",
+    "placements": [
+      {
+        "id": "L1:1",
+        "x": 41.92,
+        "y": -41.25,
+        "z": 0,
+        "w": 80,
+        "l": 400,
+        "h": 60,
+        "supportId": null,
+        "supportIds": []
+      },
+      {
+        "id": "L1:2",
+        "x": 121.92,
+        "y": -41.25,
+        "z": 0,
+        "w": 80,
+        "l": 400,
+        "h": 60,
+        "supportId": null,
+        "supportIds": []
+      }
+    ],
+    "roofMarginsMm": [
+      null,
+      null
+    ]
+  },
+  "manualLong": {
+    "sha256": "a6b6ac417f119a19cba4bbd112ee1aabfc718d20cb163df1d9cdb637eae4c1b1",
+    "requestedCount": 2,
+    "placedCount": 2,
+    "palletCount": 1,
+    "physicalPmcCount": 1,
+    "positionCount": 3,
+    "knownWeightKg": 200,
+    "unknownWeightCount": 0,
+    "unplacedCount": 0,
+    "verdict": "UNKNOWN",
+    "completeness": "COMPLETE",
+    "operational": "UNKNOWN",
+    "placements": [
+      {
+        "id": "L1:1",
+        "x": 25,
+        "y": -41.25,
+        "z": 0,
+        "w": 80,
+        "l": 400,
+        "h": 60,
+        "supportId": null,
+        "supportIds": []
+      },
+      {
+        "id": "L1:2",
+        "x": 105,
+        "y": -41.25,
+        "z": 0,
+        "w": 80,
+        "l": 400,
+        "h": 60,
+        "supportId": null,
+        "supportIds": []
+      }
+    ],
+    "roofMarginsMm": [
+      null,
+      null
+    ]
+  },
+  "contour": {
+    "sha256": "30c7db25ade98704dac058b611de6e2a050d38dd13d3a1353e85b9e35febad1b",
+    "points": 500,
+    "profiles": [
+      {
+        "id": "a330f-curved-v36",
+        "revision": 1,
+        "hash": "0c5a5f6929c77da552ee7eac6f07becfa23322a9b242cbae931d8cfdac5e9f56"
+      },
+      {
+        "id": "legacy-zx11",
+        "revision": 1,
+        "hash": "4ab29071531459874a659b934ab2f7e43d85a5cf0898003ff764a309bbf465d2"
+      },
+      {
+        "id": "tc-mcz-a330-243f-sbs",
+        "revision": 1,
+        "hash": "b2718af834ec114a07682e73ae277cd180a8bd2f0ae5d8126e357ae14515c55d"
+      },
+      {
+        "id": "tc-mcz-a330-243f-sbs-conditional",
+        "revision": 1,
+        "hash": "302c61c52040d8b50bfeb7840f48cb30e0f90647372a3a8f8e940f959f4d21a0"
+      }
+    ]
+  },
+  "boundaryAndVerticalPolicy": {
+    "sha256": "3efeef0e5293c2784b12f59307548faee5778b2fce3c0076a48c19348f4741f4",
+    "statuses": [
+      "PASS",
+      "PASS",
+      "FAIL",
+      "FAIL",
+      "FAIL",
+      "PASS"
+    ]
+  },
+  "aircraft": {
+    "sha256": "fb9aba607c52dc69783bae64aa567de69ad465a3b553780ad0a15def68cb7af6",
+    "right": {
+      "M02": "PAL-01"
+    },
+    "rotated": {
+      "M01": "PAL-01"
+    },
+    "wrongSide": false,
+    "heldCount": 1
+  },
+  "history": {
+    "sha256": "90067fddc59e3f8b8e40ac18270790b5debaa56b4996990886914ac0e677a203",
+    "stale": "STALE"
+  },
+  "workbook": {
+    "sha256": "3e14d686da42937f4b78de02c5d4b36c6dabf6cc39e33488304dfe184d7834e7",
+    "sheets": [
+      "xl/worksheets/sheet1.xml",
+      "xl/worksheets/sheet2.xml",
+      "xl/worksheets/sheet3.xml"
+    ]
+  }
+}
