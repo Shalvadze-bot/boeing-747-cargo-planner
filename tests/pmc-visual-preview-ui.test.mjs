@@ -22,7 +22,7 @@ Object.defineProperty(document,'fullscreenEnabled',{configurable:true,value:true
 const root=createRoot(document.getElementById('root'));
 const button=(text,within=document)=>[...within.querySelectorAll('button')].find(n=>n.textContent.trim()===text);
 const click=async node=>act(async()=>{assert.ok(node);node.dispatchEvent(new dom.window.MouseEvent('click',{bubbles:true}));});
-test('visual-only dialog preserves saved weight, cargo, plan and locks through repeated use and Escape',async()=>{
+test('visual-only dialog preserves saved weight, cargo, plan and locks through repeated use and Escape',async(t)=>{
  try{
   const cargo=[...initialCargo,{id:'PAL-09',name:'PMC 01 · 1 parça',weight:120000,l:317.5,w:243.84,h:140,priority:1,pmc:{items:[{id:'box-1',l:100,w:80,h:140,x:8.5,y:8.5,z:0,color:'#ff0000'}]}}];
   const saved=JSON.stringify({cargo,plan:initialPlan,locked:['M07']});
@@ -69,11 +69,13 @@ test('visual-only dialog preserves saved weight, cargo, plan and locks through r
   assert.match(document.querySelector('.summary').textContent,/8.000/);
   assert.match(document.querySelector('.selected-cargo').textContent,/Bekliyor/);
   // A pending optimizer result must never enter the isolated preview dialog.
+  t.mock.timers.enable({apis:['setTimeout']});
   await click(button('Yerleşimi öner'));
   assert.equal(open().disabled,true);
   await click(open());
   assert.equal(document.querySelector('[aria-label="PMC görsel önizleme"]'),null);
-  await act(async()=>{await new Promise(resolve=>setTimeout(resolve,100));});
+  await act(async()=>{t.mock.timers.tick(40);});
+  t.mock.timers.reset();
   assert.ok(document.querySelector('[aria-label="Yerleşim önerisi"]'));
   await click(document.querySelector('[aria-label="Kapat"]'));
   assert.equal(localStorage.getItem('cargo-demo-a330-v1'),saved);
