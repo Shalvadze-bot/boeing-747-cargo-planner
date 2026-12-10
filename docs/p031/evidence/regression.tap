@@ -1,0 +1,1602 @@
+TAP version 13
+# Subtest: A330 schematic has a tapered fuselage, twin engines, forward left door and two lower holds
+ok 1 - A330 schematic has a tapered fuselage, twin engines, forward left door and two lower holds
+  ---
+  duration_ms: 23.089917
+  type: 'test'
+  ...
+# Subtest: selected lower deck is not concealed by the upper floor; separation shows both
+ok 2 - selected lower deck is not concealed by the upper floor; separation shows both
+  ---
+  duration_ms: 0.247958
+  type: 'test'
+  ...
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/aircraft-ui-91651.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/aircraft-ui-91651.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/aircraft-ui-91651.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/aircraft-ui-91651.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/aircraft-ui-91651.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Subtest: PMC opens by default; home controls, aircraft modes and round trips preserve both plans
+ok 3 - PMC opens by default; home controls, aircraft modes and round trips preserve both plans
+  ---
+  duration_ms: 685.990042
+  type: 'test'
+  ...
+# (node:91652) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: standard result remains deterministic; a gated strategy improves synthetic shipment
+ok 4 - standard result remains deterministic; a gated strategy improves synthetic shipment
+  ---
+  duration_ms: 30.589958
+  type: 'test'
+  ...
+# Subtest: invalid coordinates, wrong orientation, and missing identities are rejected
+ok 5 - invalid coordinates, wrong orientation, and missing identities are rejected
+  ---
+  duration_ms: 12.435334
+  type: 'test'
+  ...
+# Subtest: known max gross is enforced and long cargo manual anchors stay fixed
+ok 6 - known max gross is enforced and long cargo manual anchors stay fixed
+  ---
+  duration_ms: 7.543833
+  type: 'test'
+  ...
+# Subtest: missing key, unknown model, no edit permission, extra pilot members and unauthorized origins block API
+ok 7 - missing key, unknown model, no edit permission, extra pilot members and unauthorized origins block API
+  ---
+  duration_ms: 46.23725
+  type: 'test'
+  ...
+# Subtest: successful Responses call uses a strict function and stores real usage without manifest or key
+ok 8 - successful Responses call uses a strict function and stores real usage without manifest or key
+  ---
+  duration_ms: 10.617208
+  type: 'test'
+  ...
+# Subtest: provider errors and invalid output use bounded, safe responses and never include provider content
+ok 9 - provider errors and invalid output use bounded, safe responses and never include provider content
+  ---
+  duration_ms: 7.495583
+  type: 'test'
+  ...
+# Subtest: cancellation and timeout abort the provider and conservatively retain their reservation
+ok 10 - cancellation and timeout abort the provider and conservatively retain their reservation
+  ---
+  duration_ms: 1003.050667
+  type: 'test'
+  ...
+# Subtest: concurrent test-budget reservations cannot overspend across the two allowed users
+ok 11 - concurrent test-budget reservations cannot overspend across the two allowed users
+  ---
+  duration_ms: 3.451834
+  type: 'test'
+  ...
+# Subtest: duplicate attempts, invalid sequence, and rate limits are enforced before provider usage
+ok 12 - duplicate attempts, invalid sequence, and rate limits are enforced before provider usage
+  ---
+  duration_ms: 17.762541
+  type: 'test'
+  ...
+# Subtest: mock mode is loopback preview only and never contacts OpenAI
+ok 13 - mock mode is loopback preview only and never contacts OpenAI
+  ---
+  duration_ms: 2.703
+  type: 'test'
+  ...
+# (node:91653) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: chat checks existing project permission and origin before contacting OpenAI
+ok 14 - chat checks existing project permission and origin before contacting OpenAI
+  ---
+  duration_ms: 46.648583
+  type: 'test'
+  ...
+# Subtest: chat forwards text across fragmented SSE, emits only allowlisted cards and settles shared ledger
+ok 15 - chat forwards text across fragmented SSE, emits only allowlisted cards and settles shared ledger
+  ---
+  duration_ms: 9.45775
+  type: 'test'
+  ...
+# Subtest: untrusted model actions and shared budget reject plan writes or additional calls
+ok 16 - untrusted model actions and shared budget reject plan writes or additional calls
+  ---
+  duration_ms: 3.659792
+  type: 'test'
+  ...
+# Subtest: cancelling the chat stream aborts the provider and retains reserved cost with missing usage
+ok 17 - cancelling the chat stream aborts the provider and retains reserved cost with missing usage
+  ---
+  duration_ms: 6.652834
+  type: 'test'
+  ...
+# Subtest: quoted CSV and Excel-shaped tables preserve explicit dimensions and per-piece weights
+ok 18 - quoted CSV and Excel-shaped tables preserve explicit dimensions and per-piece weights
+  ---
+  duration_ms: 1.482792
+  type: 'test'
+  ...
+# Subtest: a selected PMC can be repacked without changing cargo identity or positions elsewhere
+ok 19 - a selected PMC can be repacked without changing cargo identity or positions elsewhere
+  ---
+  duration_ms: 16.265416
+  type: 'test'
+  ...
+# Subtest: explicit dimensions and quantity; order is never silently assumed
+ok 20 - explicit dimensions and quantity; order is never silently assumed
+  ---
+  duration_ms: 2.362708
+  type: 'test'
+  ...
+# Subtest: missing quantity and unit remain incomplete
+ok 21 - missing quantity and unit remain incomplete
+  ---
+  duration_ms: 0.178084
+  type: 'test'
+  ...
+# Subtest: multiple lines, decimal commas, explicit units and conversions
+ok 22 - multiple lines, decimal commas, explicit units and conversions
+  ---
+  duration_ms: 0.283292
+  type: 'test'
+  ...
+# Subtest: all dimension permutations
+ok 23 - all dimension permutations
+  ---
+  duration_ms: 0.215
+  type: 'test'
+  ...
+# Subtest: conflicting units and duplicate quantities are not guessed
+ok 24 - conflicting units and duplicate quantities are not guessed
+  ---
+  duration_ms: 0.124958
+  type: 'test'
+  ...
+# Subtest: multiple triplets on a line do not inherit one quantity
+ok 25 - multiple triplets on a line do not inherit one quantity
+  ---
+  duration_ms: 0.098625
+  type: 'test'
+  ...
+# Subtest: invalid values rejected
+ok 26 - invalid values rejected
+  ---
+  duration_ms: 0.132625
+  type: 'test'
+  ...
+# Subtest: negative dimensions are not turned positive
+ok 27 - negative dimensions are not turned positive
+  ---
+  duration_ms: 0.048125
+  type: 'test'
+  ...
+# Subtest: parser bounds and malformed text
+ok 28 - parser bounds and malformed text
+  ---
+  duration_ms: 0.45
+  type: 'test'
+  ...
+# Subtest: file bounds and formats
+ok 29 - file bounds and formats
+  ---
+  duration_ms: 0.445958
+  type: 'test'
+  ...
+# Subtest: unrelated instructions are inert text, not actionable commands
+ok 30 - unrelated instructions are inert text, not actionable commands
+  ---
+  duration_ms: 0.127583
+  type: 'test'
+  ...
+# Subtest: explicit English table with column units and editable order
+ok 31 - explicit English table with column units and editable order
+  ---
+  duration_ms: 0.203292
+  type: 'test'
+  ...
+# Subtest: Turkish reordered columns preserve document order for explicit review
+ok 32 - Turkish reordered columns preserve document order for explicit review
+  ---
+  duration_ms: 0.3645
+  type: 'test'
+  ...
+# Subtest: whitespace tables accepted only with exact recognized headers
+ok 33 - whitespace tables accepted only with exact recognized headers
+  ---
+  duration_ms: 0.085792
+  type: 'test'
+  ...
+# Subtest: table unknown units and absent quantity stay incomplete
+ok 34 - table unknown units and absent quantity stay incomplete
+  ---
+  duration_ms: 0.072875
+  type: 'test'
+  ...
+# Subtest: tables reject incompatible columns, terminate at prose, and never duplicate triplets
+ok 35 - tables reject incompatible columns, terminate at prose, and never duplicate triplets
+  ---
+  duration_ms: 0.057833
+  type: 'test'
+  ...
+# Subtest: uppercase English and Turkish headers stay recognized
+ok 36 - uppercase English and Turkish headers stay recognized
+  ---
+  duration_ms: 0.066958
+  type: 'test'
+  ...
+# Subtest: PDF.js loading-task cleanup preserves successful extraction and original errors
+ok 37 - PDF.js loading-task cleanup preserves successful extraction and original errors
+  ---
+  duration_ms: 2.0055
+  type: 'test'
+  ...
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/demo-tabs-91655.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/demo-tabs-91655.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Subtest: two mounted workspaces cannot overwrite newer custom records even if storage events are missed
+ok 38 - two mounted workspaces cannot overwrite newer custom records even if storage events are missed
+  ---
+  duration_ms: 509.443333
+  type: 'test'
+  ...
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/demo-recovery-ui-91656.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/demo-recovery-ui-91656.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/demo-recovery-ui-91656.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/demo-recovery-ui-91656.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/demo-recovery-ui-91656.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/demo-recovery-ui-91656.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/demo-recovery-ui-91656.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Subtest: confirm/cancel, recoverable demo deletion, undo, reload and large inventories preserve custom cargo
+ok 39 - confirm/cancel, recoverable demo deletion, undo, reload and large inventories preserve custom cargo
+  ---
+  duration_ms: 847.199291
+  type: 'test'
+  ...
+# Subtest: only exact unchanged starter demos are candidates; ids and modified records alone are not
+ok 40 - only exact unchanged starter demos are candidates; ids and modified records alone are not
+  ---
+  duration_ms: 9.745333
+  type: 'test'
+  ...
+# Subtest: verified backup is written before deleting and never changes the custom PMC or its weight
+ok 41 - verified backup is written before deleting and never changes the custom PMC or its weight
+  ---
+  duration_ms: 0.664667
+  type: 'test'
+  ...
+# Subtest: backup failures or readback mismatch block deletion; plan-write failure retains the backup
+ok 42 - backup failures or readback mismatch block deletion; plan-write failure retains the backup
+  ---
+  duration_ms: 0.608667
+  type: 'test'
+  ...
+# Subtest: undo restores demos but preserves newer custom records, occupied positions and locks
+ok 43 - undo restores demos but preserves newer custom records, occupied positions and locks
+  ---
+  duration_ms: 0.557709
+  type: 'test'
+  ...
+# Subtest: undo never replaces a new record that reuses a deleted id
+ok 44 - undo never replaces a new record that reuses a deleted id
+  ---
+  duration_ms: 0.262625
+  type: 'test'
+  ...
+# Subtest: stale tabs and corrupt recovery data fail closed without overwriting saved data
+ok 45 - stale tabs and corrupt recovery data fail closed without overwriting saved data
+  ---
+  duration_ms: 0.174584
+  type: 'test'
+  ...
+# Subtest: inventory may hold more than thirty custom records; demo cleanup imposes no occupancy limit
+ok 46 - inventory may hold more than thirty custom records; demo cleanup imposes no occupancy limit
+  ---
+  duration_ms: 0.516875
+  type: 'test'
+  ...
+# Subtest: an all-demo inventory may become empty and is recoverable
+ok 47 - an all-demo inventory may become empty and is recoverable
+  ---
+  duration_ms: 0.253708
+  type: 'test'
+  ...
+# Subtest: colliding ids protect every record with that id, including an unchanged-looking demo
+ok 48 - colliding ids protect every record with that id, including an unchanged-looking demo
+  ---
+  duration_ms: 0.325125
+  type: 'test'
+  ...
+# Subtest: guarded ordinary autosave cannot overwrite newer data from another tab
+ok 49 - guarded ordinary autosave cannot overwrite newer data from another tab
+  ---
+  duration_ms: 0.377542
+  type: 'test'
+  ...
+# Subtest: a change during backup verification is checked again before deleting the saved plan
+ok 50 - a change during backup verification is checked again before deleting the saved plan
+  ---
+  duration_ms: 0.228333
+  type: 'test'
+  ...
+# Subtest: undo rechecks current data after reading recovery, before writing any restored plan
+ok 51 - undo rechecks current data after reading recovery, before writing any restored plan
+  ---
+  duration_ms: 0.21325
+  type: 'test'
+  ...
+# Subtest: aircraft write transactions use one exclusive cross-tab lock and fail closed without it
+ok 52 - aircraft write transactions use one exclusive cross-tab lock and fail closed without it
+  ---
+  duration_ms: 66.441166
+  type: 'test'
+  ...
+# Subtest: A330 migrates legacy cargo without converting Boeing slot or lock IDs
+ok 53 - A330 migrates legacy cargo without converting Boeing slot or lock IDs
+  ---
+  duration_ms: 0.550167
+  type: 'test'
+  ...
+# Subtest: rejects overweight and occupied placement without mutating plan
+ok 54 - rejects overweight and occupied placement without mutating plan
+  ---
+  duration_ms: 1.561083
+  type: 'test'
+  ...
+# Subtest: moving an existing cargo creates exactly one assignment
+ok 55 - moving an existing cargo creates exactly one assignment
+  ---
+  duration_ms: 0.592667
+  type: 'test'
+  ...
+# Subtest: rejects oversize lower deck and permits a compatible small cargo
+ok 56 - rejects oversize lower deck and permits a compatible small cargo
+  ---
+  duration_ms: 0.52
+  type: 'test'
+  ...
+# Subtest: optimizer preserves locks, rejects incompatible pallet, and meets all demo constraints
+ok 57 - optimizer preserves locks, rejects incompatible pallet, and meets all demo constraints
+  ---
+  duration_ms: 263.173958
+  type: 'test'
+  ...
+# Subtest: total and zone constraints are enforced for dense plans
+ok 58 - total and zone constraints are enforced for dense plans
+  ---
+  duration_ms: 0.520791
+  type: 'test'
+  ...
+# Subtest: optimizer returns constraint-valid plans across different manifests
+ok 59 - optimizer returns constraint-valid plans across different manifests
+  ---
+  duration_ms: 1762.090875
+  type: 'test'
+  ...
+# Subtest: A330 PMC layout has Airbus main-deck position labels and centerline aft holds
+ok 60 - A330 PMC layout has Airbus main-deck position labels and centerline aft holds
+  ---
+  duration_ms: 0.764083
+  type: 'test'
+  ...
+# Subtest: aircraft home, list navigation, save in place and first list creation
+ok 61 - aircraft home, list navigation, save in place and first list creation
+  ---
+  duration_ms: 2212.801208
+  type: 'test'
+  ...
+# Subtest: versioned immutable profiles preserve sources, conflicts and unknowns
+ok 62 - versioned immutable profiles preserve sources, conflicts and unknowns
+  ---
+  duration_ms: 1.755709
+  type: 'test'
+  ...
+# Subtest: 22 positions preserve each gross source value and transverse direction
+ok 63 - 22 positions preserve each gross source value and transverse direction
+  ---
+  duration_ms: 0.346209
+  type: 'test'
+  ...
+# Subtest: 85 mm boundaries are inclusive at every height
+ok 64 - 85 mm boundaries are inclusive at every height
+  ---
+  duration_ms: 0.363708
+  type: 'test'
+  ...
+# Subtest: explicit transformations, mirrored SBS, and no second mirroring
+ok 65 - explicit transformations, mirrored SBS, and no second mirroring
+  ---
+  duration_ms: 0.354042
+  type: 'test'
+  ...
+# Subtest: an interval evaluates crossed steps and interior linear joints
+ok 66 - an interval evaluates crossed steps and interior linear joints
+  ---
+  duration_ms: 0.253459
+  type: 'test'
+  ...
+# Subtest: boundaries permit face contact and support unions use area once
+ok 67 - boundaries permit face contact and support unions use area once
+  ---
+  duration_ms: 0.81075
+  type: 'test'
+  ...
+# Subtest: default geometry is the v36 curve, never TC-MCZ or the historical trapezoid
+ok 68 - default geometry is the v36 curve, never TC-MCZ or the historical trapezoid
+  ---
+  duration_ms: 0.083834
+  type: 'test'
+  ...
+# Subtest: the standard mode still stacks a supported load on the same PMC
+ok 69 - the standard mode still stacks a supported load on the same PMC
+  ---
+  duration_ms: 1.939625
+  type: 'test'
+  ...
+# Subtest: TC-MCZ keeps unknown real contours, forbids edge intrusion, and limits conditional calculations to SBS
+ok 70 - TC-MCZ keeps unknown real contours, forbids edge intrusion, and limits conditional calculations to SBS
+  ---
+  duration_ms: 0.615208
+  type: 'test'
+  ...
+# Subtest: P03-T01 Dört kenarda tam temas
+ok 71 - P03-T01 Dört kenarda tam temas
+  ---
+  duration_ms: 5.75825
+  type: 'test'
+  ...
+# Subtest: P03-T02 Konturda +0,62 mm boşluk
+ok 72 - P03-T02 Konturda +0,62 mm boşluk
+  ---
+  duration_ms: 0.5575
+  type: 'test'
+  ...
+# Subtest: P03-T03 Konturda −0,38 mm ihlal
+ok 73 - P03-T03 Konturda −0,38 mm ihlal
+  ---
+  duration_ms: 0.482625
+  type: 'test'
+  ...
+# Subtest: P03-T04 Sağ konumda doğru yön
+ok 74 - P03-T04 Sağ konumda doğru yön
+  ---
+  duration_ms: 1.490583
+  type: 'test'
+  ...
+# Subtest: P03-T05 Aynı paletin sola aktarımı
+ok 75 - P03-T05 Aynı paletin sola aktarımı
+  ---
+  duration_ms: 0.650291
+  type: 'test'
+  ...
+# Subtest: P03-T06 Sola aktarımda varsayımsal 180° dönüş
+ok 76 - P03-T06 Sola aktarımda varsayımsal 180° dönüş
+  ---
+  duration_ms: 0.69175
+  type: 'test'
+  ...
+# Subtest: P03-T07 RR konumunda çelişen tavan ölçüleri
+ok 77 - P03-T07 RR konumunda çelişen tavan ölçüleri
+  ---
+  duration_ms: 0.305708
+  type: 'test'
+  ...
+# Subtest: P03-T08 1 mm kenar ihlali
+ok 78 - P03-T08 1 mm kenar ihlali
+  ---
+  duration_ms: 0.268833
+  type: 'test'
+  ...
+# Subtest: P03-T09 Üst katta 1 mm kenar ihlali
+ok 79 - P03-T09 Üst katta 1 mm kenar ihlali
+  ---
+  duration_ms: 1.606875
+  type: 'test'
+  ...
+# Subtest: P03-T10 İki kutu arasında yüzey teması
+ok 80 - P03-T10 İki kutu arasında yüzey teması
+  ---
+  duration_ms: 1.56275
+  type: 'test'
+  ...
+# Subtest: P03-T11 Hacimsel çakışma
+ok 81 - P03-T11 Hacimsel çakışma
+  ---
+  duration_ms: 0.427167
+  type: 'test'
+  ...
+# Subtest: P03-T12 Desteksiz yükseltilmiş kutu
+ok 82 - P03-T12 Desteksiz yükseltilmiş kutu
+  ---
+  duration_ms: 0.253084
+  type: 'test'
+  ...
+# Subtest: P03-T13 İkinci katın tam desteği
+ok 83 - P03-T13 İkinci katın tam desteği
+  ---
+  duration_ms: 0.657417
+  type: 'test'
+  ...
+# Subtest: P03-T14 Üçüncü katın tam desteği
+ok 84 - P03-T14 Üçüncü katın tam desteği
+  ---
+  duration_ms: 1.105625
+  type: 'test'
+  ...
+# Subtest: P03-T15 Yan yana iki desteğin birleşimi
+ok 85 - P03-T15 Yan yana iki desteğin birleşimi
+  ---
+  duration_ms: 1.109708
+  type: 'test'
+  ...
+# Subtest: P03-T16 Destekler arasında 10 mm boşluk
+ok 86 - P03-T16 Destekler arasında 10 mm boşluk
+  ---
+  duration_ms: 0.819042
+  type: 'test'
+  ...
+# Subtest: P03-T17 Örtüşen destek yüzeylerinin birleşimi
+ok 87 - P03-T17 Örtüşen destek yüzeylerinin birleşimi
+  ---
+  duration_ms: 0.822416
+  type: 'test'
+  ...
+# Subtest: P03-T18 İstiflemeye kapalı alt kutu
+ok 88 - P03-T18 İstiflemeye kapalı alt kutu
+  ---
+  duration_ms: 0.628334
+  type: 'test'
+  ...
+# Subtest: P03-T19 Alt kutunun istif izni bilinmiyor
+ok 89 - P03-T19 Alt kutunun istif izni bilinmiyor
+  ---
+  duration_ms: 0.624667
+  type: 'test'
+  ...
+# Subtest: P03-T20 İzinsiz yatay dönüş
+ok 90 - P03-T20 İzinsiz yatay dönüş
+  ---
+  duration_ms: 0.770375
+  type: 'test'
+  ...
+# Subtest: P03-T21 İzinsiz yan yatırma
+ok 91 - P03-T21 İzinsiz yan yatırma
+  ---
+  duration_ms: 0.54175
+  type: 'test'
+  ...
+# Subtest: P03-T22 Kutu ölçüsünün değiştirilmesi
+ok 92 - P03-T22 Kutu ölçüsünün değiştirilmesi
+  ---
+  duration_ms: 0.568167
+  type: 'test'
+  ...
+# Subtest: P03-T23 Yinelenen fiziksel parça kimliği
+ok 93 - P03-T23 Yinelenen fiziksel parça kimliği
+  ---
+  duration_ms: 0.572458
+  type: 'test'
+  ...
+# Subtest: P03-T24 Hesaba katılmayan parça
+ok 94 - P03-T24 Hesaba katılmayan parça
+  ---
+  duration_ms: 0.488833
+  type: 'test'
+  ...
+# Subtest: P03-T25 Açıkça yerleştirilmemiş parça
+ok 95 - P03-T25 Açıkça yerleştirilmemiş parça
+  ---
+  duration_ms: 0.533
+  type: 'test'
+  ...
+# Subtest: P03-T26 Boş plan
+ok 96 - P03-T26 Boş plan
+  ---
+  duration_ms: 0.444334
+  type: 'test'
+  ...
+# Subtest: P03-T27 Sonlu olmayan ve geçersiz sayılar
+ok 97 - P03-T27 Sonlu olmayan ve geçersiz sayılar
+  ---
+  duration_ms: 3.305167
+  type: 'test'
+  ...
+# Subtest: P03-T28 İç kırılma noktasında alçalan tavan
+ok 98 - P03-T28 İç kırılma noktasında alçalan tavan
+  ---
+  duration_ms: 0.510833
+  type: 'test'
+  ...
+# Subtest: P03-T29 Kademeli tavanda tam sınır teması
+ok 99 - P03-T29 Kademeli tavanda tam sınır teması
+  ---
+  duration_ms: 0.4915
+  type: 'test'
+  ...
+# Subtest: P03-T30 18 SBS konumunda yön eşlemesi
+ok 100 - P03-T30 18 SBS konumunda yön eşlemesi
+  ---
+  duration_ms: 10.109833
+  type: 'test'
+  ...
+# Subtest: P03-T31 İki kez 180° döndürme
+ok 101 - P03-T31 İki kez 180° döndürme
+  ---
+  duration_ms: 0.531709
+  type: 'test'
+  ...
+# Subtest: P03-T32 Bilinmeyen palet döndürme izni
+ok 102 - P03-T32 Bilinmeyen palet döndürme izni
+  ---
+  duration_ms: 1.101375
+  type: 'test'
+  ...
+# Subtest: P03-T33 Profil içeriği ile kayıtlı imza uyuşmuyor
+ok 103 - P03-T33 Profil içeriği ile kayıtlı imza uyuşmuyor
+  ---
+  duration_ms: 0.292958
+  type: 'test'
+  ...
+# Subtest: P03-T34 Kargo değiştiğinde eskiyen rapor
+ok 104 - P03-T34 Kargo değiştiğinde eskiyen rapor
+  ---
+  duration_ms: 1.708541
+  type: 'test'
+  ...
+# Subtest: P03-T35 Geçmiş planda tanımsız profil
+ok 105 - P03-T35 Geçmiş planda tanımsız profil
+  ---
+  duration_ms: 0.972916
+  type: 'test'
+  ...
+# Subtest: P03-T36 mm ve cm gidiş dönüşü
+ok 106 - P03-T36 mm ve cm gidiş dönüşü
+  ---
+  duration_ms: 0.454958
+  type: 'test'
+  ...
+# Subtest: P03-T37 Fiziksel referans düzlemi bilinmiyor
+ok 107 - P03-T37 Fiziksel referans düzlemi bilinmiyor
+  ---
+  duration_ms: 0.493417
+  type: 'test'
+  ...
+# Subtest: P03-T38 Uzun yükün uçak konumuna aktarımı
+ok 108 - P03-T38 Uzun yükün uçak konumuna aktarımı
+  ---
+  duration_ms: 0.421042
+  type: 'test'
+  ...
+# Subtest: P03-T39 30 mm düşey tampon devre dışı
+ok 109 - P03-T39 30 mm düşey tampon devre dışı
+  ---
+  duration_ms: 0.619875
+  type: 'test'
+  ...
+# Subtest: P03-T40 Operasyonel onay sınırı
+ok 110 - P03-T40 Operasyonel onay sınırı
+  ---
+  duration_ms: 1.389625
+  type: 'test'
+  ...
+# Subtest: standard Site engine writes a fresh profile copy and validates two physical pallets in local millimetres
+ok 111 - standard Site engine writes a fresh profile copy and validates two physical pallets in local millimetres
+  ---
+  duration_ms: 8.184459
+  type: 'test'
+  ...
+# Subtest: a yaw performed with omitted original permission stays UNKNOWN despite engine defaults
+ok 112 - a yaw performed with omitted original permission stays UNKNOWN despite engine defaults
+  ---
+  duration_ms: 1.053333
+  type: 'test'
+  ...
+# Subtest: a physically changed width fails the independent manifest check even if producer marks it valid
+ok 113 - a physically changed width fails the independent manifest check even if producer marks it valid
+  ---
+  duration_ms: 1.167834
+  type: 'test'
+  ...
+# Subtest: unversioned and incompatible history cannot acquire a valid profile during restore
+ok 114 - unversioned and incompatible history cannot acquire a valid profile during restore
+  ---
+  duration_ms: 0.877667
+  type: 'test'
+  ...
+# Subtest: actual experimental Long Cargo result remains explicitly outside aircraft transfer
+ok 115 - actual experimental Long Cargo result remains explicitly outside aircraft transfer
+  ---
+  duration_ms: 5.187125
+  type: 'test'
+  ...
+# Subtest: ORIENT-01 recomputes right / wrong left / hypothetically rotated left from the same sealed 85 cm carton
+ok 116 - ORIENT-01 recomputes right / wrong left / hypothetically rotated left from the same sealed 85 cm carton
+  ---
+  duration_ms: 3.256459
+  type: 'test'
+  ...
+# Subtest: P03.1-T01 standard worker cannot accept a known edge violation despite producer output
+ok 117 - P03.1-T01 standard worker cannot accept a known edge violation despite producer output
+  ---
+  duration_ms: 9.983875
+  type: 'test'
+  ...
+# Subtest: P03.1-T02 actual AI worker rejects an invalid baseline alternative
+ok 118 - P03.1-T02 actual AI worker rejects an invalid baseline alternative
+  ---
+  duration_ms: 15.766667
+  type: 'test'
+  ...
+# Subtest: P03.1-T04 actual automatic import blocks the wrong side
+ok 119 - P03.1-T04 actual automatic import blocks the wrong side
+  ---
+  duration_ms: 55.626792
+  type: 'test'
+  ...
+# Subtest: P03.1-T05 actual manual assignment blocks the wrong side
+ok 120 - P03.1-T05 actual manual assignment blocks the wrong side
+  ---
+  duration_ms: 26.685833
+  type: 'test'
+  ...
+# Subtest: P03.1-T06 explicit simulated rotation is recorded and source stays immutable
+ok 121 - P03.1-T06 explicit simulated rotation is recorded and source stays immutable
+  ---
+  duration_ms: 39.046625
+  type: 'test'
+  ...
+# Subtest: P03.1-T07 unknown and prohibited rotation cannot be accepted
+ok 122 - P03.1-T07 unknown and prohibited rotation cannot be accepted
+  ---
+  duration_ms: 26.582334
+  type: 'test'
+  ...
+# Subtest: P03.1-T08 no permitted open position leaves PMC waiting
+ok 123 - P03.1-T08 no permitted open position leaves PMC waiting
+  ---
+  duration_ms: 26.367208
+  type: 'test'
+  ...
+# Subtest: P03.1-T09 actual aircraft optimizer cannot bypass target validation
+ok 124 - P03.1-T09 actual aircraft optimizer cannot bypass target validation
+  ---
+  duration_ms: 64.658958
+  type: 'test'
+  ...
+# Subtest: P03.1-T10 renderer uses the recorded transformed coordinates at one scene scale
+ok 125 - P03.1-T10 renderer uses the recorded transformed coordinates at one scene scale
+  ---
+  duration_ms: 39.250625
+  type: 'test'
+  ...
+# Subtest: P03.1-T11 missing owner membership is FAIL
+ok 126 - P03.1-T11 missing owner membership is FAIL
+  ---
+  duration_ms: 0.811333
+  type: 'test'
+  ...
+# Subtest: P03.1-T12 duplicate membership is FAIL
+ok 127 - P03.1-T12 duplicate membership is FAIL
+  ---
+  duration_ms: 0.479167
+  type: 'test'
+  ...
+# Subtest: P03.1-T13 contradictory representations are FAIL
+ok 128 - P03.1-T13 contradictory representations are FAIL
+  ---
+  duration_ms: 0.334417
+  type: 'test'
+  ...
+# Subtest: P03.1-T14 historical profile cannot be silently upgraded
+ok 129 - P03.1-T14 historical profile cannot be silently upgraded
+  ---
+  duration_ms: 2.375208
+  type: 'test'
+  ...
+# Subtest: P03.1-T15 stale accepted export is blocked
+ok 130 - P03.1-T15 stale accepted export is blocked
+  ---
+  duration_ms: 7.594625
+  type: 'test'
+  ...
+# Subtest: P03.1-T16 invalid export carries a diagnostic classification
+ok 131 - P03.1-T16 invalid export carries a diagnostic classification
+  ---
+  duration_ms: 25.489167
+  type: 'test'
+  ...
+# Subtest: P03.1-T19 rear and lower targets remain UNKNOWN
+ok 132 - P03.1-T19 rear and lower targets remain UNKNOWN
+  ---
+  duration_ms: 42.902833
+  type: 'test'
+  ...
+# Subtest: P03.1-T20 automatic import preserves locked existing positions
+ok 133 - P03.1-T20 automatic import preserves locked existing positions
+  ---
+  duration_ms: 50.187375
+  type: 'test'
+  ...
+# Subtest: P03.1-T21 Long Cargo known collision remains FAIL
+ok 134 - P03.1-T21 Long Cargo known collision remains FAIL
+  ---
+  duration_ms: 1.636
+  type: 'test'
+  ...
+# Subtest: P03.1-T22 standard adjacent occupancy is FAIL
+ok 135 - P03.1-T22 standard adjacent occupancy is FAIL
+  ---
+  duration_ms: 0.479333
+  type: 'test'
+  ...
+# Subtest: P03.1-T23 geometry completeness and operational status remain separate
+ok 136 - P03.1-T23 geometry completeness and operational status remain separate
+  ---
+  duration_ms: 0.985
+  type: 'test'
+  ...
+# Subtest: P03.1-T24 local PASS cannot hide target FAIL
+ok 137 - P03.1-T24 local PASS cannot hide target FAIL
+  ---
+  duration_ms: 0.782875
+  type: 'test'
+  ...
+# Subtest: P03.1-T18 affected cargo ID selects the actual package; owner requested panel stays collapsed
+ok 138 - P03.1-T18 affected cargo ID selects the actual package; owner requested panel stays collapsed
+  ---
+  duration_ms: 257.743875
+  type: 'test'
+  ...
+# Subtest: P03.1-T03 actual planner AI apply rejects invalid coordinates and preserves the visible accepted plan
+ok 139 - P03.1-T03 actual planner AI apply rejects invalid coordinates and preserves the visible accepted plan
+  ---
+  duration_ms: 127.877083
+  type: 'test'
+  ...
+# Subtest: Pages serves built JavaScript and assets beneath the repository path
+ok 140 - Pages serves built JavaScript and assets beneath the repository path
+  ---
+  duration_ms: 12.462917
+  type: 'test'
+  ...
+# Subtest: Plan A/B/C are distinct, valid, ordered by objective and never padded
+ok 141 - Plan A/B/C are distinct, valid, ordered by objective and never padded
+  ---
+  duration_ms: 41.558875
+  type: 'test'
+  ...
+# Subtest: a PMC history snapshot round-trips exact geometry and user anchors
+ok 142 - a PMC history snapshot round-trips exact geometry and user anchors
+  ---
+  duration_ms: 16.45425
+  type: 'test'
+  ...
+# Subtest: aircraft history preserves positions, locks and selection
+ok 143 - aircraft history preserves positions, locks and selection
+  ---
+  duration_ms: 0.384459
+  type: 'test'
+  ...
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/pmc-aircraft-ui-91671.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Subtest: PMC import confirmation, cancellation, duplicate rejection and saved-plan reload
+ok 144 - PMC import confirmation, cancellation, duplicate rejection and saved-plan reload
+  ---
+  duration_ms: 1233.681792
+  type: 'test'
+  ...
+# Subtest: import appends actual geometry without overwriting existing cargo, positions or locks
+ok 145 - import appends actual geometry without overwriting existing cargo, positions or locks
+  ---
+  duration_ms: 228.878042
+  type: 'test'
+  ...
+# Subtest: weights are explicit; unknown weights are not silently counted as zero
+ok 146 - weights are explicit; unknown weights are not silently counted as zero
+  ---
+  duration_ms: 47.488958
+  type: 'test'
+  ...
+# Subtest: overhang is blocked instead of disconnected or double-counted
+ok 147 - overhang is blocked instead of disconnected or double-counted
+  ---
+  duration_ms: 0.264167
+  type: 'test'
+  ...
+# Subtest: unplaceable weight stays in list and no original plan is lost
+ok 148 - unplaceable weight stays in list and no original plan is lost
+  ---
+  duration_ms: 142.490292
+  type: 'test'
+  ...
+# Subtest: 3D uses local pallet coordinates, original colors and one uniform scale
+ok 149 - 3D uses local pallet coordinates, original colors and one uniform scale
+  ---
+  duration_ms: 130.3005
+  type: 'test'
+  ...
+# Subtest: marked flat-top and low-edge dimensions use current curved contour values in both units
+ok 150 - marked flat-top and low-edge dimensions use current curved contour values in both units
+  ---
+  duration_ms: 181.648167
+  type: 'test'
+  ...
+# Subtest: measurement toggle hides long-cargo overhang dimensions without altering geometry or other labels
+ok 151 - measurement toggle hides long-cargo overhang dimensions without altering geometry or other labels
+  ---
+  duration_ms: 131.192334
+  type: 'test'
+  ...
+# Subtest: physical dimensions, margins and explicit reference geometry
+ok 152 - physical dimensions, margins and explicit reference geometry
+  ---
+  duration_ms: 0.789584
+  type: 'test'
+  ...
+# Subtest: sample packs deterministically without mutation; source is explicitly unverified
+ok 153 - sample packs deterministically without mutation; source is explicitly unverified
+  ---
+  duration_ms: 51.533583
+  type: 'test'
+  ...
+# Subtest: empty plan and invalid inputs are safe
+ok 154 - empty plan and invalid inputs are safe
+  ---
+  duration_ms: 0.373333
+  type: 'test'
+  ...
+# Subtest: both x top corners must fit, including mirrored direction
+ok 155 - both x top corners must fit, including mirrored direction
+  ---
+  duration_ms: 0.319875
+  type: 'test'
+  ...
+# Subtest: yaw rotation allowed; height never rotated
+ok 156 - yaw rotation allowed; height never rotated
+  ---
+  duration_ms: 0.223042
+  type: 'test'
+  ...
+# Subtest: stacking honors stackable and multi-pallet boundaries
+ok 157 - stacking honors stackable and multi-pallet boundaries
+  ---
+  duration_ms: 0.616209
+  type: 'test'
+  ...
+# Subtest: optional upper overhang requires supplied limits and allocated neighbor
+ok 158 - optional upper overhang requires supplied limits and allocated neighbor
+  ---
+  duration_ms: 1.92075
+  type: 'test'
+  ...
+# Subtest: no floor bridge, no overhang that stops in gap, no nonstackable support
+ok 159 - no floor bridge, no overhang that stops in gap, no nonstackable support
+  ---
+  duration_ms: 2.535167
+  type: 'test'
+  ...
+# Subtest: weight accounting distinguishes unknowns and kilograms
+ok 160 - weight accounting distinguishes unknowns and kilograms
+  ---
+  duration_ms: 0.44225
+  type: 'test'
+  ...
+# Subtest: mixed 200-piece plans remain collision-free in both directions
+ok 161 - mixed 200-piece plans remain collision-free in both directions
+  ---
+  duration_ms: 2740.85625
+  type: 'test'
+  ...
+# Subtest: coplanar support covers seams across width, length and four cartons
+ok 162 - coplanar support covers seams across width, length and four cartons
+  ---
+  duration_ms: 0.252625
+  type: 'test'
+  ...
+# Subtest: shared support rejects gaps, uneven tops, nonstackable faces and partial edge contact
+ok 163 - shared support rejects gaps, uneven tops, nonstackable faces and partial edge contact
+  ---
+  duration_ms: 0.121208
+  type: 'test'
+  ...
+# Subtest: orange sample cartons compact across adjacent bases without unsupported gaps
+ok 164 - orange sample cartons compact across adjacent bases without unsupported gaps
+  ---
+  duration_ms: 14.450625
+  type: 'test'
+  ...
+# Subtest: a wide carton bridges adjacent supported bases but never a nonstackable face
+ok 165 - a wide carton bridges adjacent supported bases but never a nonstackable face
+  ---
+  duration_ms: 0.449166
+  type: 'test'
+  ...
+# Subtest: shared support preserves contour, collision and floor boundaries in varied mixed plans
+ok 166 - shared support preserves contour, collision and floor boundaries in varied mixed plans
+  ---
+  duration_ms: 90.99975
+  type: 'test'
+  ...
+# Subtest: shared contact does not enable a new partial-support overhang
+ok 167 - shared contact does not enable a new partial-support overhang
+  ---
+  duration_ms: 0.26125
+  type: 'test'
+  ...
+# Subtest: 100 mixed rows / 200 small pieces return before the UI worker timeout
+ok 168 - 100 mixed rows / 200 small pieces return before the UI worker timeout
+  ---
+  duration_ms: 11075.281208
+  type: 'test'
+  ...
+# Subtest: geometry centers both the floor group and the supported upper group
+ok 169 - geometry centers both the floor group and the supported upper group
+  ---
+  duration_ms: 5.510375
+  type: 'test'
+  ...
+# Subtest: weight-based centering shifts two unequal pieces and includes the pallet tare
+ok 170 - weight-based centering shifts two unequal pieces and includes the pallet tare
+  ---
+  duration_ms: 0.541708
+  type: 'test'
+  ...
+# Subtest: missing weights or limits cannot produce a within-limits result
+ok 171 - missing weights or limits cannot produce a within-limits result
+  ---
+  duration_ms: 0.683583
+  type: 'test'
+  ...
+# Subtest: entered gross and vertical limits constrain the evaluated layouts
+ok 172 - entered gross and vertical limits constrain the evaluated layouts
+  ---
+  duration_ms: 1.779625
+  type: 'test'
+  ...
+# Subtest: one physical support, centered two edges, three schematic positions
+ok 173 - one physical support, centered two edges, three schematic positions
+  ---
+  duration_ms: 7.876584
+  type: 'test'
+  ...
+# Subtest: offset uses two positions, no phantom plate or weight duplication
+ok 174 - offset uses two positions, no phantom plate or weight duplication
+  ---
+  duration_ms: 1.864917
+  type: 'test'
+  ...
+# Subtest: auto compares candidates, rotation follows permission
+ok 175 - auto compares candidates, rotation follows permission
+  ---
+  duration_ms: 1.578458
+  type: 'test'
+  ...
+# Subtest: very long cargo can block more than two positions
+ok 176 - very long cargo can block more than two positions
+  ---
+  duration_ms: 0.774833
+  type: 'test'
+  ...
+# Subtest: unknown weights never become approved and each instance is counted once
+ok 177 - unknown weights never become approved and each instance is counted once
+  ---
+  duration_ms: 3.424958
+  type: 'test'
+  ...
+# Subtest: physical edge clearance does not subtract height
+ok 178 - physical edge clearance does not subtract height
+  ---
+  duration_ms: 1.496667
+  type: 'test'
+  ...
+# Subtest: invalid data and limits rejected
+ok 179 - invalid data and limits rejected
+  ---
+  duration_ms: 0.242209
+  type: 'test'
+  ...
+# Subtest: physical PMC limit preserves unplaced accounting
+ok 180 - physical PMC limit preserves unplaced accounting
+  ---
+  duration_ms: 2.354791
+  type: 'test'
+  ...
+# Subtest: wide cargo uses one-sided transverse placement without rotating
+ok 181 - wide cargo uses one-sided transverse placement without rotating
+  ---
+  duration_ms: 0.498458
+  type: 'test'
+  ...
+# Subtest: test mode cannot bypass transfer protection even without overhang
+ok 182 - test mode cannot bypass transfer protection even without overhang
+  ---
+  duration_ms: 1.978458
+  type: 'test'
+  ...
+# Subtest: front/rear align opposite LONG edges with inset and distinct x coordinates
+ok 183 - front/rear align opposite LONG edges with inset and distinct x coordinates
+  ---
+  duration_ms: 0.284958
+  type: 'test'
+  ...
+# Subtest: short edge options retain8.5cm inset and longitudinal overhang
+ok 184 - short edge options retain8.5cm inset and longitudinal overhang
+  ---
+  duration_ms: 0.25825
+  type: 'test'
+  ...
+# Subtest: high edge preserves longitudinal overhang and rotation in both contour directions
+ok 185 - high edge preserves longitudinal overhang and rotation in both contour directions
+  ---
+  duration_ms: 0.385167
+  type: 'test'
+  ...
+# Subtest: changed dimensions invalidate high-edge snapshot instead of retaining stale shape
+ok 186 - changed dimensions invalidate high-edge snapshot instead of retaining stale shape
+  ---
+  duration_ms: 0.220959
+  type: 'test'
+  ...
+# Subtest: three 400 cm pieces share one PMC and reserve the same neighboring cell only once
+ok 187 - three 400 cm pieces share one PMC and reserve the same neighboring cell only once
+  ---
+  duration_ms: 0.305041
+  type: 'test'
+  ...
+# Subtest: selected centered alignment preserves both longitudinal overhangs while sharing a PMC
+ok 188 - selected centered alignment preserves both longitudinal overhangs while sharing a PMC
+  ---
+  duration_ms: 0.153709
+  type: 'test'
+  ...
+# Subtest: centered repacking keeps three long pieces side by side even when rotation is allowed
+ok 189 - centered repacking keeps three long pieces side by side even when rotation is allowed
+  ---
+  duration_ms: 0.543333
+  type: 'test'
+  ...
+# Subtest: one shared group keeps both transverse and longitudinal overhang reservations
+ok 190 - one shared group keeps both transverse and longitudinal overhang reservations
+  ---
+  duration_ms: 0.215541
+  type: 'test'
+  ...
+# Subtest: the contour blocks wide high cargo and the low-side legacy alignment
+ok 191 - the contour blocks wide high cargo and the low-side legacy alignment
+  ---
+  duration_ms: 0.211708
+  type: 'test'
+  ...
+# Subtest: fourth long piece stacks on fully supporting pieces and keeps the two-sided overhang
+ok 192 - fourth long piece stacks on fully supporting pieces and keeps the two-sided overhang
+  ---
+  duration_ms: 2.868625
+  type: 'test'
+  ...
+# Subtest: stacking requires enough surface area with permission
+ok 193 - stacking requires enough surface area with permission
+  ---
+  duration_ms: 1.247167
+  type: 'test'
+  ...
+# Subtest: stacking cannot exceed the contour or extend beyond a supporting piece
+ok 194 - stacking cannot exceed the contour or extend beyond a supporting piece
+  ---
+  duration_ms: 0.610458
+  type: 'test'
+  ...
+# Subtest: height-aware lateral range mirrors and preserves base inset
+ok 195 - height-aware lateral range mirrors and preserves base inset
+  ---
+  duration_ms: 0.940292
+  type: 'test'
+  ...
+# Subtest: impossible and invalid boxes have no falsely valid range
+ok 196 - impossible and invalid boxes have no falsely valid range
+  ---
+  duration_ms: 0.10675
+  type: 'test'
+  ...
+# Subtest: manual X retains Y overhang orientation one PMC and weight
+ok 197 - manual X retains Y overhang orientation one PMC and weight
+  ---
+  duration_ms: 2.866291
+  type: 'test'
+  ...
+# Subtest: manual X clamps to contour and cannot override safety with coordinates
+ok 198 - manual X clamps to contour and cannot override safety with coordinates
+  ---
+  duration_ms: 0.83275
+  type: 'test'
+  ...
+# Subtest: changed dimensions invalidate saved anchors and overheight cargo remains unplaced
+ok 199 - changed dimensions invalidate saved anchors and overheight cargo remains unplaced
+  ---
+  duration_ms: 2.628459
+  type: 'test'
+  ...
+# Subtest: drag range stops at both neighbors that overlap in Y
+ok 200 - drag range stops at both neighbors that overlap in Y
+  ---
+  duration_ms: 0.200667
+  type: 'test'
+  ...
+# Subtest: default stays upright; group and individual permissions choose allowed face
+ok 201 - default stays upright; group and individual permissions choose allowed face
+  ---
+  duration_ms: 5.5065
+  type: 'test'
+  ...
+# Subtest: permissions enumerate only permitted faces and yaw remains independent
+ok 202 - permissions enumerate only permitted faces and yaw remains independent
+  ---
+  duration_ms: 0.807791
+  type: 'test'
+  ...
+# Subtest: new orientations remain collision free and fit contour in mixed heights
+ok 203 - new orientations remain collision free and fit contour in mixed heights
+  ---
+  duration_ms: 9.961791
+  type: 'test'
+  ...
+# Subtest: long cargo candidates respect each piece permission and manual selected height
+ok 204 - long cargo candidates respect each piece permission and manual selected height
+  ---
+  duration_ms: 3.085791
+  type: 'test'
+  ...
+# Subtest: A330F right outline preserves all 500 source coordinates and the low-wall return
+ok 205 - A330F right outline preserves all 500 source coordinates and the low-wall return
+  ---
+  duration_ms: 1.86575
+  type: 'test'
+  ...
+# Subtest: right contour, inverse boundary and net usable rectangular floor agree
+ok 206 - right contour, inverse boundary and net usable rectangular floor agree
+  ---
+  duration_ms: 3.627208
+  type: 'test'
+  ...
+# Subtest: wide carton is accepted below, rejected just above the same curved roof
+ok 207 - wide carton is accepted below, rejected just above the same curved roof
+  ---
+  duration_ms: 2.974292
+  type: 'test'
+  ...
+# Subtest: PMC interface handles packing, edits, toggles and reset
+ok 208 - PMC interface handles packing, edits, toggles and reset
+  ---
+  duration_ms: 1208.54425
+  type: 'test'
+  ...
+# Subtest: high edge dropdown preserves longitudinal placement and clears on alternate choice
+ok 209 - high edge dropdown preserves longitudinal placement and clears on alternate choice
+  ---
+  duration_ms: 188.541417
+  type: 'test'
+  ...
+# Subtest: the long cargo screen renders shared pieces and a single shared overhang reservation
+ok 210 - the long cargo screen renders shared pieces and a single shared overhang reservation
+  ---
+  duration_ms: 81.570292
+  type: 'test'
+  ...
+# Subtest: the long cargo screen displays a supported upper layer and locks manual movement of the stack
+ok 211 - the long cargo screen displays a supported upper layer and locks manual movement of the stack
+  ---
+  duration_ms: 122.191959
+  type: 'test'
+  ...
+# Subtest: long mode calculates balance after the pallet settings are entered
+ok 212 - long mode calculates balance after the pallet settings are entered
+  ---
+  duration_ms: 304.905542
+  type: 'test'
+  ...
+# Subtest: saved long-edge placement stays intact until a new alignment is selected
+ok 213 - saved long-edge placement stays intact until a new alignment is selected
+  ---
+  duration_ms: 128.746875
+  type: 'test'
+  ...
+# Subtest: manual X controls and mouse/touch drag preserve Y and camera while clamping contour
+ok 214 - manual X controls and mouse/touch drag preserve Y and camera while clamping contour
+  ---
+  duration_ms: 564.83925
+  type: 'test'
+  ...
+# Subtest: worker normalizes edited numeric strings and rejects invalid inputs
+ok 215 - worker normalizes edited numeric strings and rejects invalid inputs
+  ---
+  duration_ms: 1.136167
+  type: 'test'
+  ...
+# Subtest: automatic pallet count, explicit cap and restored settings
+ok 216 - automatic pallet count, explicit cap and restored settings
+  ---
+  duration_ms: 324.949209
+  type: 'test'
+  ...
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/pmc-visual-ui-91686.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/pmc-visual-ui-91686.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/pmc-visual-ui-91686.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/pmc-visual-ui-91686.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/pmc-visual-ui-91686.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# (node:91686) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/pmc-visual-ui-91686.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/.cache/pmc-visual-ui-91686.mjs:7303:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/.codex/worktrees/p031-validation/boeing-747-cargo-planner/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Subtest: visual-only dialog preserves saved weight, cargo, plan and locks through repeated use and Escape
+ok 217 - visual-only dialog preserves saved weight, cargo, plan and locks through repeated use and Escape
+  ---
+  duration_ms: 541.217959
+  type: 'test'
+  ...
+# Subtest: overweight PMC can be visually isolated without changing data or weakening placement
+ok 218 - overweight PMC can be visually isolated without changing data or weakening placement
+  ---
+  duration_ms: 1.791791
+  type: 'test'
+  ...
+# Subtest: preview reuses a selected main-deck reference only and never includes other pallets
+ok 219 - preview reuses a selected main-deck reference only and never includes other pallets
+  ---
+  duration_ms: 0.099292
+  type: 'test'
+  ...
+# Subtest: creates a real three-tab workbook with full plan values and literal load names
+ok 220 - creates a real three-tab workbook with full plan values and literal load names
+  ---
+  duration_ms: 68.446417
+  type: 'test'
+  ...
+# Subtest: serves existing static assets without a fallback
+ok 221 - serves existing static assets without a fallback
+  ---
+  duration_ms: 30.753
+  type: 'test'
+  ...
+# Subtest: falls back to index.html for an unknown app route
+ok 222 - falls back to index.html for an unknown app route
+  ---
+  duration_ms: 0.7395
+  type: 'test'
+  ...
+# Subtest: does not turn missing API or write requests into the app shell
+ok 223 - does not turn missing API or write requests into the app shell
+  ---
+  duration_ms: 0.322625
+  type: 'test'
+  ...
+# Subtest: emits the files required by Sites packaging
+ok 224 - emits the files required by Sites packaging
+  ---
+  duration_ms: 4.865667
+  type: 'test'
+  ...
+1..224
+# tests 224
+# suites 0
+# pass 224
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17591.136917

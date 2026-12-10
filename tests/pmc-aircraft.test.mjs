@@ -1,9 +1,10 @@
+import {stampPlannerResult} from '../src/p03/planner-validation.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {preparePmcTransfer,importPmcPallets,pmcBoxTransforms} from '../src/pmc-aircraft.mjs';
 import {runPacking,DEFAULT_CONFIG,SAMPLE_CARGO} from '../src/pmc-engine.mjs';
 import {initialCargo,initialPlan} from '../src/engine.mjs';
-const result=runPacking(SAMPLE_CARGO,DEFAULT_CONFIG);
+const result=stampPlannerResult(runPacking(SAMPLE_CARGO,DEFAULT_CONFIG),SAMPLE_CARGO,DEFAULT_CONFIG);
 const base=()=>({cargo:structuredClone(initialCargo),plan:{...initialPlan},locked:['M01','M07'],result,weights:preparePmcTransfer(result).map(p=>p.knownWeight+100)});
 test('import appends actual geometry without overwriting existing cargo, positions or locks',()=>{
  const input=base(),before=JSON.stringify(input);const next=importPmcPallets(input);
@@ -19,7 +20,8 @@ test('import appends actual geometry without overwriting existing cargo, positio
 test('weights are explicit; unknown weights are not silently counted as zero',()=>{
  const input=base();assert.throws(()=>importPmcPallets({...input,weights:[]}),/brüt/);
  for(const w of [0,NaN,-1,Infinity])assert.throws(()=>importPmcPallets({...input,weights:input.weights.map(()=>w)}),/brüt/);
- const unknown=runPacking([{...SAMPLE_CARGO[0],weight:null,quantity:1}],DEFAULT_CONFIG);
+ const rows=[{...SAMPLE_CARGO[0],weight:null,quantity:1}];
+ const unknown=stampPlannerResult(runPacking(rows,DEFAULT_CONFIG),rows,DEFAULT_CONFIG);
  assert.equal(preparePmcTransfer(unknown)[0].unknownWeight,true);
  const next=importPmcPallets({...input,result:unknown,weights:[123]});assert.equal(next.added[0].weight,123);
 });

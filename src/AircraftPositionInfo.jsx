@@ -1,3 +1,4 @@
+import {aircraftPmcParts} from './p03/aircraft-gateway.mjs';
 import React, { useState } from 'react';
 import { fit, footprintOrientation } from './engine.mjs';
 
@@ -6,7 +7,7 @@ const fmt = n => Number.isFinite(n) ? n.toLocaleString('tr-TR',{maximumFractionD
 export function AircraftPositionInfo({ slot, cargo, locked }) {
   const [partId,setPartId] = useState('');
   if (!slot && !cargo) return null;
-  const parts = cargo?.pmc?.items ?? [];
+  const {parts,assignment} = aircraftPmcParts(cargo,slot);
   const part = parts.find(item=>item.id===partId);
   const orientation = slot && cargo ? footprintOrientation(cargo,slot) : null;
   const payload = parts.every(item=>Number.isFinite(item.weight)) ? parts.reduce((sum,item)=>sum+item.weight,0) : 0;
@@ -25,7 +26,7 @@ export function AircraftPositionInfo({ slot, cargo, locked }) {
         : (cargo||slot) ? [cargo?.l??slot.l,cargo?.w??slot.w,cargo?.h??slot.h].map(fmt).join(' × ')+' cm' : '—'}</dd></div>
       <div><dt>Ağırlık</dt><dd>{part ? part.weight == null ? 'Bilinmiyor' : fmt(part.weight)+' kg' : cargo ? fmt(cargo.weight)+' kg' : '—'}</dd></div>
       <div><dt>Yön ve dönüş</dt><dd>{part ? ({upright:'Dik','side-width':'Genişlik yüzeyi','side-length':'Uzunluk yüzeyi'}[part.orientationFace]??'Model yönü')+' · '+(part.rotated?'90°':'0°') :
-        orientation ? orientation==='turned'?'90° yatay':'0° yatay' : '—'}</dd></div>
+        assignment ? assignment.rotationDegrees+'° · simülasyon' : orientation ? orientation==='turned'?'90° yatay':'0° yatay' : '—'}</dd></div>
       <div><dt>Atanan PMC</dt><dd>{cargo?.pmc ? 'PMC '+(cargo.pmc.index+1) : '—'}</dd></div>
       <div><dt>Uçak pozisyonu</dt><dd>{slot?.label ?? 'Atanmadı'}</dd></div>
       <div><dt>İstif / destek</dt><dd>{part ? part.z > 0 ? (part.supportIds?.join(', ') || part.supportId || 'Doğrulanmadı')

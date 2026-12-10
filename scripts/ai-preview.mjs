@@ -113,6 +113,9 @@ const project = {
   created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
   payload: { version: 1, pmc: { version: 1, rows: syntheticRows, config: { ...syntheticConfig, maxPallets:null } }, aircraft: null, recovery: [] },
 };
+// Optional synthetic acceptance catalog is enabled only in local mock mode.
+const previewProjects=mock&&process.env.CARGO_AI_PREVIEW_FIXTURES
+  ? JSON.parse(readFileSync(resolve(process.env.CARGO_AI_PREVIEW_FIXTURES),'utf8')).map(p=>({...project,...p})) : [project];
 const types = {
   '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.mjs':'text/javascript',
   '.css':'text/css', '.png':'image/png', '.jpg':'image/jpeg', '.svg':'image/svg+xml',
@@ -125,12 +128,11 @@ function json(res, status, data) {
 }
 
 async function projectPreview(req, res, url) {
-  const path = '/api/projects/' + previewId;
   if (url.pathname === '/api/projects' && req.method === 'GET') {
-    const { payload, ...metadata } = project;
-    return json(res, 200, { projects:[metadata] });
+    return json(res,200,{projects:previewProjects.map(({payload,...metadata})=>metadata)});
   }
-  if (url.pathname !== path) return json(res, 404, { error:'Önizleme yalnızca örnek projeyi kullanır.' });
+  const project=previewProjects.find(p=>url.pathname==='/api/projects/'+p.id);
+  if (!project) return json(res, 404, { error:'Önizleme yalnızca örnek projeyi kullanır.' });
   if (req.method === 'GET' && url.searchParams.has('members')) return json(res, 200, { members:[] });
   if (req.method === 'GET') return json(res, 200, project);
   if (req.headers.origin !== origin) return json(res, 403, { error:'Geçersiz önizleme isteği.' });

@@ -3,11 +3,11 @@ import {cmToMm} from '../../geometry/coordinates.mjs';
 
 const normalizedSources = new Set(['manual','normalized','saved']);
 const legacySources = new Set(['standard','v2-single-layer','long']);
-const fail = reason => ({status:'UNKNOWN',reason,input:null});
+const fail = reason => ({status:/^(CONFLICTING_|MALFORMED_|ENGINE_ERROR)/.test(reason)?'FAIL':'UNKNOWN',reason,input:null});
 const isList = Array.isArray;
 const deckId = n => Number.isSafeInteger(n)&&n>=0 ? 'P'+(n+1) : null;
 const mm = n => Number.isFinite(n) ? cmToMm(n) : null;
-const sameRef = (a,b) => a.id===b.id && a.revision===b.revision && (a.hash===undefined||a.hash===b.hash);
+const sameRef = (a,b) => a.id===b.id && a.revision===b.revision && a.hash===b.hash;
 const pick = (src,keys) => Object.fromEntries(keys.filter(k=>Object.hasOwn(src,k)).map(k=>[k,structuredClone(src[k])]));
 const permissionKeys=['id','quantity','stackable','allowRotation','orientationMode','pieceOrientations','weight'];
 const boxKeys=['id','rowId','palletId','face','rotated','x','y','z','w','l','h','adjacentPalletIds'];
@@ -27,12 +27,21 @@ function yaw(p,row,source){
   return undefined;
 }
 function conflictingMembers(result){
-  const master=new Map(result.placements.map(p=>[p.id,p]));
-  const keys=['rowId','x','y','z','w','l','h','palletIndex','orientationFace','rotated'];
-  return result.pallets.some(deck=>Array.isArray(deck.items)&&deck.items.some(member=>{
-    const original=master.get(member?.id);
-    return !original||keys.some(k=>!Object.is(original[k],member[k]));
-  }));
+  const master=new Map(result.placements.map(p=>[p.id,p])), owners=new Map();
+  const keys=['rowId','x','y','z','w','l','h','palletIndex','orientationFace','rotated','touchedPallets'];
+  if(master.size!==result.placements.length)return true;
+  for(const deck of result.pallets){
+    if(!Array.isArray(deck.items))return true;
+    const members=new Set();
+    for(const member of deck.items){
+      const original=master.get(member?.id);
+      if(!original||members.has(member.id)||keys.some(k=>JSON.stringify(original[k])!==JSON.stringify(member[k])))return true;
+      members.add(member.id);
+      if(deck.index===original.palletIndex)owners.set(member.id,(owners.get(member.id)??0)+1);
+      else if(!result.config?.longCargo||!original.touchedPallets?.includes(deck.index))return true;
+    }
+  }
+  return result.placements.some(p=>owners.get(p.id)!==1);
 }
 function sourceRecords(result){
   return result.placements.map(p=>pick(p,['id','rowId','palletIndex','palletId','x','y','z','w','l','h','rotated','orientationFace','face','touchedPallets','localY']));
@@ -62,9 +71,12 @@ export function adaptPackingResult({source,result,rows,profile,engineVersion,sce
     if(reply.input){reply.input.historical=true;reply.input.provenance.archive='compact-pmc-snapshot';}
     return reply;
   }
+  if(result&&['placements','pallets','unplaced'].some(k=>Object.hasOwn(result,k)&&!isList(result[k])))return fail('MALFORMED_LAYOUT');
   if(!result||!isList(result.placements)||!isList(result.pallets)||!isList(result.unplaced))return fail('MISSING_LAYOUT');
   if([result.placements,result.pallets,result.unplaced].some(list=>list.some(v=>!v||typeof v!=='object')))return fail('MALFORMED_LAYOUT');
   if(result.errors?.length)return fail('ENGINE_ERROR');
+  if(legacySources.has(source)&&conflictingMembers(result))return fail('CONFLICTING_PALLET_MEMBERS');
+  if(result.held!==undefined&&(!isList(result.held)||result.held.some(v=>!v||typeof v!=='object')))return fail('MALFORMED_HELD');
   if(normalizedSources.has(source)){
     if(result.units!=='mm'||result.coordinateFrame!=='cargo-support-pallet-local')return fail('UNKNOWN_UNITS_OR_FRAME');
     const stamp={id:result.profileId,revision:result.profileRevision,hash:result.profileHash};
@@ -96,7 +108,7 @@ export function adaptPackingResult({source,result,rows,profile,engineVersion,sce
   if((source==='long')!==(result.config.longCargo===true))return fail('INCORRECT_LONG_MODE');
   if([result.geometryProfile,result.config.geometryProfile].some(stamp=>stamp&&!sameRef(stamp,profile)))return fail('CONFLICTING_PROFILE');
   if(result.profile?.mirrored!==undefined&&result.profile.mirrored!==result.config.mirrored)return fail('CONFLICTING_CONTOUR_DIRECTION');
-  if(conflictingMembers(result))return fail('CONFLICTING_PALLET_MEMBERS');
+
   const manifest=new Map(rows.map(r=>[r.id,r]));
   const placements=result.placements.map(p=>{
     const globalY=mm(p.y),index=p.palletIndex;
@@ -110,7 +122,7 @@ export function adaptPackingResult({source,result,rows,profile,engineVersion,sce
   });
   const partition = result.unplaced.reduce((acc,p)=>{
     acc[p.disposition==='HELD'?'held':'unplaced'].push(pick(p,['id','rowId','reason']));return acc;
-  },{unplaced:[],held:[]});
+  },{unplaced:[],held:(result.held??[]).map(p=>pick(p,['id','rowId','reason']))});
   const input={scenarioId,profileId:profile.id,profileRevision:profile.revision,profileHash:profile.hash,
     engineId:source==='v2-single-layer'?result.config.packingEngine:source,engineVersion,mode:source==='long'?'long':'standard',
     sourceUnits:'cm',provenance:{source,units:'cm',coordinateFrame:'global-y-cargo-support',palletPitchMm:selected.deck.length},

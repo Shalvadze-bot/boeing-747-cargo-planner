@@ -1,3 +1,4 @@
+import {evaluateCandidate} from './p03/candidate-gateway.mjs';
 import { strToU8, zipSync } from 'fflate';
 import { PMC } from './pmc-engine.mjs';
 
@@ -26,7 +27,14 @@ function worksheet({rows, widths, filterRow}) {
   return `<worksheet xmlns="${ns}"><cols>${cols}</cols><sheetData>${data}</sheetData>${filter}</worksheet>`;
 }
 
-export function createPmcWorkbook(result, validation) {
+export function createPmcWorkbook(result, context={}) {
+  // Recompute; a caller-supplied cached report cannot certify an export.
+  const args={originalRows:context.originalRows??result?.validationOrigin?.rows,result,
+    currentConfiguration:context.currentConfiguration??result?.validationOrigin?.configuration};
+  const accepted=evaluateCandidate({...args,action:'export'});
+  if(accepted.freshnessStatus==='STALE')throw new Error('Eski plan dışa aktarılamaz. Yeniden hesaplayın.');
+  const evaluation=accepted.permitted?accepted:evaluateCandidate({...args,action:'export-diagnostic'});
+  const validation=evaluation.validationReport;
   if (!result || result.errors?.length) throw new Error('Geçerli bir palet planı gerekli.');
   const {pallets, placements, unplaced, summary} = result;
   const summaryRows = [
@@ -35,8 +43,14 @@ export function createPmcWorkbook(result, validation) {
     ...(validation === undefined ? [] : [
       ['P03 · Palet-yerel simülasyon',validation?.simulationGeometryStatus??'UNKNOWN'],
       ['Manifest durumu',validation?.completeness??'UNKNOWN'],
-      ['Rapor türü',validation?.simulationGeometryStatus==='PASS' && validation.completeness==='COMPLETE' ? 'Doğrulanmış yerel geometri simülasyonu' : 'Tanı / inceleme çıktısı'],
-      ['Profil SHA-256',validation?.profileHash??'Bilinmiyor'],
+      ['Rapor türü',accepted.permitted && validation?.completeness==='COMPLETE' ? 'Doğrulanmış yerel geometri simülasyonu' : 'Tanı / inceleme çıktısı'],
+      ['Profil kimliği',validation?.profileId??'Bilinmiyor'],
+      ['Profil revizyonu',validation?.profileRevision??'Bilinmiyor'],
+      ['Profil içerik hash',validation?.profileHash??'Bilinmiyor'],
+      ['Doğrulama sürümü',validation?.validationVersion??'P03.1-1'],
+      ['Güncellik',evaluation.freshnessStatus],
+      ['Sınıflandırma',evaluation.actionDisposition],
+      ['Varsayımlar',validation?.assumptions?.join('; ')??'Profil ve kaynak manifest doğrulanamadı'],
       ['Operasyonel uygunluk','UNKNOWN'],
     ]),
     ['Toplam istenen parça',summary.requestedCount],

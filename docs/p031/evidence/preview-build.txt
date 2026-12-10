@@ -1,0 +1,32 @@
+
+> cargo-planner@0.0.0 prebuild
+> node scripts/stage-ocr-assets.mjs
+
+Staged local OCR worker, WASM and English/numeric language data.
+
+> cargo-planner@0.0.0 build
+> vite build && node scripts/prepare-sites-build.mjs
+
+vite v6.4.2 building for production...
+transforming...
+✓ 4675 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/client/index.html                                   0.53 kB │ gzip:   0.36 kB
+dist/client/assets/chat-aircraft-worker-DWb3EMi3.js     53.95 kB
+dist/client/assets/chat-xlsx-worker-OReJySzT.js         54.25 kB
+dist/client/assets/pmc-worker-CATLB3H1.js               83.91 kB
+dist/client/assets/pmc-ai-worker-DNiv_Wx4.js            85.92 kB
+dist/client/assets/pdf.worker.min-CIqJB0yW.mjs       1,271.92 kB
+dist/client/assets/index-Ce6WYe3g.css                   65.63 kB │ gzip:  14.29 kB
+dist/client/assets/pdf.worker.min-CznDVcar.js            0.07 kB │ gzip:   0.09 kB
+dist/client/assets/index-C6xHUsg2.js                    15.83 kB │ gzip:   6.76 kB
+dist/client/assets/pdf-AVAxhmeW.js                     501.34 kB │ gzip: 149.73 kB
+dist/client/assets/index-CbEc-OCt.js                 1,119.28 kB │ gzip: 320.77 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.18s
+Prepared Sites build: dist/server/index.js and dist/.openai/hosting.json

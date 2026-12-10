@@ -1,3 +1,4 @@
+import {acceptedAircraftAssignment} from './p03/aircraft-gateway.mjs';
 import React,{useState,useEffect,useRef} from 'react';
 import {Airplane,Stack,Package,Plus,ArrowCounterClockwise,DownloadSimple,LockSimple,LockSimpleOpen,Trash,MagicWand,X,ArrowsOutCardinal,Info,ArrowRight} from '@phosphor-icons/react';
 import { CargoNavbar } from './CargoNavbar';
@@ -66,7 +67,7 @@ function restoreAircraftPlan(){
  if(mutationsBlocked||!lastAircraft||olderAircraft)return false;
  const next=lastAircraft;
  const geometry=violations(next.plan,cargo,false);
- if(geometry.length||next.locked.some(sid=>!next.plan[sid])){
+ if(geometry.length||locked.some(sid=>next.plan[sid]!==plan[sid])||next.locked.some(sid=>!next.plan[sid])){
   setNotice('Önceki uçak planı güncel pozisyon sınırlarında geçerli değil.');return false;
  }
  try{
@@ -80,8 +81,8 @@ function restoreAircraftPlan(){
 function move(id,sid){setFocusedSlot(sid);if(mutationsBlocked)return;const old=Object.keys(plan).find(k=>plan[k]===id);if(locked.includes(old)||locked.includes(sid)){setNotice('Sabitlenen paleti taşımak için kilidi kaldırın.');return;}const r=place(plan,cargo,id,sid);if(r.error)setNotice(r.error);else{commit(r.plan);setSelected(id);setNotice(id+' → '+slotLabel(sid)+' yerleştirildi.');}}
 function remove(){if(mutationsBlocked)return;if(!position)return;if(locked.includes(position)){setNotice('Önce paletin kilidini kaldırın.');return;}commit(Object.fromEntries(Object.entries(plan).filter(([k])=>k!==position)));setNotice(selected+' yük listesine geri alındı.');}
 function suggest(){if(mutationsBlocked)return;setBusy(true);setNotice('');setTimeout(()=>{try{if(localStorage.getItem(AIRCRAFT_STORE)!==persistedSnapshot.current){setStorageConflict(true);setSaved(false);return;}const r=optimize(cargo,plan,locked);if(r.error)setNotice(r.error);else setProposal(r);}catch{setNotice('Tarayıcı kaydı okunamadı; öneri oluşturulmadı. Yeniden deneyebilirsiniz.');}finally{setBusy(false);}},40);}
-function download(){const data={label:'SIMÜLASYON — UÇUŞ OPERASYONLARI İÇİN ONAYLI DEĞİLDİR',aircraftModel:AIRCRAFT_MODEL,profile:'A330-200F palet şeması; yük ve kontur sınırları simülasyon',cargo,plan,locked,positions:slots.filter(s=>plan[s.id]).map(s=>({position:s.label,cargo:plan[s.id]})),summary:stats(plan,cargo),warnings:violations(plan,cargo)};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='a330-243f-simulasyon-plani.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-function importPmc(result,weights){if(mutationsBlocked)throw new Error('Plan başka bir sekmede değişti. Önce sayfayı yenileyin.');const next=importPmcPallets({cargo,plan,locked,result,weights});setCargo(next.cargo);setPlan(next.plan);setSelected(next.added[0].id);setProposal(null);setMode('aircraft');setView('3d');setDeck('main');setList('all');setNotice(`${next.added.length} PMC paleti eklendi. ${next.waiting.length ? next.waiting.length+' palet örnek limitler veya dolu pozisyonlar nedeniyle bekliyor.' : 'Boş pozisyonlara yerleştirildi.'}`);}
+function download(){const data={label:'SIMÜLASYON — UÇUŞ OPERASYONLARI İÇİN ONAYLI DEĞİLDİR',aircraftModel:AIRCRAFT_MODEL,profile:'A330-200F palet şeması; yük ve kontur sınırları simülasyon',cargo,plan,locked,positions:slots.filter(s=>plan[s.id]).map(s=>({position:s.label,cargo:plan[s.id]})),summary:stats(plan,cargo),operationalStatus:'UNKNOWN',operationalApproved:false,validationReports:slots.filter(s=>plan[s.id]).map(s=>{const item=cargo.find(c=>c.id===plan[s.id]);return {position:s.label,cargo:item?.id,...(item?.pmc?acceptedAircraftAssignment(item,s):{classification:'LEGACY_SCHEMATIC_UNVERIFIED'})};}),warnings:violations(plan,cargo)};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='a330-243f-simulasyon-plani.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function importPmc(result,weights,originalRows,currentConfiguration){if(mutationsBlocked)throw new Error('Plan başka bir sekmede değişti. Önce sayfayı yenileyin.');const next=importPmcPallets({cargo,plan,locked,result,weights,originalRows,currentConfiguration});setCargo(next.cargo);setPlan(next.plan);setSelected(next.added[0].id);setProposal(null);setMode('aircraft');setView('3d');setDeck('main');setList('all');setNotice(`${next.added.length} PMC paleti eklendi. ${next.waiting.length ? next.waiting.length+' palet ağırlık, doluluk veya hedef kontur doğrulaması nedeniyle bekliyor.' : 'Boş pozisyonlara yerleştirildi.'}`);}
 function applyRecoveredState(next){persistedSnapshot.current=JSON.stringify(next);setCargo(next.cargo);setPlan(next.plan);setLocked(next.locked);setProposal(null);}
 async function deleteDemos(){
  if(busy||mutationsBlocked)return;setCleanupError('');setCleanupBusy(true);

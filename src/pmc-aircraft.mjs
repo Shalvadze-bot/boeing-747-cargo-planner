@@ -1,10 +1,15 @@
+import {fingerprints} from './p03/validation/report.mjs';
+import {evaluateCandidate,placementHash} from './p03/candidate-gateway.mjs';
+import {recordAircraftCandidates,acceptedAircraftAssignment} from './p03/aircraft-gateway.mjs';
 import {PMC} from './pmc-engine.mjs';
 import {slots, place} from './engine.mjs';
 
-export function preparePmcTransfer(result) {
+export function preparePmcTransfer(result,originalRows=result?.validationOrigin?.rows,currentConfiguration=result?.validationOrigin?.configuration) {
   if (result?.config?.longCargo) throw new Error('Uzun yük test senaryosu gerçek uçak pozisyonlarına aktarılmaz; teknik eşleme ve doğrulama bekleniyor.');
   if (!result || result.errors?.length || !result.placements?.length) throw new Error('Önce geçerli bir PMC yerleşimi hesaplayın.');
   if (result.placements.some(p => p.overhangCm > 0 || p.touchedPallets?.length > 1)) throw new Error('Komşu palete taşan yükler bağımsız uçak pozisyonlarına aktarılamaz. Taşmayı kapatıp yeniden hesaplayın.');
+  const evaluation=evaluateCandidate({originalRows,result,currentConfiguration,action:'export'});
+  if(!evaluation.permitted)throw new Error('PMC doğrulaması aktarımı engelledi: '+evaluation.blockingReasons.join(', '));
   return result.pallets.filter(p => p.items.length).map(p => ({
     index:p.index, knownWeight:p.items.reduce((sum,item)=>sum+(item.weight??0),0),
     unknownWeight:p.items.some(item=>item.weight==null),
@@ -13,13 +18,28 @@ export function preparePmcTransfer(result) {
   }));
 }
 
-export function importPmcPallets({cargo,plan,locked=[],result,weights}) {
-  const pallets=preparePmcTransfer(result);
-  const sourceKey=JSON.stringify({config:result.config,placements:result.placements});
-  if(cargo.some(item=>item.pmc?.sourceKey===sourceKey)) throw new Error('Bu PMC hesaplaması zaten uçak yük listesinde. Mevcut PMC paletlerini seçin.');
+// Each imported PMC keeps only its own boxes plus the original rows needed to
+// identify them. Other physical IDs in those rows are explicitly accounted as
+// held outside this derived pallet scope. Full-plan admission runs first above.
+// This avoids duplicating a 200-piece source plan in every imported PMC.
+function palletSource(result,originalRows,currentConfiguration,index){
+  const placements=result.placements.filter(p=>p.palletIndex===index);
+  const rowIds=new Set(placements.map(p=>p.rowId)),ids=new Set(placements.map(p=>p.id));
+  const rows=originalRows.filter(r=>rowIds.has(r.id));
+  const held=rows.flatMap(r=>Array.from({length:Number(r.quantity)},(_,i)=>({id:r.id+':'+(i+1),rowId:r.id,disposition:'HELD',reason:'Kaynak planda; bu türetilmiş PMC kapsamı dışında.'}))).filter(p=>!ids.has(p.id));
+  const origin={...result.validationOrigin,rows};
+  const derived={...result,placements,pallets:result.pallets.filter(p=>p.index===index),unplaced:held,held:[],summary:{requestedCount:rows.reduce((n,r)=>n+Number(r.quantity),0),placedCount:placements.length,unplacedCount:held.length,palletCount:1},validationOrigin:origin};
+  return structuredClone({rows,result:derived,configuration:currentConfiguration,scope:'DERIVED_SINGLE_PALLET',
+    parentManifestHash:fingerprints({rows:result.validationOrigin.rows}).inputHash,parentPlacementHash:fingerprints({placements:result.placements}).placementHash});
+}
+
+export function importPmcPallets({cargo,plan,locked=[],result,weights,originalRows=result?.validationOrigin?.rows,currentConfiguration=result?.validationOrigin?.configuration,rotationPermission='unknown'}) {
+  const pallets=preparePmcTransfer(result,originalRows,currentConfiguration);
+  const sourceKey=placementHash(fingerprints({configuration:result.config,placements:result.placements}));
+  if(cargo.some(item=>item.pmc?.sourceKey===sourceKey||item.pmc?.sourceKey===JSON.stringify({config:result.config,placements:result.placements}))) throw new Error('Bu PMC hesaplaması zaten uçak yük listesinde. Mevcut PMC paletlerini seçin.');
   if(weights.length!==pallets.length || weights.some((w,i)=>!Number.isFinite(Number(w)) || Number(w)<=0 || Number(w)<pallets[i].knownWeight)) throw new Error('Her palet için bilinen yük ağırlığından az olmayan, sıfırdan büyük brüt ağırlık girin.');
   let nextId=Math.max(0,...cargo.map(c=>Number(c.id.match(/^PAL-(\d+)$/)?.[1])||0));
-  const added=pallets.map((p,i)=>({id:`PAL-${String(++nextId).padStart(2,'0')}`,name:`PMC ${String(p.index+1).padStart(2,'0')} · ${p.items.length} parça`,weight:Number(weights[i]),l:PMC.length,w:PMC.width,h:p.height,priority:1,pmc:{version:1,sourceKey,index:p.index,items:p.items,mirrored:!!result.config?.mirrored}}));
+  const added=pallets.map((p,i)=>recordAircraftCandidates({id:`PAL-${String(++nextId).padStart(2,'0')}`,name:`PMC ${String(p.index+1).padStart(2,'0')} · ${p.items.length} parça`,weight:Number(weights[i]),l:PMC.length,w:PMC.width,h:p.height,priority:1,pmc:{version:2,sourceKey,index:p.index,items:p.items,mirrored:!!result.config?.mirrored,source:palletSource(result,originalRows,currentConfiguration,p.index)}},{rotationPermission}));
   const nextCargo=[...cargo,...added];
   let nextPlan={...plan};
   for(const item of added) for(const slot of slots){
@@ -30,21 +50,20 @@ export function importPmcPallets({cargo,plan,locked=[],result,weights}) {
   return {cargo:nextCargo,plan:nextPlan,added,waiting:added.filter(item=>!Object.values(nextPlan).includes(item.id))};
 }
 
-// Uniform scale keeps each imported pallet's real aspect ratios; aircraft bays are schematic.
-export function pmcBoxTransforms(item,{x,y,z,maxLength=6.5,maxWidth=2.05,maxHeight=1.85,turned=false}) {
-  if(!Array.isArray(item.pmc?.items))return [];
-  const scale=Math.min(
-    (turned?maxWidth:maxLength)/item.l,
-    (turned?maxLength:maxWidth)/item.w,
-    maxHeight/Math.max(item.h,1)
-  );
-  return item.pmc.items.map(box=>{
-    const along=(box.y+box.l/2-item.l/2)*scale;
-    const across=(box.x+box.w/2-item.w/2)*scale;
-    return {
-      id:box.id,color:box.color,
-      size:[(turned?box.w:box.l)*scale,box.h*scale,(turned?box.l:box.w)*scale],
-      position:[x+(turned?-across:along),y+.06+(box.z+box.h/2)*scale,z+(turned?along:across)]
-    };
-  });
+// One centimetre is 0.01 scene metres for every bay, independent of target limits.
+// Aircraft X points aft and positive Z is aircraft left (forward cargo door).
+// Pallet X points aircraft right, so scene Z is -local X on BOTH sides.
+// This shared coordinate-frame conversion is not an additional pallet reflection.
+export function pmcBoxTransforms(item,{x,y,z,slot}) {
+  if(!item.pmc?.items)return [];
+  const checked=slot?acceptedAircraftAssignment(item,slot):null;
+  // Unverified historical/diagnostic geometry stays inspectable at a fixed scale;
+  // fit()/place() still reject it. Never invent a rotation for that display.
+  const placements=checked?.permitted?checked.assignment.placements:item.pmc.items.map(p=>({...p,
+    x:p.x*10,y:p.y*10,z:p.z*10,w:p.w*10,l:p.l*10,h:p.h*10}));
+  return placements.map(box=>({
+    id:box.id,color:item.pmc.items.find(p=>p.id===box.id)?.color,
+    size:[box.l/1000,box.h/1000,box.w/1000],
+    position:[x+(box.y+box.l/2-3175/2)/1000,y+.06+(box.z+box.h/2)/1000,z-(box.x+box.w/2-2438.4/2)/1000]
+  }));
 }

@@ -1,3 +1,4 @@
+import {evaluateCandidate} from './p03/candidate-gateway.mjs';
 import {stampPlannerResult} from './p03/planner-validation.mjs';
 import {runLongCargo} from './pmc-long-cargo.mjs';
 import { runPacking } from './pmc-engine.mjs';
@@ -13,7 +14,9 @@ self.onmessage = ({ data }) => {
       self.postMessage({ error: 'Kayıtlı AI yerleşimi mevcut ayarlarla doğrulanamadı.' });
       return;
     }
-    self.postMessage({result:stampPlannerResult(result)});
+    const measured=stampPlannerResult(result,data.rows,data.config);
+    const evaluation=evaluateCandidate({originalRows:data.rows,result:measured,currentConfiguration:data.config,action:config.longCargo?'research':'accept-standard'});
+    self.postMessage({result:measured,evaluation});
   } catch {
     self.postMessage({ error: 'Hesaplama tamamlanamadı. Girdileri kontrol edip yeniden deneyin.' });
   }

@@ -1,3 +1,4 @@
+import {evaluateCandidate} from './p03/candidate-gateway.mjs';
 import P03Panel from './P03Panel';
 import {stampPlannerResult,validatePlannerResult,completeLocalGeometry} from './p03/planner-validation.mjs';
 import PmcGeometryResearch from './PmcGeometryResearch';
@@ -178,8 +179,11 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
         if (check.signal.aborted) return;
         if (checked.validation.valid) {
           setResult(checked.result);setResultSignature(signature(initial.rows,initial.config));setBusy(false);
-        } else calculate(initial.rows,initial.config,strategy);
-      }).catch(()=>{ if(!check.signal.aborted) calculate(initial.rows,initial.config,strategy); });
+        } else {
+          setResult(savedResult);setResultSignature(signature(initial.rows,initial.config));setBusy(false);
+          setError('Kayıtlı plan doğrulanamadı; yalnızca inceleme için gösteriliyor. Yeniden hesaplamak için Paletlere yerleştir düğmesini kullanın.');
+        }
+      }).catch(()=>{ if(!check.signal.aborted){setResult(savedResult);setResultSignature(signature(initial.rows,initial.config));setBusy(false);setError('Kayıtlı plan kontrol edilemedi. Kayıt korundu; yeniden hesaplama gerekiyor.');} });
     } else calculate(initial.rows, initial.config, strategy);
     return () => { check.abort(); historyCheck.current?.abort();worker.current?.terminate(); clearTimeout(timeout.current); applying.current?.abort(); };
   }, []);
@@ -215,6 +219,13 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
         if (strategy) { calculate(nextRows, nextConfig); return; }
         setError(data.error); return;
       }
+      const evaluation=evaluateCandidate({originalRows:nextRows,result:data.result,currentConfiguration:nextConfig,action:nextConfig.longCargo?'research':'accept-standard'});
+      if(currentInputs.current.signature!==snap)return;
+      if(!evaluation.permitted){
+        setError('Geometri doğrulaması planı kabul etmedi: '+evaluation.blockingReasons.join(', '));
+        if(!currentInputs.current.result){setResult(data.result);setResultSignature(snap);}
+        return;
+      }
       if (savePrevious) {
         const latest = currentInputs.current;
         if (latest.signature !== snap) return;
@@ -240,7 +251,9 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     if(stale || busy || !result?.config?.longCargo)return;
     const next={...config,manualXAnchors:{...config.manualXAnchors,[item.id]:{x,y:item.localY,w:item.w,l:item.l,h:item.h,rotated:item.rotated}}};
     const normalized=rows.map(r=>({...r,length:Number(r.length),width:Number(r.width),height:Number(r.height),quantity:Number(r.quantity),weight:r.weight===''||r.weight==null?null:Number(r.weight)}));
-    const updated=stampPlannerResult(runLongCargo(normalized,next));
+    const updated=stampPlannerResult(runLongCargo(normalized,next),rows,next);
+    const evaluation=evaluateCandidate({originalRows:rows,result:updated,currentConfiguration:next,action:'research'});
+    if(!evaluation.permitted){setError('Değişiklik doğrulanamadı. Mevcut plan korundu.');return;}
     setConfig(next);setResult(updated);setResultSignature(signature(rows,next));
   }
   function updateRow(id, key, value) { setRows(previous => previous.map(row => {
@@ -263,13 +276,13 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     }
     setRows(next); setError(''); return true;
   }
-  function openTransfer(){try{setTransferError('');setTransfer(preparePmcTransfer(result));}catch(cause){setError(cause.message);}}
-  function submitTransfer(event){event.preventDefault();if(stale || busy || !result){setTransferError('PMC girdileri değişti. Kapatıp yeniden hesaplayın.');return;}try{const form=new FormData(event.currentTarget);onImportAircraft(result,transfer.map(p=>Number(form.get('weight-'+p.index))));setTransfer(null);}catch(cause){setTransferError(cause.message);}}
+  function openTransfer(){try{setTransferError('');setTransfer(preparePmcTransfer(result,rows,config));}catch(cause){setError(cause.message);}}
+  function submitTransfer(event){event.preventDefault();if(stale || busy || !result){setTransferError('PMC girdileri değişti. Kapatıp yeniden hesaplayın.');return;}try{const form=new FormData(event.currentTarget);onImportAircraft(result,transfer.map(p=>Number(form.get('weight-'+p.index))),rows,config);setTransfer(null);}catch(cause){setTransferError(cause.message);}}
   const exportBlocked = !result || stale || busy || !!result.errors?.length || restoring;
   function downloadExcel() {
     if (exportBlocked) return;
     try {
-      const workbook = createPmcWorkbook(result,p03Assessment?.report??null);
+      const workbook = createPmcWorkbook(result,{originalRows:rows,currentConfiguration:config});
       const url = URL.createObjectURL(new Blob([workbook], { type: PMC_EXCEL_MIME }));
       const anchor = document.createElement('a');
       anchor.href = url;

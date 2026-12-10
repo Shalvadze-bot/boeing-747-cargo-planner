@@ -91,7 +91,7 @@ export default function AircraftScene({cargo, plan, locked, selected, deck, focu
           bay.position.set(x,y,z);bay.userData.slot=slot.id;group.add(bay);targets.push(bay);
           const turned=item&&footprintOrientation(item,slot)==='turned';
           if(item?.pmc?.items?.length){
-            for(const box of pmcBoxTransforms(item,{x,y,z,maxLength:length,maxWidth:width,maxHeight:slot.h/100,turned})){
+            for(const box of pmcBoxTransforms(item,{x,y,z,maxLength:length,maxWidth:width,maxHeight:slot.h/100,turned,slot})){
               const mesh=new THREE.Mesh(new THREE.BoxGeometry(...box.size),new THREE.MeshStandardMaterial({color:box.color||'#38bdf8',roughness:.65,transparent:true,opacity:active?1:.35}));
               mesh.position.set(...box.position);mesh.userData.slot=slot.id;group.add(mesh);targets.push(mesh);
               mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),new THREE.LineBasicMaterial({color:chosen?0xfacc15:0xffffff,transparent:true,opacity:chosen?.9:.35})));
