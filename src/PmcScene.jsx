@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import './pmc-scene.css';
+import { CaretDown, Minus, Plus, ArrowCounterClockwise } from '@phosphor-icons/react';
 import {lateralBounds} from './pmc-long-cargo.mjs';
 import {PMC,contourHeight} from './pmc-engine.mjs';
 import {contourOutline, PMC_CONTOUR_NAME} from './pmc-right-contour.mjs';
@@ -25,7 +26,7 @@ function cuboid(x, y, z, w, l, h) {
   ];
 }
 
-export default function PmcScene({ placementAction, exportAction, onMoveCargo, placements = [], palletCount = 1, selectedPallet = null, selectedItemId, onSelectItem, onSelectPallet, mirrorContour = false, showContour = true, labels = true, showDimensions = true, heightCut = Infinity }) {
+export default function PmcScene({ renderToolbar, placementAction, exportAction, onMoveCargo, placements = [], palletCount = 1, selectedPallet = null, selectedItemId, onSelectItem, onSelectPallet, mirrorContour = false, showContour = true, labels = true, showDimensions = true, heightCut = Infinity }) {
   const [moveMode,setMoveMode]=useState(false);
   const [xDraft,setXDraft]=useState('');
   const moveOrigins=useRef({});
@@ -86,8 +87,11 @@ export default function PmcScene({ placementAction, exportAction, onMoveCargo, p
   // Labels follow the same mirrored physical contour, not the inset base.
   const highX=mirrorContour?W:0, shoulderX=mirrorContour?W-PMC.shoulderX:PMC.shoulderX, lowX=mirrorContour?0:W;
   const highDimX=highX+(mirrorContour?18:-18), lowDimX=lowX+(mirrorContour?-22:22);
+  const cameraValue = camera===ISO?'iso':camera===NOSE_TO_TAIL?'nose':camera.pitch>1.54?'top':'custom';
+  const cameraControl=<div className="pmc-command-group pmc-command-camera"><select aria-label="Kamera görünümü" value={cameraValue} onChange={e=>{setCamera(e.target.value==='iso'?ISO:e.target.value==='nose'?NOSE_TO_TAIL:{yaw:0,pitch:Math.PI/2-.001});setZoom(1);}}><option value="iso">İzometrik</option><option value="nose">Burundan kuyruğa</option><option value="top">Üst</option><option value="custom" disabled>Serbest görünüm</option></select><CaretDown size={14} aria-hidden="true"/></div>;
+  const zoomControls=<div className="pmc-scene-zoom" role="group" aria-label="Yakınlaştırma"><button type="button" aria-label="Uzaklaştır" onClick={()=>setZoom(z=>Math.max(.55,z-.15))}><Minus size={17}/></button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Yakınlaştır" onClick={()=>setZoom(z=>Math.min(2.5,z+.15))}><Plus size={17}/></button><button type="button" aria-label="Kamerayı sıfırla" title="Kamerayı sıfırla" onClick={reset}><ArrowCounterClockwise size={17}/></button></div>;
   return <section className="pmc-scene" aria-label="Üç boyutlu PMC yük yerleşimi">
-    <div className="pmc-scene-toolbar">
+    {renderToolbar ? renderToolbar({cameraControl,zoomControls,placementAction,exportAction}) : <div className="pmc-scene-toolbar">
       <div className="pmc-scene-actions">
         <div className="pmc-scene-view-buttons" role="group" aria-label="Kamera görünümü">
           <button type="button" onClick={reset} title="İzometrik görünüm">İzometrik</button>
@@ -99,7 +103,7 @@ export default function PmcScene({ placementAction, exportAction, onMoveCargo, p
       <div className="pmc-scene-tools">{exportAction}<div className="pmc-scene-zoom" role="group" aria-label="Yakınlaştırma">
         <button type="button" aria-label="Uzaklaştır" onClick={()=>setZoom(z=>Math.max(.55,z-.15))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Yakınlaştır" onClick={()=>setZoom(z=>Math.min(2.5,z+.15))}>+</button><button type="button" aria-label="Kamerayı sıfırla" title="Kamerayı sıfırla" onClick={reset}>↺</button>
       </div></div>
-    </div>
+    </div>}
     {onMoveCargo && <div className="pmc-move-controls">
       <label><input type="checkbox" checked={moveMode} onChange={e=>{setMoveMode(e.target.checked);moveOrigins.current={};}}/> Yükü taşı · kamera sabit</label>
       {moveMode && (!selected?<p>Taşımak için yükü seçin. Yalnızca yüksek/alçak kenar yönünde hareket eder.</p>:<>

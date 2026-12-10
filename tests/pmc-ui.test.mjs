@@ -33,7 +33,10 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
  await act(async()=>{root.render(React.createElement(PmcPlanner));await pause();});
  await act(pause);
  assert.equal(document.querySelector('.pmc-errors'),null);
- const download=button('Planı indir');
+ assert.equal(document.querySelector('.pmc-command-bar input[type=range]'),null);
+ assert.equal(document.querySelector('.pmc-command-bar').textContent.includes('Optimize'),false);
+ assert.equal(document.querySelector('.p03-details').open,false);
+ const download=field('Planı indir');
  const zoom=document.querySelector('.pmc-scene-zoom');
  assert.equal(download.nextElementSibling,zoom);
  assert.equal(button('JSON indir'),undefined);
@@ -63,7 +66,7 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
  const initialSavedPlan=localStorage.getItem('cargo-pmc-v1');
  assert.match(contourSelect.selectedOptions[0].textContent,/sağda/);
  assert.equal(profileLowX(),255);
- await click(button('Burundan kuyruğa'));
+ await change(field('Kamera görünümü'),'nose');
  assert.ok(sceneLowX()>450);
  assert.equal(localStorage.getItem('cargo-pmc-v1'),initialSavedPlan);
  await change(contourSelect,'mirrored');
@@ -73,7 +76,7 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
  assert.ok(sceneLowX()<450);
  await change(contourSelect,'standard');
  await click(button('Paletlere yerleştir'));
- await click(button('İzometrik'));
+ await change(field('Kamera görünümü'),'iso');
  assert.ok(diagram.querySelector('.pmc-base-clearance'));
  assert.match(diagram.querySelector('.pmc-base-clearance').getAttribute('aria-label'),/yalnızca tabanda; yükseklikten çıkarılmaz/);
  assert.equal(diagram.querySelector('.pmc-base-clearance path').getAttribute('d'),`M${45+210*8.5/243.84} 170 H${255-210*8.5/243.84}`);
@@ -106,7 +109,7 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
  await click(field('Yük 1 tabanda döndürülebilir'));
  assert.equal(JSON.parse(localStorage.getItem('cargo-pmc-v1')).rows[0].allowRotation,false);
  assert.ok(document.querySelector('.pmc-stale'));
- assert.equal(button('Planı indir').disabled,true);
+ assert.equal(field('Planı indir').disabled,true);
  await click(field('Yük 1 üstüne yük konabilir'));
  assert.equal(JSON.parse(localStorage.getItem('cargo-pmc-v1')).rows[0].stackable,false);
  const originalPlace = document.querySelector('.pmc-input-footer .primary');
@@ -120,9 +123,9 @@ test('PMC interface handles packing, edits, toggles and reset', async()=>{
  // New item has unknown weight; worker normalization must accept blank/null.
  await click(button('Paletlere yerleştir'));
  assert.equal(document.querySelector('.pmc-errors'),null);
- await click(button('Tüm paletler'));
+ await change(field('Görüntülenecek palet'),'all');
  assert.match(document.querySelector('.pmc-scene-badge').textContent,/TÜM PALETLER/);
- await click(button('Üst'));await click(button('Burundan kuyruğa'));await click(button('İzometrik'));
+ await change(field('Kamera görünümü'),'top');await change(field('Kamera görünümü'),'nose');await change(field('Kamera görünümü'),'iso');
  const selectable=document.querySelector('.pmc-scene-item-label');
  await act(async()=>{selectable.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));});
  assert.ok(document.querySelector('.pmc-scene-selection'));
@@ -158,7 +161,7 @@ test('the long cargo screen renders shared pieces and a single shared overhang r
  localStorage.setItem('cargo-pmc-v1',JSON.stringify({version:1,rows,config:{maxPallets:1,longCargo:true}}));
  await act(async()=>{root.render(React.createElement(PmcPlanner,{key:'shared-long-pmc'}));await pause();});
  await act(pause);
- assert.equal(document.querySelectorAll('.pmc-pallet-select button:not(:disabled)').length,1);
+ assert.equal(field('Görüntülenecek palet').querySelectorAll('option:not(:disabled)').length,1);
  assert.equal(document.querySelectorAll('.pmc-scene-item-label').length,3);
  const detail=document.querySelector('.pmc-long-details');
  assert.match(detail.textContent,/1 fiziksel PMC · 3 parça · 2 şematik pozisyon/);

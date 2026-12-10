@@ -26,12 +26,19 @@ function worksheet({rows, widths, filterRow}) {
   return `<worksheet xmlns="${ns}"><cols>${cols}</cols><sheetData>${data}</sheetData>${filter}</worksheet>`;
 }
 
-export function createPmcWorkbook(result) {
+export function createPmcWorkbook(result, validation) {
   if (!result || result.errors?.length) throw new Error('Geçerli bir palet planı gerekli.');
   const {pallets, placements, unplaced, summary} = result;
   const summaryRows = [
     ['PMC paletleme planı'],
     ['Simülasyon — Uçuş operasyonları için onaylı değildir.'],
+    ...(validation === undefined ? [] : [
+      ['P03 · Palet-yerel simülasyon',validation?.simulationGeometryStatus??'UNKNOWN'],
+      ['Manifest durumu',validation?.completeness??'UNKNOWN'],
+      ['Rapor türü',validation?.simulationGeometryStatus==='PASS' && validation.completeness==='COMPLETE' ? 'Doğrulanmış yerel geometri simülasyonu' : 'Tanı / inceleme çıktısı'],
+      ['Profil SHA-256',validation?.profileHash??'Bilinmiyor'],
+      ['Operasyonel uygunluk','UNKNOWN'],
+    ]),
     ['Toplam istenen parça',summary.requestedCount],
     ['Yerleşen parça',summary.placedCount],
     ['Yerleşmeyen parça',summary.unplacedCount ?? unplaced.length],

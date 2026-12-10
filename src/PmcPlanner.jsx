@@ -1,7 +1,9 @@
+import P03Panel from './P03Panel';
+import {stampPlannerResult,validatePlannerResult,completeLocalGeometry} from './p03/planner-validation.mjs';
 import PmcGeometryResearch from './PmcGeometryResearch';
 import { MAX_MANUAL_PALLETS } from './packing/pallet-limit.mjs';
-import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { Cube, Plus, Trash, MagicWand, DownloadSimple, Warning, Info, ArrowCounterClockwise, CheckCircle, X } from '@phosphor-icons/react';
+import React, { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { Cube, CaretDown, Plus, Trash, MagicWand, DownloadSimple, Warning, Info, ArrowCounterClockwise, CheckCircle, X } from '@phosphor-icons/react';
 import {contourOutline, contourArea, PMC_CONTOUR_NAME} from './pmc-right-contour.mjs';
 import { DEFAULT_CONFIG, SAMPLE_CARGO, PMC } from './pmc-engine.mjs';
 import { PmcPlanView, PmcPlacementDetails, ViewSwitch } from './PmcPlanView';
@@ -100,12 +102,25 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   const [showContour, setShowContour] = useState(true);
   const [labels, setLabels] = useState(true);
   const [showDimensions, setShowDimensions] = useState(true);
-  const [heightCut, setHeightCut] = useState(244);
   const [resetOpen, setResetOpen] = useState(false);
   const worker = useRef(null);
   const timeout = useRef(null);
   const currentSignature = signature(rows, config);
   const stale = !!result && resultSignature !== currentSignature;
+  const [targetPosition,setTargetPosition] = useState('');
+  const [palletRotation,setPalletRotation] = useState(0);
+  const p03Assessment = useMemo(()=>{
+    if (!result || stale || busy || restoring) return null;
+    const target = targetPosition && selectedPallet !== null
+      ? {palletId:'P'+(selectedPallet+1),positionId:targetPosition,rotation:palletRotation,rotationPermission:'hypothetical'}
+      : null;
+    return validatePlannerResult(result,rows,target);
+  },[result,rows,stale,busy,restoring,selectedPallet,targetPosition,palletRotation]);
+  const inspectedView = useMemo(()=>{
+    if (!result) return null;
+    const failed=new Set(p03Assessment?.report?.placementReports.filter(p=>p.simulationGeometryStatus==='FAIL').map(p=>p.id)??[]);
+    return failed.size ? {...result,placements:result.placements.map(p=>failed.has(p.id)?{...p,color:'#e15454'}:p)} : result;
+  },[result,p03Assessment]);
   const lastPmc = history.pmc[0];
   const previousOutdated = lastPmc && lastPmc.cargoKey !== cargoKey(rows);
   const previousModeChanged = lastPmc && !!lastPmc.config?.longCargo !== !!config.longCargo;
@@ -215,7 +230,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
         }
         catch (error) { setError(error.message); return; }
       }
-      setResult(data.result); if (!savePrevious) setResultSignature(snap); setSelectedPallet(0); setSelectedItemId(null); setHeightCut(244);
+      setResult(data.result); if (!savePrevious) setResultSignature(snap); setSelectedPallet(0); setSelectedItemId(null);
     };
     instance.onerror = () => { if (worker.current === instance) { stop(); setError('Hesaplama yüklenemedi. Sayfayı yenileyip yeniden deneyin.'); } };
     timeout.current = setTimeout(() => { if (worker.current === instance) { stop(); setError('Hesaplama süresi doldu. Daha az parça ile yeniden deneyin.'); } }, 30000);
@@ -225,7 +240,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     if(stale || busy || !result?.config?.longCargo)return;
     const next={...config,manualXAnchors:{...config.manualXAnchors,[item.id]:{x,y:item.localY,w:item.w,l:item.l,h:item.h,rotated:item.rotated}}};
     const normalized=rows.map(r=>({...r,length:Number(r.length),width:Number(r.width),height:Number(r.height),quantity:Number(r.quantity),weight:r.weight===''||r.weight==null?null:Number(r.weight)}));
-    const updated=runLongCargo(normalized,next);
+    const updated=stampPlannerResult(runLongCargo(normalized,next));
     setConfig(next);setResult(updated);setResultSignature(signature(rows,next));
   }
   function updateRow(id, key, value) { setRows(previous => previous.map(row => {
@@ -250,15 +265,15 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   }
   function openTransfer(){try{setTransferError('');setTransfer(preparePmcTransfer(result));}catch(cause){setError(cause.message);}}
   function submitTransfer(event){event.preventDefault();if(stale || busy || !result){setTransferError('PMC girdileri değişti. Kapatıp yeniden hesaplayın.');return;}try{const form=new FormData(event.currentTarget);onImportAircraft(result,transfer.map(p=>Number(form.get('weight-'+p.index))));setTransfer(null);}catch(cause){setTransferError(cause.message);}}
-  const exportBlocked = !result || stale || busy || !!result.errors?.length;
+  const exportBlocked = !result || stale || busy || !!result.errors?.length || restoring;
   function downloadExcel() {
     if (exportBlocked) return;
     try {
-      const workbook = createPmcWorkbook(result);
+      const workbook = createPmcWorkbook(result,p03Assessment?.report??null);
       const url = URL.createObjectURL(new Blob([workbook], { type: PMC_EXCEL_MIME }));
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = 'pmc-paletleme-plani.xlsx';
+      anchor.download = completeLocalGeometry(p03Assessment?.report) ? 'pmc-paletleme-plani.xlsx' : 'pmc-geometri-inceleme.xlsx';
       document.body.append(anchor);
       try { anchor.click(); }
       finally { anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
@@ -307,7 +322,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
       setConfig(next);
       setResult(checked.result);
       setResultSignature(signature(rows,next));
-      setSelectedPallet(0);setSelectedItemId(null);setHeightCut(244);
+      setSelectedPallet(0);setSelectedItemId(null);
     } finally {
       if (applying.current === controller) applying.current = null;
     }
@@ -378,26 +393,42 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     </button>
   );
 
+  function renderToolbar({cameraControl, zoomControls, placementAction, exportAction} = {}) {
+    return <div className="pmc-command-scroll" tabIndex={0} aria-label="Palet planı araçları">
+      <div className="pmc-command-bar pmc-scene-toolbar">
+        <h2 className="pmc-command-title"><span>01</span> {planView} palet planı</h2>
+        <div className="pmc-command-group pmc-command-pallet"><Cube size={18} aria-hidden="true"/>
+          <select aria-label="Görüntülenecek palet" value={selectedPallet ?? 'all'} onChange={e=>{setSelectedPallet(e.target.value==='all'?null:Number(e.target.value));setSelectedItemId(null);}}>
+            <option value="all" disabled={!!configForResult.longCargo}>Tüm paletler</option>
+            {(result?.pallets || []).map(p=><option key={p.index} value={p.index}>PMC {String(p.index+1).padStart(2,'0')} · {p.items.length} parça</option>)}
+            {!result?.pallets?.length && <option value="0">PMC 01 · 0 parça</option>}
+          </select><CaretDown size={14} aria-hidden="true"/>
+        </div>
+        <div className="pmc-command-group"><ViewSwitch view={planView} onChange={setPlanView} label="PMC 2D / 3D görünümü"/></div>
+        {cameraControl}
+        <div className="pmc-command-group pmc-command-checks">
+          <label className="pmc-checkbox"><input aria-label="Kontur" type="checkbox" checked={showContour} onChange={e=>setShowContour(e.target.checked)}/>Kontur</label>
+          <label className="pmc-checkbox"><input aria-label="Etiketler" type="checkbox" checked={labels} onChange={e=>setLabels(e.target.checked)}/>Etiketler</label>
+          <label className="pmc-checkbox"><input aria-label="Ölçüler" type="checkbox" checked={showDimensions} onChange={e=>setShowDimensions(e.target.checked)}/>Ölçüler</label>
+        </div>
+        {placementAction && <div className="pmc-command-group pmc-command-place">{placementAction}</div>}
+        <div className="pmc-command-group pmc-scene-tools">{exportAction}{zoomControls}</div>
+      </div>
+    </div>;
+  }
+
   return <section className="pmc-planner" aria-label="PMC üç boyutlu paletleme">
     <div className="pmc-layout">
       <div className="pmc-main">
         <section className="pmc-output panel" aria-busy={busy}>
-          <div className="panel-heading pmc-plan-heading">
-            <h2>01 <span>{planView} palet planı</span></h2>
-            <div className="pmc-pallet-select" aria-label="Görüntülenecek palet"><button className={selectedPallet === null ? 'active' : ''} disabled={!!configForResult.longCargo} onClick={() => { setSelectedPallet(null); setSelectedItemId(null); }}>Tüm paletler</button>{(result?.pallets || []).map(pallet => <button key={pallet.index} className={selectedPallet === pallet.index ? 'active' : ''} onClick={() => { setSelectedPallet(pallet.index); setSelectedItemId(null); }}><Cube size={17}/><span>PMC {String(pallet.index + 1).padStart(2, '0')}<small>{pallet.items.length} parça teması</small></span></button>)}</div>
-          </div>
           {stale && <div className="pmc-stale" role="status"><Warning size={17}/> Girdiler değişti. Görünüm önceki hesaplamayı gösteriyor; yeniden yerleştirin.</div>}
-          <div className="pmc-view-options pmc-display-controls">
-            <ViewSwitch view={planView} onChange={setPlanView} label="PMC 2D / 3D görünümü"/>
-            <label className="pmc-checkbox"><input type="checkbox" checked={showContour} onChange={e => setShowContour(e.target.checked)}/> Kontur</label><label className="pmc-checkbox"><input type="checkbox" checked={labels} onChange={e => setLabels(e.target.checked)}/> Etiketler</label><label className="pmc-checkbox"><input aria-label="Ölçüler" type="checkbox" checked={showDimensions} onChange={e => setShowDimensions(e.target.checked)}/> Ölçüler</label><label className="pmc-layer">Katman üst sınırı <input aria-label="Katman üst sınırı" type="range" min="0" max="244" step="1" value={heightCut} onChange={e => setHeightCut(Number(e.target.value))}/><b>{heightCut === 244 ? 'Tümü' : `${heightCut} cm`}</b></label>
-          </div>
-          {result ? <PmcPlanView view={planView} result={{...result,config:configForResult}}
+          {result ? <PmcPlanView view={planView} result={inspectedView}
             pallet={selectedPallet} itemId={selectedItemId} onItem={chooseItem} onPallet={choosePallet}
-            exportAction={<button className="pmc-plan-download" type="button" onClick={downloadExcel} disabled={exportBlocked}
-              title="Tüm paletleme planını Excel olarak indir"><DownloadSimple size={17} aria-hidden="true"/> Planı indir</button>}
-            placementAction={viewOnly ? undefined : <>{placeButton}<AiPackingButton ai={ai} disabled={actionBlocked} showObjective={false}
-              onStart={() => { void ai.start(); aiPanel.current?.scrollIntoView({block:'start'}); }}/></>} onMoveCargo={!viewOnly && result.config?.longCargo && !stale && !busy ? moveCargo : undefined}
-            showContour={showContour} labels={labels} showDimensions={showDimensions} heightCut={heightCut === 244 ? Infinity : heightCut}/> : <div className="pmc-loading"><Cube size={48}/><p>{busy ? 'Paletler hazırlanıyor…' : 'Yüklerinizi girip yerleşimi hesaplayın.'}</p></div>}
+            renderToolbar={renderToolbar}
+            exportAction={<button className="pmc-plan-download" aria-label="Planı indir" type="button" onClick={downloadExcel} disabled={exportBlocked}
+              title="Tüm paletleme planını Excel olarak indir"><DownloadSimple size={19} aria-hidden="true"/></button>}
+            placementAction={viewOnly ? undefined : placeButton} onMoveCargo={!viewOnly && result.config?.longCargo && !stale && !busy ? moveCargo : undefined}
+            showContour={showContour} labels={labels} showDimensions={showDimensions} heightCut={Infinity}/> : <>{renderToolbar({placementAction:viewOnly ? undefined : placeButton})}<div className="pmc-loading"><Cube size={48}/><p>{busy ? 'Paletler hazırlanıyor…' : 'Yüklerinizi girip yerleşimi hesaplayın.'}</p></div></>}
             {!viewOnly && lastPmc && <div className="plan-history pmc-plan-history">
               <button className="outline amber" disabled={!!previousOutdated || !!previousModeChanged || busy || restoring || !!ai.progress}
                 onClick={restorePmcPlan}>{restoring?'Doğrulanıyor…':'Önceki Plana Dön'}</button>
@@ -478,6 +509,9 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
             {config.allowOverhang && <a className="pmc-overhang-link" href="#pmc-overhang-settings">Taşma sınırlarını düzenle</a>}
           </div>}
         </fieldset>
+        <P03Panel assessment={p03Assessment} busy={busy || restoring} stale={stale} selectedPallet={selectedPallet}
+          onItem={chooseItem} targetPosition={targetPosition} onTargetPosition={setTargetPosition}
+          rotation={palletRotation} onRotation={setPalletRotation}/>
       </aside>
       <div className="pmc-main">
         {!config.longCargo && config.allowOverhang && <fieldset id="pmc-overhang-settings" className="panel pmc-overhang-settings" disabled={viewOnly}>

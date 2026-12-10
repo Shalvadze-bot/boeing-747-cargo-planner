@@ -1,3 +1,4 @@
+import {stampPlannerResult} from './p03/planner-validation.mjs';
 import { runPacking } from './pmc-engine.mjs';
 import { runLongCargo } from './pmc-long-cargo.mjs';
 import { normalizePmcInput, STRATEGY_NAMES } from './pmc-search-strategies.mjs';
@@ -11,7 +12,9 @@ self.onmessage = ({ data }) => {
     const started = performance.now();
     const result = data.singlePmc ? repackOnePmc(rows,config,data.current,data.singlePmc.index,data.strategy) :
       data.baseline ?? (config.longCargo ? runLongCargo : runPacking)(rows, config, data.strategy);
-    self.postMessage({ result, validation: validatePmcCandidate(rows, config, result), elapsedMs: performance.now() - started });
+    // A baseline or a one-pallet revision inherits the recorded source profile.
+    const measured = result && !data.baseline && !data.singlePmc ? stampPlannerResult(result) : result;
+    self.postMessage({ result:measured, validation: validatePmcCandidate(rows, config, result), elapsedMs: performance.now() - started });
   } catch {
     self.postMessage({ error: 'Yerleşim güvenli biçimde doğrulanamadı.' });
   }
