@@ -42,7 +42,7 @@ export function expandPmcSnapshot(snapshot) {
       snapshot.result.pallets.some(pallet=>!Array.isArray(pallet?.items))) return null;
   const positions = new Map(snapshot.result.placements.map(item=>[item.id,item]));
   return { ...snapshot.result, pallets:snapshot.result.pallets.map(pallet=>({
-    ...pallet,items:pallet.items.map(id=>positions.get(id)).filter(Boolean),
+    ...pallet,items:pallet.items.map(id=>positions.get(id)??{id}),
   })) };
 }
 

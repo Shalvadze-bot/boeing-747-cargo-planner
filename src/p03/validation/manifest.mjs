@@ -23,6 +23,8 @@ export function ledger(input,rows,pallets,placements,unplaced,held){
    if(kind!=='placed')continue;
    if(!validBox(p)||!decks.has(p.palletId)){fail('PLACEMENT_INVALID','Geçersiz koordinat, ölçü veya palet.',[id]);continue}
    uniquePlaced.add(id);
+   if(p.adjacentPalletIds!==undefined&&(!Array.isArray(p.adjacentPalletIds)||p.adjacentPalletIds.some(id=>!decks.has(id)||id===p.palletId)||new Set(p.adjacentPalletIds).size!==p.adjacentPalletIds.length))fail('ADJACENT_INVALID','Komşu palet kaydı geçersiz.',[id]);
+   if(input.mode!=='long'&&p.adjacentPalletIds?.length)fail('UNAUTHORIZED_ADJACENCY','Standart yük komşu palet işgal edemez.',[id]);
    const sorted=a=>a.sort((a,b)=>a-b);
    const original=sorted([r.w,r.l,r.h]);
    if(sorted([p.w,p.l,p.h]).some((n,i)=>Math.abs(n-original[i])>EPS))fail('SIZE_CHANGED','Fiziksel parça ölçüleri değiştirilmiş.',[id]);

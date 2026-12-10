@@ -43,8 +43,9 @@ function assess(input){
  }
  if(valid.length)findings.push(record(4,'PASS','NO_VOLUME_CONFLICT','Aynı palet üzerindeki kutular karşılaştırıldı.'));
  for(let i=0;i<valid.length;i++)for(let j=i+1;j<valid.length;j++){
-  const a=valid[i],b=valid[j];if(a.palletId!==b.palletId)continue;
-  const hit=intersection(a,b);
+  const a=valid[i],b=valid[j];if(standard&&a.palletId!==b.palletId)continue;
+  const globalBox=p=>({...p,y:p.y+(pallets.findIndex(d=>d.id===p.palletId))*profile.deck.length});
+  const hit=intersection(!standard&&profile?globalBox(a):a,!standard&&profile?globalBox(b):b);
   if(hit.type==='separation')continue;
   findings.push(record(4,hit.type==='collision'?'FAIL':'PASS',hit.type.toUpperCase(),{collision:'Hacimsel çakışma.',face:'Yüzey teması.',edge:'Kenar teması.',corner:'Köşe teması.'}[hit.type],a,{affectedCargoIds:[a.id,b.id],actualValue:hit,unit:'mm'}));
  }

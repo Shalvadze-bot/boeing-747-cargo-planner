@@ -20,7 +20,7 @@ test('creates a real three-tab workbook with full plan values and literal load n
   const summary = await readSheet(data,'Palet özeti');
   const placed = await readSheet(data,'Parça yerleşimleri');
   const unplaced = await readSheet(data,'Yerleşmeyen yükler');
-  assert.equal(summary[2][1],4);
+  assert.equal(summary.find(row=>row[0]==='Toplam istenen parça')[1],4);
   assert.match(summary[1][0],/Uçuş operasyonları için onaylı değildir/);
   assert.equal(placed.length,4);
   assert.equal(placed.find(row=>row[2]===text)[11],120);
