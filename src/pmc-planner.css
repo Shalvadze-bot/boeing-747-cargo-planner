@@ -120,3 +120,41 @@
 .pmc-research-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:10px}
 .pmc-research-fields label{display:grid;gap:4px;min-width:0}
 .pmc-research input[type=number],.pmc-research select{min-width:0;padding:5px 8px;border:1px solid #34445c;border-radius:6px;color:#e0e9f7;background:#101d30}
+
+/* One aligned toolbar; compact screens scroll the controls without shrinking labels. */
+.pmc-command-scroll{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain;background:#101a25;border-bottom:1px solid #2c3e51;scrollbar-width:thin}
+.pmc-output .pmc-command-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;width:max-content;min-width:100%;padding:10px 14px;border:0;box-sizing:border-box}
+.pmc-command-title{display:flex;align-items:center;gap:10px;flex:none;white-space:nowrap;margin:0;color:#e6edf6;font-size:18px;line-height:40px}
+.pmc-command-title>span{color:var(--amber);font-size:14px}
+.pmc-command-group{display:flex;align-items:center;flex:none;gap:8px;border-left:1px solid #34445c;padding-left:12px;min-height:40px}
+.pmc-command-bar .ai-view-switch{margin:0;display:flex;gap:0}
+.pmc-command-bar button,.pmc-command-bar select{font:inherit;font-size:14px;min-height:40px;height:40px;line-height:1.2;border-radius:7px;white-space:nowrap}
+.pmc-command-bar button{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px}
+.pmc-command-bar .ai-view-switch .active{color:var(--amber);border-color:#b98b27;background:#302a1b}
+.pmc-command-pallet,.pmc-command-camera{position:relative}
+.pmc-command-pallet{color:var(--amber)}
+.pmc-command-pallet>svg:first-child{position:absolute;left:22px;pointer-events:none}
+.pmc-command-pallet>svg:last-child,.pmc-command-camera>svg{position:absolute;right:10px;pointer-events:none}
+.pmc-command-bar select{appearance:none;background:#172638;color:#dce5f0;border:1px solid #34445c;padding:8px 32px 8px 12px;max-width:210px}
+.pmc-command-pallet select{padding-left:34px;color:var(--amber);border-color:#b98b27;background:#29271e}
+.pmc-command-bar .pmc-checkbox{gap:6px;margin:0;font-size:14px;white-space:nowrap}
+.pmc-command-bar .pmc-checkbox input{width:18px;height:18px;margin:0;accent-color:var(--amber)}
+.pmc-command-bar .pmc-scene-tools{flex-wrap:nowrap;gap:8px;margin-left:auto}
+.pmc-command-bar .pmc-scene-zoom{flex:none;gap:5px}
+.pmc-command-bar .pmc-scene-zoom span{font-size:14px;width:44px}
+.pmc-command-bar .pmc-scene-zoom button,.pmc-command-bar .pmc-plan-download{width:40px;padding:8px}
+.pmc-command-bar button:focus-visible,.pmc-command-bar select:focus-visible,.pmc-command-scroll:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+.pmc-command-scroll{container-type:inline-size}
+.pmc-output .pmc-command-bar{gap:6px;padding-inline:10px}
+.pmc-command-group{padding-left:7px;gap:6px}
+.pmc-command-pallet select{width:170px}
+.pmc-command-camera select{width:142px}
+.pmc-command-pallet>svg:first-child{left:17px}
+.pmc-command-bar .pmc-scene-tools{gap:5px}
+@container (max-width: 1180px){
+  .pmc-output .pmc-command-bar{width:100%;flex-wrap:wrap;justify-content:flex-start;gap:8px}
+  .pmc-command-title{flex-basis:100%;line-height:28px}
+  .pmc-command-bar .pmc-scene-tools{margin-left:0}
+}
+.pmc-output .pmc-command-bar{gap:4px}
+.pmc-command-pallet select{width:184px}

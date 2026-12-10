@@ -4,7 +4,7 @@ import { SBS } from './p03/geometry/pallet-transform.mjs';
 import './p03-panel.css';
 
 const LAB_URL = 'https://cargo-planner-p03-validation-lab.jonahshalvadze.chatgpt.site/';
-const states = {PASS:'Uygun', FAIL:'İhlal', UNKNOWN:'Belirsiz', NOT_APPLICABLE:'Uygulanmaz'};
+const states = {PASS:'Uygun', FAIL:'İhlal', UNKNOWN:'Belirsiz', PARTIAL:'Eksik yerleşim', NOT_APPLICABLE:'Uygulanmaz'};
 const reasons = {
   MISSING_LAYOUT:'Yerleşim hesabı bekleniyor.',
   ENGINE_ERROR:'Yerleşim motoru bir sonuç üretemedi.',
@@ -82,16 +82,21 @@ export default function P03Panel({assessment,stale=false,busy=false,selectedPall
   const targetCurrent=ready && target && !!targetPosition && target.positionId===targetPosition
     && target.rotation===rotation && (!selected || target.palletId===palletId);
   return <section className="p03-panel" aria-label="Geometri doğrulaması">
-    <div className="panel-heading p03-heading"><h2><ShieldCheck size={19} aria-hidden="true"/>Geometri doğrulaması</h2><span className="pmc-tag">P03</span></div>
+    <details className="p03-details">
+      <summary className="p03-compact-summary"><ShieldCheck size={17} aria-hidden="true"/><span>Geometri</span>
+        <span aria-live="polite">{ready ? <Status value={report.simulationGeometryStatus==='PASS'?active?.simulationGeometryStatus:report.simulationGeometryStatus}/> : <span className="p03-status p03-UNKNOWN">{busy?'Kontrol ediliyor':stale?'Güncel değil':'Bekleniyor'}</span>}</span>
+        <span className="p03-details-label">Ayrıntılar</span>
+      </summary>
+      {!ready && <p className="p03-visible-notice">{message}</p>}
     <div className="p03-body" aria-live="polite">
       {ready ? <>
         <div className="p03-metric"><span>{title} · Simülasyon</span><Status value={active?.simulationGeometryStatus}/></div>
         <div className="p03-metric"><span>Plan · {report.placedCount}/{report.requestedCount} parça yerleşti</span>{selected && <Status value={report.simulationGeometryStatus}/>}</div>
         <div className="p03-metric"><span>En düşük tavan payı</span><strong>{marginText(roof?.signedMargin)}</strong></div>
       </> : <p>{message}</p>}
-      <div className="p03-metric"><span>Operasyonel onay</span><strong>UNKNOWN</strong></div>
+      <div className="p03-metric"><span>Operasyonel onay</span><strong>Doğrulanmadı</strong></div>
     </div>
-    <details className="p03-details"><summary>Doğrulama ayrıntıları</summary>
+
       {ready && <div className="p03-list">{checks.map(c=><Check key={c.checkId} check={c} placedIds={placedIds} onItem={onItem}/>)}</div>}
       {!ready && reason && <p className="p03-cause">Kayıt kodu <code>{reason}</code></p>}
       <div className="p03-target"><h3>Hedef konum simülasyonu</h3>
@@ -111,5 +116,6 @@ export default function P03Panel({assessment,stale=false,busy=false,selectedPall
       </div>
       <a className="p03-lab-link" href={LAB_URL} target="_blank" rel="noreferrer">P03 test laboratuvarını aç ↗</a>
     </details>
+    {!ready && <p className="p03-pending-note" role="status">{message}</p>}
   </section>;
 }
