@@ -1,5 +1,7 @@
+import {compactJson,expandJson} from './persistence/compact-json.mjs';
+import {readArchive} from './persistence/archive.mjs';
 import {withLocalWriteLock} from './persistence/write-lock.mjs';
-import {CACHE_SESSION,replaceCache,recoverCache,readJson,assertCacheSession} from './persistence/local-cache.mjs';
+import {CACHE_SESSION,CACHE_PROJECT,replaceCache,recoverCache,readJson,assertCacheSession} from './persistence/local-cache.mjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { App } from './App';
 import { ProjectActivity } from './ProjectActivity';
@@ -19,7 +21,7 @@ function readLocalPayload() {
   const aircraft = read(AIRCRAFT_KEY) || read(PREVIOUS_AIRCRAFT_KEY);
   const pmc = read(PMC_KEY);
   const recovery = read(RECOVERY_KEY);
-  const history = read(PLAN_HISTORY_KEY);
+  const history = expandJson(read(PLAN_HISTORY_KEY));
   return aircraft || pmc || recovery || history
     ? { version: 1, aircraft, pmc, recovery: Array.isArray(recovery) ? recovery : [],
       ...(history !== null ? { optimizationHistory:history } : {}) }
@@ -35,11 +37,12 @@ function readLegacyPlan() {
   catch { return null; }
 }
 
-async function hydrateLocalPlan(payload) {
+async function hydrateLocalPlan(payload,projectId) {
   return withLocalWriteLock(()=>{
     const values={};
     for(const [key,value] of [[AIRCRAFT_KEY,payload.aircraft],[PMC_KEY,payload.pmc],[RECOVERY_KEY,payload.recovery],[PLAN_HISTORY_KEY,payload.optimizationHistory]])
-      values[key]=value==null?null:JSON.stringify(value);
+      values[key]=value==null?null:JSON.stringify(key===PLAN_HISTORY_KEY?compactJson(value):value);
+    values[CACHE_PROJECT]=projectId;
     values[OWNER_KEY]='sites';
     values[CACHE_SESSION]=crypto.randomUUID();
     replaceCache(localStorage,values);
@@ -60,6 +63,13 @@ function projectTimestamp(value) {
 
 function SimulationNotice() {
   return <footer className="cloud-simulation-note">SİMÜLASYON — Uçuş operasyonları için onaylı değildir. Gerçek yükleme için onaylı uçak ve operatör limitleri gerekir.</footer>;
+}
+
+function saveBody(payload,expected,projectId) {
+  const historyArchive=readArchive(localStorage).filter(r=>r.kind==='history-snapshot'&&r.projectId===projectId).map(r=>JSON.parse(r.raw));
+  const body={payload,...(expected!==undefined?{expected}:{}),...(historyArchive.length?{historyArchive}:{})};
+  const packed=compactJson(body);
+  return packed?.format==='cargo-json-dictionary'?{packed}:body;
 }
 
 async function projectRequest(path = '', { method = 'GET', body, signal } = {}) {
@@ -147,7 +157,7 @@ export function CloudPlanGate() {
 
   async function activateProject(data) {
     if (!validPayload(data.payload)) throw new Error('Yük listesinin veri biçimi tanınmıyor.');
-    const session=await hydrateLocalPlan(data.payload);
+    const session=await hydrateLocalPlan(data.payload,data.id);
     localStorage.setItem(LAST_LIST_KEY, data.id);
     projectRef.current = { id: data.id, updatedAt: data.updated_at, canEdit: data.can_edit === true, session, basePayload:data.payload };
     setRenameDraft(null);
@@ -183,9 +193,10 @@ export function CloudPlanGate() {
           return {...project.basePayload,...(readLocalPayload() || EMPTY_PAYLOAD)};
         });
         serialized = JSON.stringify(payload);
-        if(new TextEncoder().encode(JSON.stringify({payload,expected:project.updatedAt})).length>2_000_000)throw new Error('Kayıt istek sınırını aşıyor. Yerel plan korundu.');
+        const body=await withLocalWriteLock(()=>{assertCacheSession(localStorage,project.session);return saveBody(payload,project.updatedAt,project.id);});
+        if(new TextEncoder().encode(JSON.stringify(body)).length>2_000_000)throw new Error('Kayıt istek sınırını aşıyor. Yerel plan korundu.');
         const data = await projectRequest('/' + project.id, {
-          method: 'PATCH', body: { payload, expected: project.updatedAt },
+          method: 'PATCH', body,
         });
         project.updatedAt = data.updated_at;
         assertCacheSession(localStorage,project.session);
@@ -260,7 +271,7 @@ export function CloudPlanGate() {
     if (!cleanName || cleanName.length > 80 || busy) return;
     setBusy(true); setError('');
     try {
-      const project = await projectRequest('', { method: 'POST', body: { name: cleanName, payload } });
+      const project = await projectRequest('', { method: 'POST', body: { name: cleanName, ...saveBody(payload,undefined,null) } });
       await activateProject(project);
       setShowCreate(false); setDraftName('');
       if (payload !== EMPTY_PAYLOAD) setLegacyPlan(null);

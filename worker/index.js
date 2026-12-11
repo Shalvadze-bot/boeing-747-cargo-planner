@@ -1,3 +1,5 @@
+import {expandJson} from '../src/persistence/compact-json.mjs';
+import {openCloudRecord,storeCloudRecord} from '../src/persistence/cloud-record.mjs';
 import { handleAi } from './ai-route.mjs';
 
 const projectsPath = "/api/projects";
@@ -49,6 +51,7 @@ async function handleProjects(request, url, env) {
           return reply({ error: "Yük listesi verisi çok büyük." }, 413);
         }
         input = JSON.parse(raw);
+        if (input?.packed) input = {name:input.name,...expandJson(input.packed)};
         if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid body");
       } catch {
         return reply({ error: "Yük listesi bilgileri okunamadı." }, 400);
@@ -67,20 +70,37 @@ async function handleProjects(request, url, env) {
   }
 
   try {
-    const result = await fetch(new URL("/functions/v1/cargo-sites", env.SUPABASE_URL), {
+    const gateway = async (op, payload = input.payload) => fetch(new URL("/functions/v1/cargo-sites", env.SUPABASE_URL), {
       method: "POST",
-      headers: {
-        apikey: env.SUPABASE_PUBLISHABLE_KEY,
-        "X-Cargo-Worker-Token": env.CARGO_WORKER_TOKEN,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        owner, email, id, operation, name: input.name,
-        activity: true, actor: displayName(request, email), member: input.email,
-        payload: input.payload, expected: input.expected,
-      }),
+      headers: {apikey:env.SUPABASE_PUBLISHABLE_KEY,"X-Cargo-Worker-Token":env.CARGO_WORKER_TOKEN,"Content-Type":"application/json"},
+      body:JSON.stringify({owner,email,id,operation:op,name:input.name,activity:true,
+        actor:displayName(request,email),member:input.email,payload,expected:input.expected}),
     });
+    if (operation === 'save' || operation === 'create') {
+      let previous = null;
+      if (operation === 'save') {
+        const probe = await gateway('read', undefined);
+        if (!probe.ok) return reply({error:'Yük listesi açılamadı.'},[403,404].includes(probe.status)?probe.status:502);
+        const current = await probe.json();
+        if (current.can_edit !== true) return reply({error:'Bu işlem liste sahibine açık.'},403);
+        if (current.updated_at !== input.expected) return reply({error:'Yük listesi başka cihazda güncellendi.'},409);
+        previous = current.payload;
+      }
+      input.payload = storeCloudRecord(previous,input.payload,input.historyArchive);
+      // Existing Edge Function / SQL limits remain in force, with room for identity metadata.
+      if (new TextEncoder().encode(JSON.stringify(input.payload)).length > 1_900_000)
+        return reply({error:'Arşiv kapasitesi aşıldı. Önceki kayıt korundu.'},413);
+    }
+    const result = await gateway(operation);
     const data = await result.json();
+    if(result.ok && ['read','create'].includes(operation) && data.payload) {
+      const record=openCloudRecord(data.payload);
+      if(url.searchParams.has('archive')) {
+        if(data.can_edit!==true)return reply({error:'Bu işlem liste sahibine açık.'},403);
+        return reply({id:data.id,updated_at:data.updated_at,archive:record.archive});
+      }
+      data.payload=record.payload;
+    }
     if (!result.ok && ![400, 403, 404, 409, 413].includes(result.status)) {
       return reply({ error: "Supabase bağlantısı şu anda kullanılamıyor." }, 502);
     }
@@ -89,7 +109,8 @@ async function handleProjects(request, url, env) {
         .replace(/^Proje /, "Yük listesi ").replace("proje sahibine", "liste sahibine");
     }
     return reply(operation === "list" && result.ok ? { projects: data } : data, result.status);
-  } catch {
+  } catch (error) {
+    if([400,413].includes(error.status))return reply({error:error.message},error.status);
     return reply({ error: "Supabase bağlantısı kurulamadı." }, 502);
   }
 }

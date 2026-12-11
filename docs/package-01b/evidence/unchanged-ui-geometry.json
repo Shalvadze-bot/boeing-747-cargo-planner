@@ -1,0 +1,92 @@
+[
+  {
+    "path": "src/CargoNavbar.jsx",
+    "unchanged": true,
+    "sha256": "e229afb18f2e834a2e18b10855163f2eba73b9a9a6aee7888add1b19c4f43687"
+  },
+  {
+    "path": "src/P03Panel.jsx",
+    "unchanged": true,
+    "sha256": "ca7eef7a7128894023a71864a4ace7a8f96cd0382189452274662a1257d6f96e"
+  },
+  {
+    "path": "src/PmcPlanView.jsx",
+    "unchanged": true,
+    "sha256": "86baccd159a97a40876007e4620c503b33a218a2b7f344ab603ffd24f6daa968"
+  },
+  {
+    "path": "src/PmcScene.jsx",
+    "unchanged": true,
+    "sha256": "3a279d09eba1b9f92a9bc09fc2e8b131edb58c212271f46bff306ae98afec5de"
+  },
+  {
+    "path": "src/ai-packing.css",
+    "unchanged": true,
+    "sha256": "a804e117fbe59d1c6f69453f97055ceefee3121108477e64938f1b7c6c4e866e"
+  },
+  {
+    "path": "src/aircraft-scene.css",
+    "unchanged": true,
+    "sha256": "d8ee27c9f0899590565856e56fca44b2bc147c547bbc1a6f89359624705ee1c1"
+  },
+  {
+    "path": "src/cargo-messenger.css",
+    "unchanged": true,
+    "sha256": "9173d85767c77f9719ecdf287abe1eab0c787dfab2a179d1ccee8fe5314a3a0f"
+  },
+  {
+    "path": "src/cargo-navbar.css",
+    "unchanged": true,
+    "sha256": "c70f5f3a6c2358fe6121761d5d9a4659dea330f925fc8ab7c345c8535f378fa2"
+  },
+  {
+    "path": "src/p03-panel.css",
+    "unchanged": true,
+    "sha256": "e461aceb687801f70f96ec3b3ff4268e27a4a572570e530e8f51c552f862c011"
+  },
+  {
+    "path": "src/p03/geometry/box.mjs",
+    "unchanged": true,
+    "sha256": "1502cbfda76f2d76c676f969a6c8df5aed27da8f52a0141fcab01b15083633f4"
+  },
+  {
+    "path": "src/p03/geometry/contour.mjs",
+    "unchanged": true,
+    "sha256": "a01403e532c68ea812793c2ccad4f920da32c29107ea39c0b3de6f94f3e77951"
+  },
+  {
+    "path": "src/p03/geometry/pallet-transform.mjs",
+    "unchanged": true,
+    "sha256": "fd4992c9439faff0f7ae8c21c53a5375116f55ac81b65241d25f68d131af39bb"
+  },
+  {
+    "path": "src/p03/geometry/profile-hash.mjs",
+    "unchanged": true,
+    "sha256": "64e9d955c16611e48e6b4bf88a44a7fcbf7b9649dbebd416c7d2d0502cb07731"
+  },
+  {
+    "path": "src/p03/geometry/profile-registry.mjs",
+    "unchanged": true,
+    "sha256": "a516eb850d7a7dfcf41e7d0612e320351b1cd78a66037bbfda39069525ec86fc"
+  },
+  {
+    "path": "src/p03/geometry/vertical-policy.mjs",
+    "unchanged": true,
+    "sha256": "e4a7dc3c885de715bdb582e42eaaac9bed59aa5da7b8bccae4b74c5322a7aa64"
+  },
+  {
+    "path": "src/pmc-planner.css",
+    "unchanged": true,
+    "sha256": "64d80ff2dd51d5fd754ee0636b829f716db56bbca56cc07f4d3fc698bbc29eca"
+  },
+  {
+    "path": "src/pmc-scene.css",
+    "unchanged": true,
+    "sha256": "38e774d38b56cbaef96ecf6c7619b371cbaa7fb350bec7f284398a891d8a6cf1"
+  },
+  {
+    "path": "src/styles.css",
+    "unchanged": true,
+    "sha256": "9a8ccff1c6890288e83f5c42948d5000f1ccd311744f1f9d4a67bc4e92d6dbf1"
+  }
+]

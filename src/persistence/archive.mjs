@@ -34,7 +34,8 @@ export function persistArchive(storage,records) {
   const entries=[...before.entries], staged=[];
   for(const r of records){
     if(!r||typeof r.id!=='string'||typeof r.kind!=='string'||typeof r.raw!=='string')throw storageError('Arşiv kaydı geçersiz.');
-    const record={id:r.id,kind:r.kind,raw:r.raw}, old=byId.get(r.id);
+    if(r.projectId!==undefined&&typeof r.projectId!=='string')throw storageError('Arşiv projesi geçersiz.');
+    const record={id:r.id,kind:r.kind,raw:r.raw,...(r.projectId?{projectId:r.projectId}:{})}, old=byId.get(r.id);
     if(old){if(JSON.stringify(old)!==JSON.stringify(record))throw storageError('Arşiv kimliği başka bir kayda ait.');continue;}
     const raw=JSON.stringify(record), hash=canonicalHash(raw);
     staged.push({raw,hash}); entries.push({id:r.id,hash});byId.set(r.id,record);
