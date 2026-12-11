@@ -2,7 +2,7 @@ import {fingerprints} from './p03/validation/report.mjs';
 import {evaluateCandidate,placementHash} from './p03/candidate-gateway.mjs';
 import {recordAircraftCandidates,acceptedAircraftAssignment} from './p03/aircraft-gateway.mjs';
 import {PMC} from './pmc-engine.mjs';
-import {slots, place} from './engine.mjs';
+import {balanceIncomingPallets} from './balanced-transfer.mjs';
 
 export function preparePmcTransfer(result,originalRows=result?.validationOrigin?.rows,currentConfiguration=result?.validationOrigin?.configuration) {
   if (result?.config?.longCargo) throw new Error('Uzun yük test senaryosu gerçek uçak pozisyonlarına aktarılmaz; teknik eşleme ve doğrulama bekleniyor.');
@@ -41,13 +41,8 @@ export function importPmcPallets({cargo,plan,locked=[],result,weights,originalRo
   let nextId=Math.max(0,...cargo.map(c=>Number(c.id.match(/^PAL-(\d+)$/)?.[1])||0));
   const added=pallets.map((p,i)=>recordAircraftCandidates({id:`PAL-${String(++nextId).padStart(2,'0')}`,name:`PMC ${String(p.index+1).padStart(2,'0')} · ${p.items.length} parça`,weight:Number(weights[i]),l:PMC.length,w:PMC.width,h:p.height,priority:1,pmc:{version:2,sourceKey,index:p.index,items:p.items,mirrored:!!result.config?.mirrored,source:palletSource(result,originalRows,currentConfiguration,p.index)}},{rotationPermission}));
   const nextCargo=[...cargo,...added];
-  let nextPlan={...plan};
-  for(const item of added) for(const slot of slots){
-    if(nextPlan[slot.id] || locked.includes(slot.id))continue;
-    const attempt=place(nextPlan,nextCargo,item.id,slot.id);
-    if(!attempt.error){nextPlan=attempt.plan;break;}
-  }
-  return {cargo:nextCargo,plan:nextPlan,added,waiting:added.filter(item=>!Object.values(nextPlan).includes(item.id))};
+  const placement=balanceIncomingPallets({cargo:nextCargo,plan,locked,added});
+  return {cargo:nextCargo,...placement,added};
 }
 
 // One centimetre is 0.01 scene metres for every bay, independent of target limits.

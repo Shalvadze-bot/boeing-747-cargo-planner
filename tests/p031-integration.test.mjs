@@ -43,7 +43,11 @@ test('P03.1-T02 actual AI worker rejects an invalid baseline alternative',async(
  assert.equal(research.evaluation.validationReport.operationalStatus,'UNKNOWN');
 });
 test('P03.1-T04 actual automatic import blocks the wrong side',()=>{
- const next=transfer();assert.ok(next.plan.M02);assert.equal(next.plan.M01,undefined);assert.equal(next.waiting.length,0);
+ const counterweight={id:'BALANCE',name:'Balance',weight:200,l:100,w:80,h:100,priority:2};
+ const next=transfer({cargo:[counterweight],plan:{M09:'BALANCE'},locked:['M09']});
+ const position=Object.keys(next.plan).find(sid=>next.plan[sid]===next.added[0].id);
+ assert.ok(position);assert.equal(slot(position).side,1);assert.equal(next.waiting.length,0);
+ assert.equal(next.plan.M09,'BALANCE');
  for(const [id,label] of Object.entries(SBS_SLOT_MAP))assert.equal(acceptedAircraftAssignment(next.added[0],slot(id)).permitted,label.endsWith('R'));
 });
 test('P03.1-T05 actual manual assignment blocks the wrong side',()=>{
@@ -51,8 +55,12 @@ test('P03.1-T05 actual manual assignment blocks the wrong side',()=>{
  assert.ok(place(next.plan,next.cargo,next.added[0].id,'M04').plan);
 });
 test('P03.1-T06 explicit simulated rotation is recorded and source stays immutable',()=>{
- const source=fresh(),before=structuredClone(source);const next=transfer({result:source,rotationPermission:'allowed'});
- assert.deepEqual(source,before);assert.ok(next.plan.M01);
+ const source=fresh(),before=structuredClone(source);
+ const counterweight={id:'BALANCE',name:'Balance',weight:200,l:100,w:80,h:100,priority:2};
+ const next=transfer({result:source,rotationPermission:'allowed',cargo:[counterweight],plan:{M10:'BALANCE'},locked:['M10']});
+ assert.deepEqual(source,before);
+ const position=Object.keys(next.plan).find(sid=>next.plan[sid]===next.added[0].id);
+ assert.ok(position);assert.equal(slot(position).side,0);assert.equal(next.added[0].pmc.assignments[position].rotationDegrees,180);
  const record=next.added[0].pmc.assignments.M01;assert.equal(record.rotationDegrees,180);
  close(record.placements[0].x,1503.4);close(record.placements[0].y,2240);close(record.signedMargin,436);
  assert.equal(record.actualPhysicalRotationPermission,'UNKNOWN');assert.equal(record.targetPositionId,'ABL');
@@ -113,7 +121,7 @@ test('P03.1-T19 rear and lower targets remain UNKNOWN',()=>{
 test('P03.1-T20 automatic import preserves locked existing positions',()=>{
  const original=transfer(),id=original.added[0].id;
  const next=transfer({cargo:original.cargo,plan:{M02:id},locked:['M02'],result:stampPlannerResult(runPacking(rows,{...config,mirrored:true}),rows,{...config,mirrored:true})});
- assert.equal(next.plan.M02,id);assert.equal(original.plan.M02,id);
+ assert.equal(next.plan.M02,id);assert.deepEqual(original.plan,{});assert.equal(original.waiting.length,1);
 });
 test('P03.1-T21 Long Cargo known collision remains FAIL',()=>{
  const longRows=[{...rows[0],quantity:2,width:30,length:350,height:30}],c={...config,longCargo:true};
