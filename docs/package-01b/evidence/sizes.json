@@ -1,0 +1,74 @@
+[
+  {
+    "pmc": 1,
+    "pieces": 1,
+    "density": "sparse",
+    "historyBefore": 39592,
+    "historyAfter": 12711,
+    "historyReductionPercent": 67.9,
+    "requestBefore": 39916,
+    "requestAfter": 12929,
+    "cloudRecordWithArchive": 13794,
+    "archivedRecords": 5
+  },
+  {
+    "pmc": 1,
+    "pieces": 6,
+    "density": "dense",
+    "historyBefore": 46100,
+    "historyAfter": 14633,
+    "historyReductionPercent": 68.3,
+    "requestBefore": 46424,
+    "requestAfter": 14851,
+    "cloudRecordWithArchive": 15716,
+    "archivedRecords": 5
+  },
+  {
+    "pmc": 10,
+    "pieces": 10,
+    "density": "sparse",
+    "historyBefore": 55736,
+    "historyAfter": 17593,
+    "historyReductionPercent": 68.4,
+    "requestBefore": 56061,
+    "requestAfter": 17811,
+    "cloudRecordWithArchive": 18676,
+    "archivedRecords": 5
+  },
+  {
+    "pmc": 10,
+    "pieces": 60,
+    "density": "dense",
+    "historyBefore": 121316,
+    "historyAfter": 36939,
+    "historyReductionPercent": 69.6,
+    "requestBefore": 121641,
+    "requestAfter": 37157,
+    "cloudRecordWithArchive": 38021,
+    "archivedRecords": 5
+  },
+  {
+    "pmc": 30,
+    "pieces": 30,
+    "density": "sparse",
+    "historyBefore": 92032,
+    "historyAfter": 28547,
+    "historyReductionPercent": 69,
+    "requestBefore": 92357,
+    "requestAfter": 28765,
+    "cloudRecordWithArchive": 29630,
+    "archivedRecords": 5
+  },
+  {
+    "pmc": 30,
+    "pieces": 180,
+    "density": "dense",
+    "historyBefore": 290228,
+    "historyAfter": 87076,
+    "historyReductionPercent": 70,
+    "requestBefore": 290554,
+    "requestAfter": 87294,
+    "cloudRecordWithArchive": 88171,
+    "archivedRecords": 5
+  }
+]

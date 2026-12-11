@@ -1,0 +1,1908 @@
+TAP version 13
+# Subtest: A330 schematic has a tapered fuselage, twin engines, forward left door and two lower holds
+ok 1 - A330 schematic has a tapered fuselage, twin engines, forward left door and two lower holds
+  ---
+  duration_ms: 15.92775
+  type: 'test'
+  ...
+# Subtest: selected lower deck is not concealed by the upper floor; separation shows both
+ok 2 - selected lower deck is not concealed by the upper floor; separation shows both
+  ---
+  duration_ms: 0.161916
+  type: 'test'
+  ...
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/aircraft-ui-9012.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/aircraft-ui-9012.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/aircraft-ui-9012.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/aircraft-ui-9012.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/aircraft-ui-9012.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Subtest: PMC opens by default; home controls, aircraft modes and round trips preserve both plans
+ok 3 - PMC opens by default; home controls, aircraft modes and round trips preserve both plans
+  ---
+  duration_ms: 756.194625
+  type: 'test'
+  ...
+# (node:9013) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: standard result remains deterministic; a gated strategy improves synthetic shipment
+ok 4 - standard result remains deterministic; a gated strategy improves synthetic shipment
+  ---
+  duration_ms: 27.434333
+  type: 'test'
+  ...
+# Subtest: invalid coordinates, wrong orientation, and missing identities are rejected
+ok 5 - invalid coordinates, wrong orientation, and missing identities are rejected
+  ---
+  duration_ms: 11.737833
+  type: 'test'
+  ...
+# Subtest: known max gross is enforced and long cargo manual anchors stay fixed
+ok 6 - known max gross is enforced and long cargo manual anchors stay fixed
+  ---
+  duration_ms: 6.591042
+  type: 'test'
+  ...
+# Subtest: missing key, unknown model, no edit permission, extra pilot members and unauthorized origins block API
+ok 7 - missing key, unknown model, no edit permission, extra pilot members and unauthorized origins block API
+  ---
+  duration_ms: 39.788541
+  type: 'test'
+  ...
+# Subtest: successful Responses call uses a strict function and stores real usage without manifest or key
+ok 8 - successful Responses call uses a strict function and stores real usage without manifest or key
+  ---
+  duration_ms: 12.585625
+  type: 'test'
+  ...
+# Subtest: provider errors and invalid output use bounded, safe responses and never include provider content
+ok 9 - provider errors and invalid output use bounded, safe responses and never include provider content
+  ---
+  duration_ms: 6.631
+  type: 'test'
+  ...
+# Subtest: cancellation and timeout abort the provider and conservatively retain their reservation
+ok 10 - cancellation and timeout abort the provider and conservatively retain their reservation
+  ---
+  duration_ms: 1006.642625
+  type: 'test'
+  ...
+# Subtest: concurrent test-budget reservations cannot overspend across the two allowed users
+ok 11 - concurrent test-budget reservations cannot overspend across the two allowed users
+  ---
+  duration_ms: 7.263208
+  type: 'test'
+  ...
+# Subtest: duplicate attempts, invalid sequence, and rate limits are enforced before provider usage
+ok 12 - duplicate attempts, invalid sequence, and rate limits are enforced before provider usage
+  ---
+  duration_ms: 4.265125
+  type: 'test'
+  ...
+# Subtest: mock mode is loopback preview only and never contacts OpenAI
+ok 13 - mock mode is loopback preview only and never contacts OpenAI
+  ---
+  duration_ms: 1.184084
+  type: 'test'
+  ...
+# (node:9014) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: chat checks existing project permission and origin before contacting OpenAI
+ok 14 - chat checks existing project permission and origin before contacting OpenAI
+  ---
+  duration_ms: 51.103375
+  type: 'test'
+  ...
+# Subtest: chat forwards text across fragmented SSE, emits only allowlisted cards and settles shared ledger
+ok 15 - chat forwards text across fragmented SSE, emits only allowlisted cards and settles shared ledger
+  ---
+  duration_ms: 16.735541
+  type: 'test'
+  ...
+# Subtest: untrusted model actions and shared budget reject plan writes or additional calls
+ok 16 - untrusted model actions and shared budget reject plan writes or additional calls
+  ---
+  duration_ms: 4.351
+  type: 'test'
+  ...
+# Subtest: cancelling the chat stream aborts the provider and retains reserved cost with missing usage
+ok 17 - cancelling the chat stream aborts the provider and retains reserved cost with missing usage
+  ---
+  duration_ms: 3.734
+  type: 'test'
+  ...
+# Subtest: quoted CSV and Excel-shaped tables preserve explicit dimensions and per-piece weights
+ok 18 - quoted CSV and Excel-shaped tables preserve explicit dimensions and per-piece weights
+  ---
+  duration_ms: 1.630917
+  type: 'test'
+  ...
+# Subtest: a selected PMC can be repacked without changing cargo identity or positions elsewhere
+ok 19 - a selected PMC can be repacked without changing cargo identity or positions elsewhere
+  ---
+  duration_ms: 11.839167
+  type: 'test'
+  ...
+# Subtest: explicit dimensions and quantity; order is never silently assumed
+ok 20 - explicit dimensions and quantity; order is never silently assumed
+  ---
+  duration_ms: 5.368208
+  type: 'test'
+  ...
+# Subtest: missing quantity and unit remain incomplete
+ok 21 - missing quantity and unit remain incomplete
+  ---
+  duration_ms: 0.378959
+  type: 'test'
+  ...
+# Subtest: multiple lines, decimal commas, explicit units and conversions
+ok 22 - multiple lines, decimal commas, explicit units and conversions
+  ---
+  duration_ms: 0.773625
+  type: 'test'
+  ...
+# Subtest: all dimension permutations
+ok 23 - all dimension permutations
+  ---
+  duration_ms: 0.254459
+  type: 'test'
+  ...
+# Subtest: conflicting units and duplicate quantities are not guessed
+ok 24 - conflicting units and duplicate quantities are not guessed
+  ---
+  duration_ms: 0.143
+  type: 'test'
+  ...
+# Subtest: multiple triplets on a line do not inherit one quantity
+ok 25 - multiple triplets on a line do not inherit one quantity
+  ---
+  duration_ms: 0.105625
+  type: 'test'
+  ...
+# Subtest: invalid values rejected
+ok 26 - invalid values rejected
+  ---
+  duration_ms: 0.136375
+  type: 'test'
+  ...
+# Subtest: negative dimensions are not turned positive
+ok 27 - negative dimensions are not turned positive
+  ---
+  duration_ms: 0.051
+  type: 'test'
+  ...
+# Subtest: parser bounds and malformed text
+ok 28 - parser bounds and malformed text
+  ---
+  duration_ms: 0.470166
+  type: 'test'
+  ...
+# Subtest: file bounds and formats
+ok 29 - file bounds and formats
+  ---
+  duration_ms: 0.450375
+  type: 'test'
+  ...
+# Subtest: unrelated instructions are inert text, not actionable commands
+ok 30 - unrelated instructions are inert text, not actionable commands
+  ---
+  duration_ms: 0.113583
+  type: 'test'
+  ...
+# Subtest: explicit English table with column units and editable order
+ok 31 - explicit English table with column units and editable order
+  ---
+  duration_ms: 0.210583
+  type: 'test'
+  ...
+# Subtest: Turkish reordered columns preserve document order for explicit review
+ok 32 - Turkish reordered columns preserve document order for explicit review
+  ---
+  duration_ms: 4.377708
+  type: 'test'
+  ...
+# Subtest: whitespace tables accepted only with exact recognized headers
+ok 33 - whitespace tables accepted only with exact recognized headers
+  ---
+  duration_ms: 0.29525
+  type: 'test'
+  ...
+# Subtest: table unknown units and absent quantity stay incomplete
+ok 34 - table unknown units and absent quantity stay incomplete
+  ---
+  duration_ms: 0.214708
+  type: 'test'
+  ...
+# Subtest: tables reject incompatible columns, terminate at prose, and never duplicate triplets
+ok 35 - tables reject incompatible columns, terminate at prose, and never duplicate triplets
+  ---
+  duration_ms: 0.162292
+  type: 'test'
+  ...
+# Subtest: uppercase English and Turkish headers stay recognized
+ok 36 - uppercase English and Turkish headers stay recognized
+  ---
+  duration_ms: 0.191416
+  type: 'test'
+  ...
+# Subtest: PDF.js loading-task cleanup preserves successful extraction and original errors
+ok 37 - PDF.js loading-task cleanup preserves successful extraction and original errors
+  ---
+  duration_ms: 0.603959
+  type: 'test'
+  ...
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/demo-tabs-9016.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/demo-tabs-9016.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Subtest: two mounted workspaces cannot overwrite newer custom records even if storage events are missed
+ok 38 - two mounted workspaces cannot overwrite newer custom records even if storage events are missed
+  ---
+  duration_ms: 591.38325
+  type: 'test'
+  ...
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/demo-recovery-ui-9017.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/demo-recovery-ui-9017.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/demo-recovery-ui-9017.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/demo-recovery-ui-9017.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/demo-recovery-ui-9017.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/demo-recovery-ui-9017.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/demo-recovery-ui-9017.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Subtest: confirm/cancel, recoverable demo deletion, undo, reload and large inventories preserve custom cargo
+ok 39 - confirm/cancel, recoverable demo deletion, undo, reload and large inventories preserve custom cargo
+  ---
+  duration_ms: 931.784041
+  type: 'test'
+  ...
+# Subtest: only exact unchanged starter demos are candidates; ids and modified records alone are not
+ok 40 - only exact unchanged starter demos are candidates; ids and modified records alone are not
+  ---
+  duration_ms: 3.141833
+  type: 'test'
+  ...
+# Subtest: verified backup is written before deleting and never changes the custom PMC or its weight
+ok 41 - verified backup is written before deleting and never changes the custom PMC or its weight
+  ---
+  duration_ms: 0.977625
+  type: 'test'
+  ...
+# Subtest: backup failures or readback mismatch block deletion; plan-write failure retains the backup
+ok 42 - backup failures or readback mismatch block deletion; plan-write failure retains the backup
+  ---
+  duration_ms: 1.467625
+  type: 'test'
+  ...
+# Subtest: undo restores demos but preserves newer custom records, occupied positions and locks
+ok 43 - undo restores demos but preserves newer custom records, occupied positions and locks
+  ---
+  duration_ms: 0.954833
+  type: 'test'
+  ...
+# Subtest: undo never replaces a new record that reuses a deleted id
+ok 44 - undo never replaces a new record that reuses a deleted id
+  ---
+  duration_ms: 0.622625
+  type: 'test'
+  ...
+# Subtest: stale tabs and corrupt recovery data fail closed without overwriting saved data
+ok 45 - stale tabs and corrupt recovery data fail closed without overwriting saved data
+  ---
+  duration_ms: 0.233125
+  type: 'test'
+  ...
+# Subtest: inventory may hold more than thirty custom records; demo cleanup imposes no occupancy limit
+ok 46 - inventory may hold more than thirty custom records; demo cleanup imposes no occupancy limit
+  ---
+  duration_ms: 0.885959
+  type: 'test'
+  ...
+# Subtest: an all-demo inventory may become empty and is recoverable
+ok 47 - an all-demo inventory may become empty and is recoverable
+  ---
+  duration_ms: 0.476167
+  type: 'test'
+  ...
+# Subtest: colliding ids protect every record with that id, including an unchanged-looking demo
+ok 48 - colliding ids protect every record with that id, including an unchanged-looking demo
+  ---
+  duration_ms: 0.504167
+  type: 'test'
+  ...
+# Subtest: guarded ordinary autosave cannot overwrite newer data from another tab
+ok 49 - guarded ordinary autosave cannot overwrite newer data from another tab
+  ---
+  duration_ms: 0.561917
+  type: 'test'
+  ...
+# Subtest: a change during backup verification is checked again before deleting the saved plan
+ok 50 - a change during backup verification is checked again before deleting the saved plan
+  ---
+  duration_ms: 0.349333
+  type: 'test'
+  ...
+# Subtest: undo rechecks current data after reading recovery, before writing any restored plan
+ok 51 - undo rechecks current data after reading recovery, before writing any restored plan
+  ---
+  duration_ms: 0.4675
+  type: 'test'
+  ...
+# Subtest: aircraft write transactions use one exclusive cross-tab lock and fail closed without it
+ok 52 - aircraft write transactions use one exclusive cross-tab lock and fail closed without it
+  ---
+  duration_ms: 6.221583
+  type: 'test'
+  ...
+# Subtest: A330 migrates legacy cargo without converting Boeing slot or lock IDs
+ok 53 - A330 migrates legacy cargo without converting Boeing slot or lock IDs
+  ---
+  duration_ms: 0.641458
+  type: 'test'
+  ...
+# Subtest: rejects overweight and occupied placement without mutating plan
+ok 54 - rejects overweight and occupied placement without mutating plan
+  ---
+  duration_ms: 1.472791
+  type: 'test'
+  ...
+# Subtest: moving an existing cargo creates exactly one assignment
+ok 55 - moving an existing cargo creates exactly one assignment
+  ---
+  duration_ms: 0.220291
+  type: 'test'
+  ...
+# Subtest: rejects oversize lower deck and permits a compatible small cargo
+ok 56 - rejects oversize lower deck and permits a compatible small cargo
+  ---
+  duration_ms: 0.180917
+  type: 'test'
+  ...
+# Subtest: optimizer preserves locks, rejects incompatible pallet, and meets all demo constraints
+ok 57 - optimizer preserves locks, rejects incompatible pallet, and meets all demo constraints
+  ---
+  duration_ms: 264.7125
+  type: 'test'
+  ...
+# Subtest: total and zone constraints are enforced for dense plans
+ok 58 - total and zone constraints are enforced for dense plans
+  ---
+  duration_ms: 0.284125
+  type: 'test'
+  ...
+# Subtest: optimizer returns constraint-valid plans across different manifests
+ok 59 - optimizer returns constraint-valid plans across different manifests
+  ---
+  duration_ms: 1877.701167
+  type: 'test'
+  ...
+# Subtest: A330 PMC layout has Airbus main-deck position labels and centerline aft holds
+ok 60 - A330 PMC layout has Airbus main-deck position labels and centerline aft holds
+  ---
+  duration_ms: 0.422667
+  type: 'test'
+  ...
+# Subtest: aircraft home, list navigation, save in place and first list creation
+ok 61 - aircraft home, list navigation, save in place and first list creation
+  ---
+  duration_ms: 2280.717209
+  type: 'test'
+  ...
+# Subtest: versioned immutable profiles preserve sources, conflicts and unknowns
+ok 62 - versioned immutable profiles preserve sources, conflicts and unknowns
+  ---
+  duration_ms: 1.694042
+  type: 'test'
+  ...
+# Subtest: 22 positions preserve each gross source value and transverse direction
+ok 63 - 22 positions preserve each gross source value and transverse direction
+  ---
+  duration_ms: 0.400417
+  type: 'test'
+  ...
+# Subtest: 85 mm boundaries are inclusive at every height
+ok 64 - 85 mm boundaries are inclusive at every height
+  ---
+  duration_ms: 0.166792
+  type: 'test'
+  ...
+# Subtest: explicit transformations, mirrored SBS, and no second mirroring
+ok 65 - explicit transformations, mirrored SBS, and no second mirroring
+  ---
+  duration_ms: 0.322375
+  type: 'test'
+  ...
+# Subtest: an interval evaluates crossed steps and interior linear joints
+ok 66 - an interval evaluates crossed steps and interior linear joints
+  ---
+  duration_ms: 0.939584
+  type: 'test'
+  ...
+# Subtest: boundaries permit face contact and support unions use area once
+ok 67 - boundaries permit face contact and support unions use area once
+  ---
+  duration_ms: 0.371166
+  type: 'test'
+  ...
+# Subtest: default geometry is the v36 curve, never TC-MCZ or the historical trapezoid
+ok 68 - default geometry is the v36 curve, never TC-MCZ or the historical trapezoid
+  ---
+  duration_ms: 0.078167
+  type: 'test'
+  ...
+# Subtest: the standard mode still stacks a supported load on the same PMC
+ok 69 - the standard mode still stacks a supported load on the same PMC
+  ---
+  duration_ms: 2.128459
+  type: 'test'
+  ...
+# Subtest: TC-MCZ keeps unknown real contours, forbids edge intrusion, and limits conditional calculations to SBS
+ok 70 - TC-MCZ keeps unknown real contours, forbids edge intrusion, and limits conditional calculations to SBS
+  ---
+  duration_ms: 0.480958
+  type: 'test'
+  ...
+# Subtest: P03-T01 Dört kenarda tam temas
+ok 71 - P03-T01 Dört kenarda tam temas
+  ---
+  duration_ms: 4.025084
+  type: 'test'
+  ...
+# Subtest: P03-T02 Konturda +0,62 mm boşluk
+ok 72 - P03-T02 Konturda +0,62 mm boşluk
+  ---
+  duration_ms: 0.784209
+  type: 'test'
+  ...
+# Subtest: P03-T03 Konturda −0,38 mm ihlal
+ok 73 - P03-T03 Konturda −0,38 mm ihlal
+  ---
+  duration_ms: 0.746167
+  type: 'test'
+  ...
+# Subtest: P03-T04 Sağ konumda doğru yön
+ok 74 - P03-T04 Sağ konumda doğru yön
+  ---
+  duration_ms: 1.613833
+  type: 'test'
+  ...
+# Subtest: P03-T05 Aynı paletin sola aktarımı
+ok 75 - P03-T05 Aynı paletin sola aktarımı
+  ---
+  duration_ms: 0.93625
+  type: 'test'
+  ...
+# Subtest: P03-T06 Sola aktarımda varsayımsal 180° dönüş
+ok 76 - P03-T06 Sola aktarımda varsayımsal 180° dönüş
+  ---
+  duration_ms: 0.882584
+  type: 'test'
+  ...
+# Subtest: P03-T07 RR konumunda çelişen tavan ölçüleri
+ok 77 - P03-T07 RR konumunda çelişen tavan ölçüleri
+  ---
+  duration_ms: 0.414666
+  type: 'test'
+  ...
+# Subtest: P03-T08 1 mm kenar ihlali
+ok 78 - P03-T08 1 mm kenar ihlali
+  ---
+  duration_ms: 0.6775
+  type: 'test'
+  ...
+# Subtest: P03-T09 Üst katta 1 mm kenar ihlali
+ok 79 - P03-T09 Üst katta 1 mm kenar ihlali
+  ---
+  duration_ms: 0.771125
+  type: 'test'
+  ...
+# Subtest: P03-T10 İki kutu arasında yüzey teması
+ok 80 - P03-T10 İki kutu arasında yüzey teması
+  ---
+  duration_ms: 0.634125
+  type: 'test'
+  ...
+# Subtest: P03-T11 Hacimsel çakışma
+ok 81 - P03-T11 Hacimsel çakışma
+  ---
+  duration_ms: 0.476042
+  type: 'test'
+  ...
+# Subtest: P03-T12 Desteksiz yükseltilmiş kutu
+ok 82 - P03-T12 Desteksiz yükseltilmiş kutu
+  ---
+  duration_ms: 0.383458
+  type: 'test'
+  ...
+# Subtest: P03-T13 İkinci katın tam desteği
+ok 83 - P03-T13 İkinci katın tam desteği
+  ---
+  duration_ms: 0.38575
+  type: 'test'
+  ...
+# Subtest: P03-T14 Üçüncü katın tam desteği
+ok 84 - P03-T14 Üçüncü katın tam desteği
+  ---
+  duration_ms: 0.730625
+  type: 'test'
+  ...
+# Subtest: P03-T15 Yan yana iki desteğin birleşimi
+ok 85 - P03-T15 Yan yana iki desteğin birleşimi
+  ---
+  duration_ms: 0.520875
+  type: 'test'
+  ...
+# Subtest: P03-T16 Destekler arasında 10 mm boşluk
+ok 86 - P03-T16 Destekler arasında 10 mm boşluk
+  ---
+  duration_ms: 0.418083
+  type: 'test'
+  ...
+# Subtest: P03-T17 Örtüşen destek yüzeylerinin birleşimi
+ok 87 - P03-T17 Örtüşen destek yüzeylerinin birleşimi
+  ---
+  duration_ms: 0.406667
+  type: 'test'
+  ...
+# Subtest: P03-T18 İstiflemeye kapalı alt kutu
+ok 88 - P03-T18 İstiflemeye kapalı alt kutu
+  ---
+  duration_ms: 0.340458
+  type: 'test'
+  ...
+# Subtest: P03-T19 Alt kutunun istif izni bilinmiyor
+ok 89 - P03-T19 Alt kutunun istif izni bilinmiyor
+  ---
+  duration_ms: 0.617333
+  type: 'test'
+  ...
+# Subtest: P03-T20 İzinsiz yatay dönüş
+ok 90 - P03-T20 İzinsiz yatay dönüş
+  ---
+  duration_ms: 0.31125
+  type: 'test'
+  ...
+# Subtest: P03-T21 İzinsiz yan yatırma
+ok 91 - P03-T21 İzinsiz yan yatırma
+  ---
+  duration_ms: 0.304666
+  type: 'test'
+  ...
+# Subtest: P03-T22 Kutu ölçüsünün değiştirilmesi
+ok 92 - P03-T22 Kutu ölçüsünün değiştirilmesi
+  ---
+  duration_ms: 0.275208
+  type: 'test'
+  ...
+# Subtest: P03-T23 Yinelenen fiziksel parça kimliği
+ok 93 - P03-T23 Yinelenen fiziksel parça kimliği
+  ---
+  duration_ms: 0.286333
+  type: 'test'
+  ...
+# Subtest: P03-T24 Hesaba katılmayan parça
+ok 94 - P03-T24 Hesaba katılmayan parça
+  ---
+  duration_ms: 0.247375
+  type: 'test'
+  ...
+# Subtest: P03-T25 Açıkça yerleştirilmemiş parça
+ok 95 - P03-T25 Açıkça yerleştirilmemiş parça
+  ---
+  duration_ms: 0.308167
+  type: 'test'
+  ...
+# Subtest: P03-T26 Boş plan
+ok 96 - P03-T26 Boş plan
+  ---
+  duration_ms: 0.265792
+  type: 'test'
+  ...
+# Subtest: P03-T27 Sonlu olmayan ve geçersiz sayılar
+ok 97 - P03-T27 Sonlu olmayan ve geçersiz sayılar
+  ---
+  duration_ms: 2.273667
+  type: 'test'
+  ...
+# Subtest: P03-T28 İç kırılma noktasında alçalan tavan
+ok 98 - P03-T28 İç kırılma noktasında alçalan tavan
+  ---
+  duration_ms: 0.289125
+  type: 'test'
+  ...
+# Subtest: P03-T29 Kademeli tavanda tam sınır teması
+ok 99 - P03-T29 Kademeli tavanda tam sınır teması
+  ---
+  duration_ms: 0.4435
+  type: 'test'
+  ...
+# Subtest: P03-T30 18 SBS konumunda yön eşlemesi
+ok 100 - P03-T30 18 SBS konumunda yön eşlemesi
+  ---
+  duration_ms: 10.091958
+  type: 'test'
+  ...
+# Subtest: P03-T31 İki kez 180° döndürme
+ok 101 - P03-T31 İki kez 180° döndürme
+  ---
+  duration_ms: 0.468791
+  type: 'test'
+  ...
+# Subtest: P03-T32 Bilinmeyen palet döndürme izni
+ok 102 - P03-T32 Bilinmeyen palet döndürme izni
+  ---
+  duration_ms: 1.916666
+  type: 'test'
+  ...
+# Subtest: P03-T33 Profil içeriği ile kayıtlı imza uyuşmuyor
+ok 103 - P03-T33 Profil içeriği ile kayıtlı imza uyuşmuyor
+  ---
+  duration_ms: 0.420959
+  type: 'test'
+  ...
+# Subtest: P03-T34 Kargo değiştiğinde eskiyen rapor
+ok 104 - P03-T34 Kargo değiştiğinde eskiyen rapor
+  ---
+  duration_ms: 1.8995
+  type: 'test'
+  ...
+# Subtest: P03-T35 Geçmiş planda tanımsız profil
+ok 105 - P03-T35 Geçmiş planda tanımsız profil
+  ---
+  duration_ms: 0.812084
+  type: 'test'
+  ...
+# Subtest: P03-T36 mm ve cm gidiş dönüşü
+ok 106 - P03-T36 mm ve cm gidiş dönüşü
+  ---
+  duration_ms: 0.339
+  type: 'test'
+  ...
+# Subtest: P03-T37 Fiziksel referans düzlemi bilinmiyor
+ok 107 - P03-T37 Fiziksel referans düzlemi bilinmiyor
+  ---
+  duration_ms: 0.401125
+  type: 'test'
+  ...
+# Subtest: P03-T38 Uzun yükün uçak konumuna aktarımı
+ok 108 - P03-T38 Uzun yükün uçak konumuna aktarımı
+  ---
+  duration_ms: 0.553333
+  type: 'test'
+  ...
+# Subtest: P03-T39 30 mm düşey tampon devre dışı
+ok 109 - P03-T39 30 mm düşey tampon devre dışı
+  ---
+  duration_ms: 0.610542
+  type: 'test'
+  ...
+# Subtest: P03-T40 Operasyonel onay sınırı
+ok 110 - P03-T40 Operasyonel onay sınırı
+  ---
+  duration_ms: 1.4965
+  type: 'test'
+  ...
+# Subtest: standard Site engine writes a fresh profile copy and validates two physical pallets in local millimetres
+ok 111 - standard Site engine writes a fresh profile copy and validates two physical pallets in local millimetres
+  ---
+  duration_ms: 7.208958
+  type: 'test'
+  ...
+# Subtest: a yaw performed with omitted original permission stays UNKNOWN despite engine defaults
+ok 112 - a yaw performed with omitted original permission stays UNKNOWN despite engine defaults
+  ---
+  duration_ms: 1.0425
+  type: 'test'
+  ...
+# Subtest: a physically changed width fails the independent manifest check even if producer marks it valid
+ok 113 - a physically changed width fails the independent manifest check even if producer marks it valid
+  ---
+  duration_ms: 1.185208
+  type: 'test'
+  ...
+# Subtest: unversioned and incompatible history cannot acquire a valid profile during restore
+ok 114 - unversioned and incompatible history cannot acquire a valid profile during restore
+  ---
+  duration_ms: 0.898458
+  type: 'test'
+  ...
+# Subtest: actual experimental Long Cargo result remains explicitly outside aircraft transfer
+ok 115 - actual experimental Long Cargo result remains explicitly outside aircraft transfer
+  ---
+  duration_ms: 2.803875
+  type: 'test'
+  ...
+# Subtest: ORIENT-01 recomputes right / wrong left / hypothetically rotated left from the same sealed 85 cm carton
+ok 116 - ORIENT-01 recomputes right / wrong left / hypothetically rotated left from the same sealed 85 cm carton
+  ---
+  duration_ms: 5.07625
+  type: 'test'
+  ...
+# Subtest: P03.1-T01 standard worker cannot accept a known edge violation despite producer output
+ok 117 - P03.1-T01 standard worker cannot accept a known edge violation despite producer output
+  ---
+  duration_ms: 7.07975
+  type: 'test'
+  ...
+# Subtest: P03.1-T02 actual AI worker rejects an invalid baseline alternative
+ok 118 - P03.1-T02 actual AI worker rejects an invalid baseline alternative
+  ---
+  duration_ms: 16.080209
+  type: 'test'
+  ...
+# Subtest: P03.1-T04 actual automatic import blocks the wrong side
+ok 119 - P03.1-T04 actual automatic import blocks the wrong side
+  ---
+  duration_ms: 76.957
+  type: 'test'
+  ...
+# Subtest: P03.1-T05 actual manual assignment blocks the wrong side
+ok 120 - P03.1-T05 actual manual assignment blocks the wrong side
+  ---
+  duration_ms: 21.6705
+  type: 'test'
+  ...
+# Subtest: P03.1-T06 explicit simulated rotation is recorded and source stays immutable
+ok 121 - P03.1-T06 explicit simulated rotation is recorded and source stays immutable
+  ---
+  duration_ms: 51.622667
+  type: 'test'
+  ...
+# Subtest: P03.1-T07 unknown and prohibited rotation cannot be accepted
+ok 122 - P03.1-T07 unknown and prohibited rotation cannot be accepted
+  ---
+  duration_ms: 25.617417
+  type: 'test'
+  ...
+# Subtest: P03.1-T08 no permitted open position leaves PMC waiting
+ok 123 - P03.1-T08 no permitted open position leaves PMC waiting
+  ---
+  duration_ms: 33.646959
+  type: 'test'
+  ...
+# Subtest: P03.1-T09 actual aircraft optimizer cannot bypass target validation
+ok 124 - P03.1-T09 actual aircraft optimizer cannot bypass target validation
+  ---
+  duration_ms: 34.067667
+  type: 'test'
+  ...
+# Subtest: P03.1-T10 renderer uses the recorded transformed coordinates at one scene scale
+ok 125 - P03.1-T10 renderer uses the recorded transformed coordinates at one scene scale
+  ---
+  duration_ms: 23.886583
+  type: 'test'
+  ...
+# Subtest: P03.1-T11 missing owner membership is FAIL
+ok 126 - P03.1-T11 missing owner membership is FAIL
+  ---
+  duration_ms: 1.14
+  type: 'test'
+  ...
+# Subtest: P03.1-T12 duplicate membership is FAIL
+ok 127 - P03.1-T12 duplicate membership is FAIL
+  ---
+  duration_ms: 0.514333
+  type: 'test'
+  ...
+# Subtest: P03.1-T13 contradictory representations are FAIL
+ok 128 - P03.1-T13 contradictory representations are FAIL
+  ---
+  duration_ms: 0.909875
+  type: 'test'
+  ...
+# Subtest: P03.1-T14 historical profile cannot be silently upgraded
+ok 129 - P03.1-T14 historical profile cannot be silently upgraded
+  ---
+  duration_ms: 2.140875
+  type: 'test'
+  ...
+# Subtest: P03.1-T15 stale accepted export is blocked
+ok 130 - P03.1-T15 stale accepted export is blocked
+  ---
+  duration_ms: 3.084958
+  type: 'test'
+  ...
+# Subtest: P03.1-T16 invalid export carries a diagnostic classification
+ok 131 - P03.1-T16 invalid export carries a diagnostic classification
+  ---
+  duration_ms: 7.719625
+  type: 'test'
+  ...
+# Subtest: P03.1-T19 rear and lower targets remain UNKNOWN
+ok 132 - P03.1-T19 rear and lower targets remain UNKNOWN
+  ---
+  duration_ms: 20.361958
+  type: 'test'
+  ...
+# Subtest: P03.1-T20 automatic import preserves locked existing positions
+ok 133 - P03.1-T20 automatic import preserves locked existing positions
+  ---
+  duration_ms: 46.536666
+  type: 'test'
+  ...
+# Subtest: P03.1-T21 Long Cargo known collision remains FAIL
+ok 134 - P03.1-T21 Long Cargo known collision remains FAIL
+  ---
+  duration_ms: 1.22575
+  type: 'test'
+  ...
+# Subtest: P03.1-T22 standard adjacent occupancy is FAIL
+ok 135 - P03.1-T22 standard adjacent occupancy is FAIL
+  ---
+  duration_ms: 0.830541
+  type: 'test'
+  ...
+# Subtest: P03.1-T23 geometry completeness and operational status remain separate
+ok 136 - P03.1-T23 geometry completeness and operational status remain separate
+  ---
+  duration_ms: 0.624584
+  type: 'test'
+  ...
+# Subtest: P03.1-T24 local PASS cannot hide target FAIL
+ok 137 - P03.1-T24 local PASS cannot hide target FAIL
+  ---
+  duration_ms: 0.521791
+  type: 'test'
+  ...
+# Subtest: P03.1-T18 affected cargo ID selects the actual package; owner requested panel stays collapsed
+ok 138 - P03.1-T18 affected cargo ID selects the actual package; owner requested panel stays collapsed
+  ---
+  duration_ms: 266.769333
+  type: 'test'
+  ...
+# Subtest: P03.1-T03 actual planner AI apply rejects invalid coordinates and preserves the visible accepted plan
+ok 139 - P03.1-T03 actual planner AI apply rejects invalid coordinates and preserves the visible accepted plan
+  ---
+  duration_ms: 137.697917
+  type: 'test'
+  ...
+# Subtest: 01A cloud disconnect preserves local payload and retries using unchanged revision
+ok 140 - 01A cloud disconnect preserves local payload and retries using unchanged revision
+  ---
+  duration_ms: 55.082542
+  type: 'test'
+  ...
+# Subtest: 01A server conflict never retries with a fabricated revision
+ok 141 - 01A server conflict never retries with a fabricated revision
+  ---
+  duration_ms: 19.750834
+  type: 'test'
+  ...
+# Subtest: 01A malformed local data is not sent as null to cloud
+ok 142 - 01A malformed local data is not sent as null to cloud
+  ---
+  duration_ms: 12.396542
+  type: 'test'
+  ...
+# Subtest: 01A another tab opening a project cannot upload its data into this project
+ok 143 - 01A another tab opening a project cannot upload its data into this project
+  ---
+  duration_ms: 6.904792
+  type: 'test'
+  ...
+# Subtest: 01A unknown payload extensions and future history survive manual save without endless retry
+ok 144 - 01A unknown payload extensions and future history survive manual save without endless retry
+  ---
+  duration_ms: 5.21925
+  type: 'test'
+  ...
+# Subtest: 01A oversized HTTP request is stopped locally; no data is deleted
+ok 145 - 01A oversized HTTP request is stopped locally; no data is deleted
+  ---
+  duration_ms: 216.596416
+  type: 'test'
+  ...
+# Subtest: 01A actual App opens invalid historical assignment, preserves raw bytes and blocks mutation across reload
+ok 146 - 01A actual App opens invalid historical assignment, preserves raw bytes and blocks mutation across reload
+  ---
+  duration_ms: 135.532667
+  type: 'test'
+  ...
+# Subtest: 01A actual App opens corrupt aircraft record without autosaving demo data
+ok 147 - 01A actual App opens corrupt aircraft record without autosaving demo data
+  ---
+  duration_ms: 32.884917
+  type: 'test'
+  ...
+# Subtest: 01A invalid aircraft opens with exact historic positions and locks; autosave refuses replacement
+ok 148 - 01A invalid aircraft opens with exact historic positions and locks; autosave refuses replacement
+  ---
+  duration_ms: 4.853166
+  type: 'test'
+  ...
+# Subtest: 01A corrupt aircraft is preserved and never replaced with demos
+ok 149 - 01A corrupt aircraft is preserved and never replaced with demos
+  ---
+  duration_ms: 0.094458
+  type: 'test'
+  ...
+# Subtest: 01A valid aircraft save/reload preserves coordinates, locks and unknown extension fields
+ok 150 - 01A valid aircraft save/reload preserves coordinates, locks and unknown extension fields
+  ---
+  duration_ms: 0.376209
+  type: 'test'
+  ...
+# Subtest: 01A corrupt or future history refuses overwrite and archives exact original bytes
+ok 151 - 01A corrupt or future history refuses overwrite and archives exact original bytes
+  ---
+  duration_ms: 0.774125
+  type: 'test'
+  ...
+# Subtest: 01A fourth and later history records are retained in immutable archive
+ok 152 - 01A fourth and later history records are retained in immutable archive
+  ---
+  duration_ms: 1.157917
+  type: 'test'
+  ...
+# Subtest: 01A a displaced current PMC snapshot is recoverable
+ok 153 - 01A a displaced current PMC snapshot is recoverable
+  ---
+  duration_ms: 2.574708
+  type: 'test'
+  ...
+# Subtest: 01A oversized history refuses save without deleting previous history or other keys
+ok 154 - 01A oversized history refuses save without deleting previous history or other keys
+  ---
+  duration_ms: 305.356709
+  type: 'test'
+  ...
+# Subtest: 01A archive quota prevents history eviction, keeping previous history intact
+ok 155 - 01A archive quota prevents history eviction, keeping previous history intact
+  ---
+  duration_ms: 1.740583
+  type: 'test'
+  ...
+# Subtest: 01A stale history token cannot remove another tab history
+ok 156 - 01A stale history token cannot remove another tab history
+  ---
+  duration_ms: 0.668542
+  type: 'test'
+  ...
+# Subtest: 01A history update receives an isolated copy
+ok 157 - 01A history update receives an isolated copy
+  ---
+  duration_ms: 1.423708
+  type: 'test'
+  ...
+# Subtest: 01A cache switching preserves previous raw records separately from bounded history
+ok 158 - 01A cache switching preserves previous raw records separately from bounded history
+  ---
+  duration_ms: 0.391
+  type: 'test'
+  ...
+# Subtest: 01A interrupted cache hydration rolls back every key, including locks and history
+ok 159 - 01A interrupted cache hydration rolls back every key, including locks and history
+  ---
+  duration_ms: 4.167084
+  type: 'test'
+  ...
+# Subtest: 01A malformed cache record blocks payload serialization instead of becoming null
+ok 160 - 01A malformed cache record blocks payload serialization instead of becoming null
+  ---
+  duration_ms: 0.272125
+  type: 'test'
+  ...
+# Subtest: 01A staged archive writes are invisible after simulated interruption
+ok 161 - 01A staged archive writes are invisible after simulated interruption
+  ---
+  duration_ms: 0.388916
+  type: 'test'
+  ...
+# Subtest: 01A exclusive browser lock serializes two tabs; stale second writer is rejected
+ok 162 - 01A exclusive browser lock serializes two tabs; stale second writer is rejected
+  ---
+  duration_ms: 0.273917
+  type: 'test'
+  ...
+# Subtest: 01A unavailable exclusive lock fails without writing
+ok 163 - 01A unavailable exclusive lock fails without writing
+  ---
+  duration_ms: 0.922334
+  type: 'test'
+  ...
+# Subtest: 01A malformed aircraft rows cannot crash rendering and exact original remains recoverable
+ok 164 - 01A malformed aircraft rows cannot crash rendering and exact original remains recoverable
+  ---
+  duration_ms: 0.265084
+  type: 'test'
+  ...
+# Subtest: 01B real gate sends compact payload; Worker persists and reopens exact plan
+ok 165 - 01B real gate sends compact payload; Worker persists and reopens exact plan
+  ---
+  duration_ms: 952.721833
+  type: 'test'
+  ...
+# Subtest: 01B cloud outbox uploads only the active project snapshots
+ok 166 - 01B cloud outbox uploads only the active project snapshots
+  ---
+  duration_ms: 125.098375
+  type: 'test'
+  ...
+# Subtest: 01B cloud save still refuses data from a different tab project session
+ok 167 - 01B cloud save still refuses data from a different tab project session
+  ---
+  duration_ms: 22.246708
+  type: 'test'
+  ...
+# Subtest: 01B Worker reads legacy JSON and transparently expands stored records for old clients
+ok 168 - 01B Worker reads legacy JSON and transparently expands stored records for old clients
+  ---
+  duration_ms: 138.5915
+  type: 'test'
+  ...
+# Subtest: 01B compressed request saves exact plan and scoped pending archive in one existing RPC
+ok 169 - 01B compressed request saves exact plan and scoped pending archive in one existing RPC
+  ---
+  duration_ms: 568.321834
+  type: 'test'
+  ...
+# Subtest: 01B old-client save cannot erase archived history
+ok 170 - 01B old-client save cannot erase archived history
+  ---
+  duration_ms: 138.074958
+  type: 'test'
+  ...
+# Subtest: 01B CAS race keeps both prior plan and prior archive atomic
+ok 171 - 01B CAS race keeps both prior plan and prior archive atomic
+  ---
+  duration_ms: 29.789208
+  type: 'test'
+  ...
+# Subtest: 01B stale caller never sends a save RPC
+ok 172 - 01B stale caller never sends a save RPC
+  ---
+  duration_ms: 3.465292
+  type: 'test'
+  ...
+# Subtest: 01B network interruption does not replace the plan or archive
+ok 173 - 01B network interruption does not replace the plan or archive
+  ---
+  duration_ms: 2.488667
+  type: 'test'
+  ...
+# Subtest: 01B viewers can read plans but cannot fetch archives or save
+ok 174 - 01B viewers can read plans but cannot fetch archives or save
+  ---
+  duration_ms: 58.958375
+  type: 'test'
+  ...
+# Subtest: 01B owner can retrieve archived snapshots after simulated browser cache loss
+ok 175 - 01B owner can retrieve archived snapshots after simulated browser cache loss
+  ---
+  duration_ms: 85.388375
+  type: 'test'
+  ...
+# Subtest: 01B unauthenticated and cross-origin writes never reach the database
+ok 176 - 01B unauthenticated and cross-origin writes never reach the database
+  ---
+  duration_ms: 0.545166
+  type: 'test'
+  ...
+# Subtest: 01B corrupt compact input, unknown record version and oversized archive fail without save
+ok 177 - 01B corrupt compact input, unknown record version and oversized archive fail without save
+  ---
+  duration_ms: 14.827292
+  type: 'test'
+  ...
+# Subtest: 01B compact create returns expanded client payload and uses existing create authorization
+ok 178 - 01B compact create returns expanded client payload and uses existing create authorization
+  ---
+  duration_ms: 58.5435
+  type: 'test'
+  ...
+# Subtest: 01B actual engine outputs at 1/10/30 PMC round-trip exactly with at least 60% history reduction
+ok 179 - 01B actual engine outputs at 1/10/30 PMC round-trip exactly with at least 60% history reduction
+  ---
+  duration_ms: 1831.306291
+  type: 'test'
+  ...
+# Subtest: 01B dictionary preserves unknown fields, Unicode, reference-like keys and object independence
+ok 180 - 01B dictionary preserves unknown fields, Unicode, reference-like keys and object independence
+  ---
+  duration_ms: 0.448
+  type: 'test'
+  ...
+# Subtest: 01B randomized nested JSON round-trips without aliasing or field loss
+ok 181 - 01B randomized nested JSON round-trips without aliasing or field loss
+  ---
+  duration_ms: 11.439333
+  type: 'test'
+  ...
+# Subtest: 01B corrupt, cyclic, unknown-version and out-of-range dictionary references are rejected
+ok 182 - 01B corrupt, cyclic, unknown-version and out-of-range dictionary references are rejected
+  ---
+  duration_ms: 1.170875
+  type: 'test'
+  ...
+# Subtest: 01B local history retains three visible entries and rereads compact storage exactly
+ok 183 - 01B local history retains three visible entries and rereads compact storage exactly
+  ---
+  duration_ms: 370.012708
+  type: 'test'
+  ...
+# Subtest: 01B stale compact history and corrupt dictionary cannot overwrite the stored original
+ok 184 - 01B stale compact history and corrupt dictionary cannot overwrite the stored original
+  ---
+  duration_ms: 37.543709
+  type: 'test'
+  ...
+# Subtest: 01B formerly oversized repeated history fits without discarding snapshots
+ok 185 - 01B formerly oversized repeated history fits without discarding snapshots
+  ---
+  duration_ms: 590.762708
+  type: 'test'
+  ...
+# Subtest: 01B legacy payload is retained before conversion and remains exportable for rollback
+ok 186 - 01B legacy payload is retained before conversion and remains exportable for rollback
+  ---
+  duration_ms: 0.551833
+  type: 'test'
+  ...
+# Subtest: 01B eight cloud saves retain all old snapshots without expanding the three visible slots
+ok 187 - 01B eight cloud saves retain all old snapshots without expanding the three visible slots
+  ---
+  duration_ms: 7.981209
+  type: 'test'
+  ...
+# Subtest: 01B pending locally evicted snapshots survive remote storage and fresh device reads
+ok 188 - 01B pending locally evicted snapshots survive remote storage and fresh device reads
+  ---
+  duration_ms: 0.84075
+  type: 'test'
+  ...
+# Subtest: 01B tampered cloud archive IDs fail closed; the original document remains untouched
+ok 189 - 01B tampered cloud archive IDs fail closed; the original document remains untouched
+  ---
+  duration_ms: 0.291792
+  type: 'test'
+  ...
+# Subtest: 01B archive capacity refusal preserves the prior plan
+ok 190 - 01B archive capacity refusal preserves the prior plan
+  ---
+  duration_ms: 429.650542
+  type: 'test'
+  ...
+# Subtest: Pages serves built JavaScript and assets beneath the repository path
+ok 191 - Pages serves built JavaScript and assets beneath the repository path
+  ---
+  duration_ms: 13.927042
+  type: 'test'
+  ...
+# Subtest: Plan A/B/C are distinct, valid, ordered by objective and never padded
+ok 192 - Plan A/B/C are distinct, valid, ordered by objective and never padded
+  ---
+  duration_ms: 38.641
+  type: 'test'
+  ...
+# Subtest: a PMC history snapshot round-trips exact geometry and user anchors
+ok 193 - a PMC history snapshot round-trips exact geometry and user anchors
+  ---
+  duration_ms: 75.730375
+  type: 'test'
+  ...
+# Subtest: aircraft history preserves positions, locks and selection
+ok 194 - aircraft history preserves positions, locks and selection
+  ---
+  duration_ms: 0.530666
+  type: 'test'
+  ...
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/pmc-aircraft-ui-9041.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Subtest: PMC import confirmation, cancellation, duplicate rejection and saved-plan reload
+ok 195 - PMC import confirmation, cancellation, duplicate rejection and saved-plan reload
+  ---
+  duration_ms: 1266.208042
+  type: 'test'
+  ...
+# Subtest: import appends actual geometry without overwriting existing cargo, positions or locks
+ok 196 - import appends actual geometry without overwriting existing cargo, positions or locks
+  ---
+  duration_ms: 249.507792
+  type: 'test'
+  ...
+# Subtest: weights are explicit; unknown weights are not silently counted as zero
+ok 197 - weights are explicit; unknown weights are not silently counted as zero
+  ---
+  duration_ms: 46.285
+  type: 'test'
+  ...
+# Subtest: overhang is blocked instead of disconnected or double-counted
+ok 198 - overhang is blocked instead of disconnected or double-counted
+  ---
+  duration_ms: 0.266542
+  type: 'test'
+  ...
+# Subtest: unplaceable weight stays in list and no original plan is lost
+ok 199 - unplaceable weight stays in list and no original plan is lost
+  ---
+  duration_ms: 105.976958
+  type: 'test'
+  ...
+# Subtest: 3D uses local pallet coordinates, original colors and one uniform scale
+ok 200 - 3D uses local pallet coordinates, original colors and one uniform scale
+  ---
+  duration_ms: 124.051459
+  type: 'test'
+  ...
+# Subtest: marked flat-top and low-edge dimensions use current curved contour values in both units
+ok 201 - marked flat-top and low-edge dimensions use current curved contour values in both units
+  ---
+  duration_ms: 207.554458
+  type: 'test'
+  ...
+# Subtest: measurement toggle hides long-cargo overhang dimensions without altering geometry or other labels
+ok 202 - measurement toggle hides long-cargo overhang dimensions without altering geometry or other labels
+  ---
+  duration_ms: 152.904167
+  type: 'test'
+  ...
+# Subtest: physical dimensions, margins and explicit reference geometry
+ok 203 - physical dimensions, margins and explicit reference geometry
+  ---
+  duration_ms: 0.785917
+  type: 'test'
+  ...
+# Subtest: sample packs deterministically without mutation; source is explicitly unverified
+ok 204 - sample packs deterministically without mutation; source is explicitly unverified
+  ---
+  duration_ms: 67.801959
+  type: 'test'
+  ...
+# Subtest: empty plan and invalid inputs are safe
+ok 205 - empty plan and invalid inputs are safe
+  ---
+  duration_ms: 0.72875
+  type: 'test'
+  ...
+# Subtest: both x top corners must fit, including mirrored direction
+ok 206 - both x top corners must fit, including mirrored direction
+  ---
+  duration_ms: 0.362625
+  type: 'test'
+  ...
+# Subtest: yaw rotation allowed; height never rotated
+ok 207 - yaw rotation allowed; height never rotated
+  ---
+  duration_ms: 0.233458
+  type: 'test'
+  ...
+# Subtest: stacking honors stackable and multi-pallet boundaries
+ok 208 - stacking honors stackable and multi-pallet boundaries
+  ---
+  duration_ms: 0.607709
+  type: 'test'
+  ...
+# Subtest: optional upper overhang requires supplied limits and allocated neighbor
+ok 209 - optional upper overhang requires supplied limits and allocated neighbor
+  ---
+  duration_ms: 1.593125
+  type: 'test'
+  ...
+# Subtest: no floor bridge, no overhang that stops in gap, no nonstackable support
+ok 210 - no floor bridge, no overhang that stops in gap, no nonstackable support
+  ---
+  duration_ms: 0.321458
+  type: 'test'
+  ...
+# Subtest: weight accounting distinguishes unknowns and kilograms
+ok 211 - weight accounting distinguishes unknowns and kilograms
+  ---
+  duration_ms: 0.402833
+  type: 'test'
+  ...
+# Subtest: mixed 200-piece plans remain collision-free in both directions
+ok 212 - mixed 200-piece plans remain collision-free in both directions
+  ---
+  duration_ms: 2880.874167
+  type: 'test'
+  ...
+# Subtest: coplanar support covers seams across width, length and four cartons
+ok 213 - coplanar support covers seams across width, length and four cartons
+  ---
+  duration_ms: 0.242083
+  type: 'test'
+  ...
+# Subtest: shared support rejects gaps, uneven tops, nonstackable faces and partial edge contact
+ok 214 - shared support rejects gaps, uneven tops, nonstackable faces and partial edge contact
+  ---
+  duration_ms: 0.13175
+  type: 'test'
+  ...
+# Subtest: orange sample cartons compact across adjacent bases without unsupported gaps
+ok 215 - orange sample cartons compact across adjacent bases without unsupported gaps
+  ---
+  duration_ms: 15.710917
+  type: 'test'
+  ...
+# Subtest: a wide carton bridges adjacent supported bases but never a nonstackable face
+ok 216 - a wide carton bridges adjacent supported bases but never a nonstackable face
+  ---
+  duration_ms: 0.865458
+  type: 'test'
+  ...
+# Subtest: shared support preserves contour, collision and floor boundaries in varied mixed plans
+ok 217 - shared support preserves contour, collision and floor boundaries in varied mixed plans
+  ---
+  duration_ms: 121.985834
+  type: 'test'
+  ...
+# Subtest: shared contact does not enable a new partial-support overhang
+ok 218 - shared contact does not enable a new partial-support overhang
+  ---
+  duration_ms: 0.240625
+  type: 'test'
+  ...
+# Subtest: 100 mixed rows / 200 small pieces return before the UI worker timeout
+ok 219 - 100 mixed rows / 200 small pieces return before the UI worker timeout
+  ---
+  duration_ms: 11297.237167
+  type: 'test'
+  ...
+# Subtest: geometry centers both the floor group and the supported upper group
+ok 220 - geometry centers both the floor group and the supported upper group
+  ---
+  duration_ms: 6.842875
+  type: 'test'
+  ...
+# Subtest: weight-based centering shifts two unequal pieces and includes the pallet tare
+ok 221 - weight-based centering shifts two unequal pieces and includes the pallet tare
+  ---
+  duration_ms: 0.527042
+  type: 'test'
+  ...
+# Subtest: missing weights or limits cannot produce a within-limits result
+ok 222 - missing weights or limits cannot produce a within-limits result
+  ---
+  duration_ms: 0.665583
+  type: 'test'
+  ...
+# Subtest: entered gross and vertical limits constrain the evaluated layouts
+ok 223 - entered gross and vertical limits constrain the evaluated layouts
+  ---
+  duration_ms: 5.602084
+  type: 'test'
+  ...
+# Subtest: one physical support, centered two edges, three schematic positions
+ok 224 - one physical support, centered two edges, three schematic positions
+  ---
+  duration_ms: 3.600792
+  type: 'test'
+  ...
+# Subtest: offset uses two positions, no phantom plate or weight duplication
+ok 225 - offset uses two positions, no phantom plate or weight duplication
+  ---
+  duration_ms: 0.784459
+  type: 'test'
+  ...
+# Subtest: auto compares candidates, rotation follows permission
+ok 226 - auto compares candidates, rotation follows permission
+  ---
+  duration_ms: 0.967833
+  type: 'test'
+  ...
+# Subtest: very long cargo can block more than two positions
+ok 227 - very long cargo can block more than two positions
+  ---
+  duration_ms: 0.334333
+  type: 'test'
+  ...
+# Subtest: unknown weights never become approved and each instance is counted once
+ok 228 - unknown weights never become approved and each instance is counted once
+  ---
+  duration_ms: 1.032833
+  type: 'test'
+  ...
+# Subtest: physical edge clearance does not subtract height
+ok 229 - physical edge clearance does not subtract height
+  ---
+  duration_ms: 0.593833
+  type: 'test'
+  ...
+# Subtest: invalid data and limits rejected
+ok 230 - invalid data and limits rejected
+  ---
+  duration_ms: 0.096
+  type: 'test'
+  ...
+# Subtest: physical PMC limit preserves unplaced accounting
+ok 231 - physical PMC limit preserves unplaced accounting
+  ---
+  duration_ms: 0.934084
+  type: 'test'
+  ...
+# Subtest: wide cargo uses one-sided transverse placement without rotating
+ok 232 - wide cargo uses one-sided transverse placement without rotating
+  ---
+  duration_ms: 0.409166
+  type: 'test'
+  ...
+# Subtest: test mode cannot bypass transfer protection even without overhang
+ok 233 - test mode cannot bypass transfer protection even without overhang
+  ---
+  duration_ms: 0.785375
+  type: 'test'
+  ...
+# Subtest: front/rear align opposite LONG edges with inset and distinct x coordinates
+ok 234 - front/rear align opposite LONG edges with inset and distinct x coordinates
+  ---
+  duration_ms: 0.221917
+  type: 'test'
+  ...
+# Subtest: short edge options retain8.5cm inset and longitudinal overhang
+ok 235 - short edge options retain8.5cm inset and longitudinal overhang
+  ---
+  duration_ms: 1.081459
+  type: 'test'
+  ...
+# Subtest: high edge preserves longitudinal overhang and rotation in both contour directions
+ok 236 - high edge preserves longitudinal overhang and rotation in both contour directions
+  ---
+  duration_ms: 1.064583
+  type: 'test'
+  ...
+# Subtest: changed dimensions invalidate high-edge snapshot instead of retaining stale shape
+ok 237 - changed dimensions invalidate high-edge snapshot instead of retaining stale shape
+  ---
+  duration_ms: 0.51325
+  type: 'test'
+  ...
+# Subtest: three 400 cm pieces share one PMC and reserve the same neighboring cell only once
+ok 238 - three 400 cm pieces share one PMC and reserve the same neighboring cell only once
+  ---
+  duration_ms: 0.644875
+  type: 'test'
+  ...
+# Subtest: selected centered alignment preserves both longitudinal overhangs while sharing a PMC
+ok 239 - selected centered alignment preserves both longitudinal overhangs while sharing a PMC
+  ---
+  duration_ms: 0.418417
+  type: 'test'
+  ...
+# Subtest: centered repacking keeps three long pieces side by side even when rotation is allowed
+ok 240 - centered repacking keeps three long pieces side by side even when rotation is allowed
+  ---
+  duration_ms: 1.156125
+  type: 'test'
+  ...
+# Subtest: one shared group keeps both transverse and longitudinal overhang reservations
+ok 241 - one shared group keeps both transverse and longitudinal overhang reservations
+  ---
+  duration_ms: 0.444583
+  type: 'test'
+  ...
+# Subtest: the contour blocks wide high cargo and the low-side legacy alignment
+ok 242 - the contour blocks wide high cargo and the low-side legacy alignment
+  ---
+  duration_ms: 0.458417
+  type: 'test'
+  ...
+# Subtest: fourth long piece stacks on fully supporting pieces and keeps the two-sided overhang
+ok 243 - fourth long piece stacks on fully supporting pieces and keeps the two-sided overhang
+  ---
+  duration_ms: 3.1005
+  type: 'test'
+  ...
+# Subtest: stacking requires enough surface area with permission
+ok 244 - stacking requires enough surface area with permission
+  ---
+  duration_ms: 0.932292
+  type: 'test'
+  ...
+# Subtest: stacking cannot exceed the contour or extend beyond a supporting piece
+ok 245 - stacking cannot exceed the contour or extend beyond a supporting piece
+  ---
+  duration_ms: 0.23425
+  type: 'test'
+  ...
+# Subtest: height-aware lateral range mirrors and preserves base inset
+ok 246 - height-aware lateral range mirrors and preserves base inset
+  ---
+  duration_ms: 0.928333
+  type: 'test'
+  ...
+# Subtest: impossible and invalid boxes have no falsely valid range
+ok 247 - impossible and invalid boxes have no falsely valid range
+  ---
+  duration_ms: 0.116917
+  type: 'test'
+  ...
+# Subtest: manual X retains Y overhang orientation one PMC and weight
+ok 248 - manual X retains Y overhang orientation one PMC and weight
+  ---
+  duration_ms: 3.104708
+  type: 'test'
+  ...
+# Subtest: manual X clamps to contour and cannot override safety with coordinates
+ok 249 - manual X clamps to contour and cannot override safety with coordinates
+  ---
+  duration_ms: 0.369459
+  type: 'test'
+  ...
+# Subtest: changed dimensions invalidate saved anchors and overheight cargo remains unplaced
+ok 250 - changed dimensions invalidate saved anchors and overheight cargo remains unplaced
+  ---
+  duration_ms: 1.177416
+  type: 'test'
+  ...
+# Subtest: drag range stops at both neighbors that overlap in Y
+ok 251 - drag range stops at both neighbors that overlap in Y
+  ---
+  duration_ms: 0.081541
+  type: 'test'
+  ...
+# Subtest: default stays upright; group and individual permissions choose allowed face
+ok 252 - default stays upright; group and individual permissions choose allowed face
+  ---
+  duration_ms: 8.589792
+  type: 'test'
+  ...
+# Subtest: permissions enumerate only permitted faces and yaw remains independent
+ok 253 - permissions enumerate only permitted faces and yaw remains independent
+  ---
+  duration_ms: 0.863959
+  type: 'test'
+  ...
+# Subtest: new orientations remain collision free and fit contour in mixed heights
+ok 254 - new orientations remain collision free and fit contour in mixed heights
+  ---
+  duration_ms: 7.018375
+  type: 'test'
+  ...
+# Subtest: long cargo candidates respect each piece permission and manual selected height
+ok 255 - long cargo candidates respect each piece permission and manual selected height
+  ---
+  duration_ms: 6.331916
+  type: 'test'
+  ...
+# Subtest: A330F right outline preserves all 500 source coordinates and the low-wall return
+ok 256 - A330F right outline preserves all 500 source coordinates and the low-wall return
+  ---
+  duration_ms: 3.429208
+  type: 'test'
+  ...
+# Subtest: right contour, inverse boundary and net usable rectangular floor agree
+ok 257 - right contour, inverse boundary and net usable rectangular floor agree
+  ---
+  duration_ms: 3.759167
+  type: 'test'
+  ...
+# Subtest: wide carton is accepted below, rejected just above the same curved roof
+ok 258 - wide carton is accepted below, rejected just above the same curved roof
+  ---
+  duration_ms: 2.694708
+  type: 'test'
+  ...
+# Subtest: PMC interface handles packing, edits, toggles and reset
+ok 259 - PMC interface handles packing, edits, toggles and reset
+  ---
+  duration_ms: 1467.408167
+  type: 'test'
+  ...
+# Subtest: high edge dropdown preserves longitudinal placement and clears on alternate choice
+ok 260 - high edge dropdown preserves longitudinal placement and clears on alternate choice
+  ---
+  duration_ms: 153.421958
+  type: 'test'
+  ...
+# Subtest: the long cargo screen renders shared pieces and a single shared overhang reservation
+ok 261 - the long cargo screen renders shared pieces and a single shared overhang reservation
+  ---
+  duration_ms: 76.201459
+  type: 'test'
+  ...
+# Subtest: the long cargo screen displays a supported upper layer and locks manual movement of the stack
+ok 262 - the long cargo screen displays a supported upper layer and locks manual movement of the stack
+  ---
+  duration_ms: 130.729417
+  type: 'test'
+  ...
+# Subtest: long mode calculates balance after the pallet settings are entered
+ok 263 - long mode calculates balance after the pallet settings are entered
+  ---
+  duration_ms: 364.102959
+  type: 'test'
+  ...
+# Subtest: saved long-edge placement stays intact until a new alignment is selected
+ok 264 - saved long-edge placement stays intact until a new alignment is selected
+  ---
+  duration_ms: 232.053042
+  type: 'test'
+  ...
+# Subtest: manual X controls and mouse/touch drag preserve Y and camera while clamping contour
+ok 265 - manual X controls and mouse/touch drag preserve Y and camera while clamping contour
+  ---
+  duration_ms: 478.797917
+  type: 'test'
+  ...
+# Subtest: worker normalizes edited numeric strings and rejects invalid inputs
+ok 266 - worker normalizes edited numeric strings and rejects invalid inputs
+  ---
+  duration_ms: 1.159125
+  type: 'test'
+  ...
+# Subtest: automatic pallet count, explicit cap and restored settings
+ok 267 - automatic pallet count, explicit cap and restored settings
+  ---
+  duration_ms: 447.898125
+  type: 'test'
+  ...
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/pmc-visual-ui-9056.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/pmc-visual-ui-9056.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/pmc-visual-ui-9056.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/pmc-visual-ui-9056.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/pmc-visual-ui-9056.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# (node:9056) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/pmc-visual-ui-9056.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Aircraft 3D initialization failed: Error: WebGL2 context unavailable
+#     at file:///Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/.cache/pmc-visual-ui-9056.mjs:7534:27
+#     at Object.react_stack_bottom_frame (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+#     at runWithFiberInDEV (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:871:30)
+#     at commitHookEffectListMount (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+#     at commitHookPassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+#     at recursivelyTraversePassiveMountEffects (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11)
+#     at commitPassiveMountOnFiber (/Users/tahaaydin/Documents/Codex/2026-12-09/162/work/site-read/.sites-checkout/node_modules/react-dom/cjs/react-dom-client.development.js:15718:11)
+# Subtest: visual-only dialog preserves saved weight, cargo, plan and locks through repeated use and Escape
+ok 268 - visual-only dialog preserves saved weight, cargo, plan and locks through repeated use and Escape
+  ---
+  duration_ms: 580.680417
+  type: 'test'
+  ...
+# Subtest: overweight PMC can be visually isolated without changing data or weakening placement
+ok 269 - overweight PMC can be visually isolated without changing data or weakening placement
+  ---
+  duration_ms: 3.848167
+  type: 'test'
+  ...
+# Subtest: preview reuses a selected main-deck reference only and never includes other pallets
+ok 270 - preview reuses a selected main-deck reference only and never includes other pallets
+  ---
+  duration_ms: 0.268084
+  type: 'test'
+  ...
+# Subtest: creates a real three-tab workbook with full plan values and literal load names
+ok 271 - creates a real three-tab workbook with full plan values and literal load names
+  ---
+  duration_ms: 46.081292
+  type: 'test'
+  ...
+# Subtest: serves existing static assets without a fallback
+ok 272 - serves existing static assets without a fallback
+  ---
+  duration_ms: 26.926834
+  type: 'test'
+  ...
+# Subtest: falls back to index.html for an unknown app route
+ok 273 - falls back to index.html for an unknown app route
+  ---
+  duration_ms: 0.76775
+  type: 'test'
+  ...
+# Subtest: does not turn missing API or write requests into the app shell
+ok 274 - does not turn missing API or write requests into the app shell
+  ---
+  duration_ms: 0.325167
+  type: 'test'
+  ...
+# Subtest: emits the files required by Sites packaging
+ok 275 - emits the files required by Sites packaging
+  ---
+  duration_ms: 10.237917
+  type: 'test'
+  ...
+1..275
+# tests 275
+# suites 0
+# pass 275
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19355.162625

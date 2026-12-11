@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {expandJson} from '../src/persistence/compact-json.mjs';
+import {openCloudRecord,storeCloudRecord} from '../src/persistence/cloud-record.mjs';
 import { createServer } from 'node:http';
 import { Readable } from 'node:stream';
 import { DatabaseSync } from 'node:sqlite';
@@ -134,7 +136,7 @@ async function projectPreview(req, res, url) {
   const project=previewProjects.find(p=>url.pathname==='/api/projects/'+p.id);
   if (!project) return json(res, 404, { error:'Önizleme yalnızca örnek projeyi kullanır.' });
   if (req.method === 'GET' && url.searchParams.has('members')) return json(res, 200, { members:[] });
-  if (req.method === 'GET') return json(res, 200, project);
+  if (req.method === 'GET') return json(res, 200, {...project,payload:openCloudRecord(project.payload).payload});
   if (req.headers.origin !== origin) return json(res, 403, { error:'Geçersiz önizleme isteği.' });
   if (req.method === 'POST' && url.searchParams.has('presence')) return json(res, 200, {
     updated_at: project.updated_at, last_changed_by: project.last_changed_by, online:[{ name:'Yerel önizleme', you:true }],
@@ -142,11 +144,12 @@ async function projectPreview(req, res, url) {
   if (req.method === 'PATCH') {
     const body = await readRequest(req, 2_000_000);
     if (!body) return json(res, 413, { error:'Veri çok büyük.' });
-    const data = JSON.parse(body);
+    let data = JSON.parse(body);
+    if(data.packed)data={...expandJson(data.packed)};
     if (data.expected !== project.updated_at) return json(res, 409, { error:'Önizleme güncellendi.' });
     if (data.payload?.version !== 1) return json(res, 400, { error:'Yerel kayıt verisi geçersiz.' });
     if (JSON.stringify(data.payload) !== JSON.stringify(project.payload)) {
-      project.payload = data.payload;
+      project.payload = storeCloudRecord(project.payload,data.payload,data.historyArchive);
       project.updated_at = new Date().toISOString();
       project.last_changed_by = 'Yerel önizleme';
     }

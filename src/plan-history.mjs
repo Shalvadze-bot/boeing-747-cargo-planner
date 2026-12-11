@@ -1,5 +1,6 @@
+import {compactJson,expandJson} from './persistence/compact-json.mjs';
 import {preserveRaw,persistArchive,assertToken,storageError} from './persistence/archive.mjs';
-import {assertCacheReady} from './persistence/local-cache.mjs';
+import {assertCacheReady,CACHE_PROJECT} from './persistence/local-cache.mjs';
 import {canonicalHash} from './p03/geometry/profile-hash.mjs';
 export const PLAN_HISTORY_KEY = 'cargo-optimization-history-v1';
 const MAX_HISTORY_BYTES = 820_000;
@@ -11,7 +12,7 @@ export function normalizeHistory(value) {
 }
 
 export function readHistory(storage = globalThis.localStorage) {
-  try { assertCacheReady(storage);return normalizeHistory(JSON.parse(storage?.getItem(PLAN_HISTORY_KEY))); }
+  try { assertCacheReady(storage);return normalizeHistory(expandJson(JSON.parse(storage?.getItem(PLAN_HISTORY_KEY)))); }
   catch { return newHistory(); }
 }
 
@@ -19,14 +20,14 @@ export function writeHistory(update, storage = globalThis.localStorage, expected
   assertCacheReady(storage);
   assertToken(storage,PLAN_HISTORY_KEY,expectedRaw);
   let original;
-  try { original=expectedRaw===null?newHistory():JSON.parse(expectedRaw); }
+  try { original=expectedRaw===null?newHistory():expandJson(JSON.parse(expectedRaw)); }
   catch { preserveRaw(storage,'history',expectedRaw);throw storageError('Geçmiş kayıt okunamıyor. Özgün kayıt korundu; üzerine yazılmadı.'); }
   if(original?.version!==1||!Array.isArray(original.aircraft)||!Array.isArray(original.pmc)){
     preserveRaw(storage,'history',expectedRaw);throw storageError('Geçmiş kayıt sürümü tanınmıyor; özgün kayıt korundu.');
   }
   const proposed=update(normalizeHistory(structuredClone(original)));
   const next={...original,...normalizeHistory(proposed)};
-  const byteSize = () => new TextEncoder().encode(JSON.stringify(next)).length;
+  const byteSize = () => new TextEncoder().encode(JSON.stringify(compactJson(next))).length;
   while (byteSize() > MAX_HISTORY_BYTES && next.pmc.length > 1) next.pmc.pop();
   while (byteSize() > MAX_HISTORY_BYTES && next.aircraft.length > 1) next.aircraft.pop();
   if (byteSize() > MAX_HISTORY_BYTES) throw new Error('Önceki plan bu kayda sığmadı. Açık plan korundu.');
@@ -35,9 +36,10 @@ export function writeHistory(update, storage = globalThis.localStorage, expected
   const retained=new Set([...next.pmc,...next.aircraft,next.currentPmc].filter(Boolean).map(x=>JSON.stringify(x)));
   const removed=[...original.pmc,...original.aircraft,original.currentPmc,...(proposed.pmc??[]),...(proposed.aircraft??[])].filter(Boolean)
     .map(x=>JSON.stringify(x)).filter(raw=>!retained.has(raw));
-  persistArchive(storage,removed.map(raw=>({id:'history-snapshot:'+canonicalHash(raw),kind:'history-snapshot',raw})));
+  const projectId=storage.getItem(CACHE_PROJECT);
+  persistArchive(storage,removed.map(raw=>({id:'history-snapshot:'+(projectId??'local')+':'+canonicalHash(raw),kind:'history-snapshot',raw,...(projectId?{projectId}:{})})));
   assertToken(storage,PLAN_HISTORY_KEY,expectedRaw);
-  const encoded=JSON.stringify(next);
+  const encoded=JSON.stringify(compactJson(next));
   storage.setItem(PLAN_HISTORY_KEY,encoded);
   if(storage.getItem(PLAN_HISTORY_KEY)!==encoded)throw storageError('Geçmiş kayıt doğrulanamadı.');
   if (typeof window !== 'undefined') window.dispatchEvent(new window.Event('cargo:local-plan-change'));

@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: M01 valid P03.1 historical PMC remains valid with original stamp and exact geometry
+ok 1 - M01 valid P03.1 historical PMC remains valid with original stamp and exact geometry
+  ---
+  duration_ms: 5.852875
+  type: 'test'
+  ...
+# Subtest: M02 profileless PMC stays diagnostic with original stamp absence
+ok 2 - M02 profileless PMC stays diagnostic with original stamp absence
+  ---
+  duration_ms: 1.432209
+  type: 'test'
+  ...
+# Subtest: M03 archived revisions and hashes never silently resolve to active profile
+ok 3 - M03 archived revisions and hashes never silently resolve to active profile
+  ---
+  duration_ms: 2.383042
+  type: 'test'
+  ...
+# Subtest: M04 all bad membership variants are rejected without repair or data loss
+ok 4 - M04 all bad membership variants are rejected without repair or data loss
+  ---
+  duration_ms: 4.722667
+  type: 'test'
+  ...
+# Subtest: M05 stale input/config and missing provenance do not qualify for restore
+ok 5 - M05 stale input/config and missing provenance do not qualify for restore
+  ---
+  duration_ms: 3.513708
+  type: 'test'
+  ...
+# Subtest: M06 candidate supports exact versioned historical fingerprint algorithm
+ok 6 - M06 candidate supports exact versioned historical fingerprint algorithm
+  ---
+  duration_ms: 0.836792
+  type: 'test'
+  ...
+# Subtest: M07 saved valid aircraft preserves all cargo, slot map, locks and assignment evidence
+ok 7 - M07 saved valid aircraft preserves all cargo, slot map, locks and assignment evidence
+  ---
+  duration_ms: 44.832209
+  type: 'test'
+  ...
+# Subtest: M08 legacy source-less aircraft remains visible with archived slot map/locks, not eligible
+ok 8 - M08 legacy source-less aircraft remains visible with archived slot map/locks, not eligible
+  ---
+  duration_ms: 0.146709
+  type: 'test'
+  ...
+# Subtest: M09 tampered aircraft assignment stays diagnostic with source, positions and locks preserved
+ok 9 - M09 tampered aircraft assignment stays diagnostic with source, positions and locks preserved
+  ---
+  duration_ms: 20.574708
+  type: 'test'
+  ...
+# Subtest: M10 malformed and unsupported envelopes are archived, never replaced with empty default
+ok 10 - M10 malformed and unsupported envelopes are archived, never replaced with empty default
+  ---
+  duration_ms: 0.367
+  type: 'test'
+  ...
+# Subtest: M11 same source/context inspected twice is deterministic and non-mutating
+ok 11 - M11 same source/context inspected twice is deterministic and non-mutating
+  ---
+  duration_ms: 2.678334
+  type: 'test'
+  ...
+# Subtest: M12 archive transaction retains all raw records across reload
+ok 12 - M12 archive transaction retains all raw records across reload
+  ---
+  duration_ms: 34.388625
+  type: 'test'
+  ...
+# Subtest: M13 idempotent replay must not duplicate or rewrite original bytes
+ok 13 - M13 idempotent replay must not duplicate or rewrite original bytes
+  ---
+  duration_ms: 32.521292
+  type: 'test'
+  ...
+# Subtest: M14 quota failure preserves previous committed archive and unrelated storage
+ok 14 - M14 quota failure preserves previous committed archive and unrelated storage
+  ---
+  duration_ms: 32.934792
+  type: 'test'
+  ...
+# Subtest: M15 exact 921196-byte archive and fourth history record survive; no silent truncation
+ok 15 - M15 exact 921196-byte archive and fourth history record survive; no silent truncation
+  ---
+  duration_ms: 88.055542
+  type: 'test'
+  ...
+# Subtest: M16 conflicting record ID must fail, not overwrite original
+ok 16 - M16 conflicting record ID must fail, not overwrite original
+  ---
+  duration_ms: 30.706583
+  type: 'test'
+  ...
+# Subtest: M17 simulated interrupted multi-write leaves last committed snapshot readable
+ok 17 - M17 simulated interrupted multi-write leaves last committed snapshot readable
+  ---
+  duration_ms: 30.575834
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 566.684833
