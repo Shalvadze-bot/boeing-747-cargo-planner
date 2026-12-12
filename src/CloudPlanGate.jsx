@@ -1,3 +1,4 @@
+import {savePilot,resume} from './persistence/pilot.mjs';
 import {compactJson,expandJson} from './persistence/compact-json.mjs';
 import {readArchive} from './persistence/archive.mjs';
 import {withLocalWriteLock} from './persistence/write-lock.mjs';
@@ -108,10 +109,12 @@ export function CloudPlanGate() {
     setError(''); setView('loading');
     try {
       await withLocalWriteLock(()=>recoverCache(localStorage));
-      const { projects: items } = await projectRequest('', { signal });
+      const direct = home && new URLSearchParams(window.location.search).get('pilot')==='02h';
+      const { projects: items } = await projectRequest(direct?'?pilot=02h':'', { signal });
       if (signal?.aborted) return;
       setProjects(items);
       if (home) {
+        if(direct&&!items.length)throw new Error('Deneme listesi bulunamadı.');
         const draft = readLegacyPlan();
         const lastId = localStorage.getItem(LAST_LIST_KEY);
         const selected = items.find(item => item.id === lastId) ?? items[0];
@@ -156,10 +159,11 @@ export function CloudPlanGate() {
   }, [view, busy]);
 
   async function activateProject(data) {
+    if(data.pilot) data=await resume(data,window.sessionStorage,projectRequest);
     if (!validPayload(data.payload)) throw new Error('Yük listesinin veri biçimi tanınmıyor.');
     const session=await hydrateLocalPlan(data.payload,data.id);
-    localStorage.setItem(LAST_LIST_KEY, data.id);
-    projectRef.current = { id: data.id, updatedAt: data.updated_at, canEdit: data.can_edit === true, session, basePayload:data.payload };
+    if(new URLSearchParams(window.location.search).get('pilot')!=='02h')localStorage.setItem(LAST_LIST_KEY, data.id);
+    projectRef.current = { id: data.id, updatedAt: data.updated_at, canEdit: data.can_edit === true, session, pilot:data.pilot, basePayload:data.payload };
     setRenameDraft(null);
     setActiveProject(data);
     setSyncState('saved');
@@ -193,6 +197,15 @@ export function CloudPlanGate() {
           return {...project.basePayload,...(readLocalPayload() || EMPTY_PAYLOAD)};
         });
         serialized = JSON.stringify(payload);
+        if(project.pilot){
+          const guard=()=>assertCacheSession(localStorage,project.session);
+          const pending=await withLocalWriteLock(()=>{
+            guard();
+            return readArchive(localStorage).filter(r=>r.kind==='history-snapshot'&&r.projectId===project.id).map(r=>JSON.parse(r.raw));
+          });
+          await savePilot(project,payload,pending,window.sessionStorage,projectRequest,guard);
+          continue;
+        }
         const body=await withLocalWriteLock(()=>{assertCacheSession(localStorage,project.session);return saveBody(payload,project.updatedAt,project.id);});
         if(new TextEncoder().encode(JSON.stringify(body)).length>2_000_000)throw new Error('Kayıt istek sınırını aşıyor. Yerel plan korundu.');
         const data = await projectRequest('/' + project.id, {
