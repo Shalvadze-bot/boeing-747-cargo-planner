@@ -1,6 +1,7 @@
+import {matchesCargo} from './persistence/cargo-identity.mjs';
 import {cacheSession,assertCacheSession} from './persistence/local-cache.mjs';
 import {withLocalWriteLock} from './persistence/write-lock.mjs';
-import {PLAN_HISTORY_KEY} from './plan-history.mjs';
+import {PLAN_HISTORY_KEY,currentHistoryToken} from './plan-history.mjs';
 import { AircraftCanvas } from './features/aircraft/AircraftCanvas.jsx';
 import { useAircraftPersistence } from './features/aircraft/use-aircraft-persistence.mjs';
 import { useAircraftDrag } from './features/aircraft/use-aircraft-drag.mjs';
@@ -13,10 +14,10 @@ import CargoMessenger from './CargoMessenger';
 import { aircraftContext, aircraftInspection, optimizeAircraftChat } from './ai-aircraft-context.mjs';
 import AircraftScene from './AircraftScene';
 import { AircraftPositionInfo } from './AircraftPositionInfo';
-import { aircraftSnapshot, cargoKey, readHistory, writeHistory } from './plan-history.mjs';
+import { aircraftSnapshot, readHistory, writeHistory } from './plan-history.mjs';
 import {importPmcPallets} from './pmc-aircraft.mjs';
 import {createPmcVisualPreview} from './pmc-visual-preview.mjs';
-import {AIRCRAFT_STORE,readAircraftState,starterDemos,readDemoRecovery,removeDemosWithRecovery,undoDemoRemoval,withAircraftWriteLock} from './demo-recovery.mjs';
+import {AIRCRAFT_STORE,prepareAircraftState,readAircraftState,starterDemos,readDemoRecovery,removeDemosWithRecovery,undoDemoRemoval,withAircraftWriteLock} from './demo-recovery.mjs';
 import {slots,initialCargo,initialPlan,stats,violations,place,optimize,fit} from './engine.mjs';
 import {AIRBUS_LAYOUT_SOURCE,slotLabel} from './aircraft-profile.mjs';
 const HOME_MODE='pmc';
@@ -37,7 +38,7 @@ const [focusedSlot,setFocusedSlot]=useState(null);
 const historyToken=useRef(localStorage.getItem(PLAN_HISTORY_KEY));
 const [aircraftHistory,setAircraftHistory]=useState(()=>readHistory().aircraft);
 const lastAircraft=aircraftHistory[0];
-const olderAircraft=lastAircraft && lastAircraft.cargoKey!==cargoKey(cargo);
+const olderAircraft=React.useMemo(()=>lastAircraft && !matchesCargo(lastAircraft.cargoKey,cargo),[lastAircraft,cargo]);
 const [recoveryHistory,setRecoveryHistory]=useState(()=>{try{return readDemoRecovery(localStorage);}catch{return [];}});
 const demoRecords=starterDemos(cargo),canUndoDemo=recoveryHistory.some(record=>!record.restored);
 useEffect(()=>{if(!modal&&!proposal)return;const box=document.querySelector('.dialog');const previous=document.activeElement;box?.querySelector('input,button')?.focus();const key=e=>{if(e.key==='Escape'){if(document.fullscreenElement)return;setModal(null);setProposal(null);}if(e.key==='Tab'){const focusRoot=document.fullscreenElement||box;const nodes=[...focusRoot.querySelectorAll('button:not(:disabled),input,select')];const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};document.addEventListener('keydown',key);return()=>{document.removeEventListener('keydown',key);previous?.focus();};},[modal,proposal]);
@@ -47,13 +48,19 @@ function choosePosition(sid){
  setFocusedSlot(sid);
  if(plan[sid])setSelected(plan[sid]);else if(selected)move(selected,sid);
 }
-async function saveAircraftHistory(update){
+async function saveAircraftHistory(update,nextPlan,nextLocks){
  const expected=currentAircraft.current;
  return withLocalWriteLock(()=>{
   assertCacheSession(localStorage,session.current);
-  if(currentAircraft.current!==expected)throw new Error('Uçak planı değişti; önceki plan korundu.');
+  if(['cargo','plan','locked'].some(k=>currentAircraft.current[k]!==expected[k]))throw new Error('Uçak planı değişti; önceki plan korundu.');
   if(localStorage.getItem(AIRCRAFT_STORE)!==persistedSnapshot.current)throw new Error('Plan başka bir sekmede değişmiş.');
-  const h=writeHistory(update,localStorage,historyToken.current);historyToken.current=localStorage.getItem(PLAN_HISTORY_KEY);return h;
+  const expectedRaw=persistedSnapshot.current;
+  const raw=prepareAircraftState(localStorage,{cargo,plan:nextPlan,locked:nextLocks},expectedRaw);
+  const token=currentHistoryToken(localStorage,historyToken.current,'aircraft');
+  const h=writeHistory(update,localStorage,token,{key:AIRCRAFT_STORE,expectedRaw,raw});
+  persistedSnapshot.current=raw;
+  historyToken.current=localStorage.getItem(PLAN_HISTORY_KEY);
+  return h;
  });
 }
 async function applyAircraftCandidate(candidate) {
@@ -62,7 +69,7 @@ async function applyAircraftCandidate(candidate) {
  if(failed.length||locked.some(sid=>candidate.plan[sid]!==plan[sid])) throw new Error('Öneri güncel kısıtları sağlamıyor.');
  if(JSON.stringify(plan)!==JSON.stringify(candidate.plan)){
   const previous=aircraftSnapshot(cargo,plan,locked,deck,selected);
-  setAircraftHistory((await saveAircraftHistory(h=>({...h,aircraft:[previous,...h.aircraft]}))).aircraft);
+  setAircraftHistory((await saveAircraftHistory(h=>({...h,aircraft:[previous,...h.aircraft]}),candidate.plan,locked)).aircraft);
  }
  commit(candidate.plan);setNotice('Önerilen simülasyon planı uygulandı.');
 }
@@ -72,13 +79,15 @@ async function applyAircraftProposal(){
 async function restoreAircraftPlan(){
  if(mutationsBlocked||!lastAircraft||olderAircraft)return false;
  const next=lastAircraft;
+ if(!next.plan || typeof next.plan!=='object' || Array.isArray(next.plan))return false;
  const geometry=violations(next.plan,cargo,false);
- if(geometry.length||locked.some(sid=>next.plan[sid]!==plan[sid])||next.locked.some(sid=>!next.plan[sid])){
+ if(geometry.length||locked.some(sid=>next.plan[sid]!==plan[sid])||!Array.isArray(next.locked)||next.locked.some(sid=>!slots.some(slot=>slot.id===sid))){
   setNotice('Önceki uçak planı güncel pozisyon sınırlarında geçerli değil.');return false;
  }
  try{
-  setAircraftHistory((await saveAircraftHistory(h=>({...h,aircraft:h.aircraft.slice(1)}))).aircraft);
-  setPlan({...next.plan});setLocked([...next.locked]);setDeck(next.deck);setSelected(next.selected);setFocusedSlot(null);
+  const nextLocks=[...new Set([...next.locked,...locked])];
+  setAircraftHistory((await saveAircraftHistory(h=>({...h,aircraft:h.aircraft.slice(1)}),next.plan,nextLocks)).aircraft);
+  setPlan({...next.plan});setLocked(nextLocks);setDeck(next.deck);setSelected(next.selected);setFocusedSlot(null);
   setNotice(violations(next.plan,cargo,true).length?
    'Önceki uçak planı geri yüklendi. Örnek denge uyarılarını inceleyin.':'Önceki uçak planı ve kilitler geri yüklendi.');
   return true;

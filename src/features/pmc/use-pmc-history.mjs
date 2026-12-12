@@ -1,30 +1,31 @@
+import {matchesCargo} from '../../persistence/cargo-identity.mjs';
 import { useRef, useState } from 'react';
 import { withLocalWriteLock } from '../../persistence/write-lock.mjs';
 import { storageError } from '../../persistence/archive.mjs';
-import { PLAN_HISTORY_KEY, cargoKey, expandPmcSnapshot, makePmcSnapshot, pmcRestoreConfig, readHistory, writeHistory } from '../../plan-history.mjs';
+import { PLAN_HISTORY_KEY, currentHistoryToken, cargoKey, expandPmcSnapshot, makePmcSnapshot, pmcRestoreConfig, readHistory, writeHistory } from '../../plan-history.mjs';
 import { layoutKey } from '../../pmc-plan-options.mjs';
 import { measuredEngine } from '../../use-ai-packing.mjs';
 import { signature } from './use-packing-worker.mjs';
 
 export function usePmcHistory({
-  rows, config, viewOnly, busy, assertCurrentManifest, aiProgress, currentInputs, resultSignature, selectedPallet, selectedItemId,
+  rows, config, viewOnly, busy, withManifest, aiProgress, currentInputs, resultSignature, selectedPallet, selectedItemId,
   setSelectedPallet, setSelectedItemId, setConfig, setResult, setResultSignature,
 }) {
   const [history, setHistory] = useState(readHistory);
   const [restoring, setRestoring] = useState(false);
   const [historyNotice, setHistoryNotice] = useState('');
   const lastPmc = history.pmc[0];
-  const previousOutdated = lastPmc && lastPmc.cargoKey !== cargoKey(rows);
+  const previousOutdated = lastPmc && !matchesCargo(lastPmc.cargoKey,rows);
   const previousModeChanged = lastPmc && !!lastPmc.config?.longCargo !== !!config.longCargo;
   const historyCheck = useRef(null);
 
   const historyToken = useRef(localStorage.getItem(PLAN_HISTORY_KEY));
-  async function saveHistory(update) {
+  async function saveHistory(update,nextRows,nextConfig) {
     const expected=currentInputs.current.signature;
     return withLocalWriteLock(()=>{
-      assertCurrentManifest();
       if(currentInputs.current.signature!==expected)throw storageError('Yük girdileri değişti; önceki plan korundu.');
-      const next=writeHistory(update,localStorage,historyToken.current);
+      const token=currentHistoryToken(localStorage,historyToken.current,'pmc');
+      const next=withManifest(nextRows,nextConfig,active=>writeHistory(update,localStorage,token,active));
       historyToken.current=localStorage.getItem(PLAN_HISTORY_KEY);return next;
     });
   }
@@ -40,7 +41,7 @@ export function usePmcHistory({
     setHistory(await saveHistory(current=>({ ...current,
       currentPmc:makePmcSnapshot(next,nextRows,nextConfig),
       pmc:previous ? [previous,...current.pmc] : current.pmc,
-    })));
+    }),nextRows,nextConfig));
     setHistoryNotice('');
   }
 
@@ -61,7 +62,7 @@ export function usePmcHistory({
       }
       if (!checked.validation.valid) throw new Error('Önceki plan güncel kısıtlarda geçerli değil: '+checked.validation.errors[0]);
       const next = {...checked.result,config:{...saved.config,...targetConfig}};
-      setHistory(await saveHistory(current=>({...current,pmc:current.pmc.slice(1),currentPmc:makePmcSnapshot(next,rows,targetConfig)})));
+      setHistory(await saveHistory(current=>({...current,pmc:current.pmc.slice(1),currentPmc:makePmcSnapshot(next,rows,targetConfig)}),rows,targetConfig));
       setConfig(targetConfig);
       setResult(next);
       setResultSignature(signature(rows,targetConfig));

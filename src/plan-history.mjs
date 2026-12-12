@@ -1,6 +1,7 @@
 import {compactJson,expandJson} from './persistence/compact-json.mjs';
 import {preserveRaw,persistArchive,assertToken,storageError} from './persistence/archive.mjs';
-import {assertCacheReady,CACHE_PROJECT} from './persistence/local-cache.mjs';
+import {cargoDigest} from './persistence/cargo-identity.mjs';
+import {assertCacheReady,CACHE_PROJECT,commitPlanPair} from './persistence/local-cache.mjs';
 import {canonicalHash} from './p03/geometry/profile-hash.mjs';
 export const PLAN_HISTORY_KEY = 'cargo-optimization-history-v1';
 const MAX_HISTORY_BYTES = 820_000;
@@ -16,9 +17,10 @@ export function readHistory(storage = globalThis.localStorage) {
   catch { return newHistory(); }
 }
 
-export function writeHistory(update, storage = globalThis.localStorage, expectedRaw = storage.getItem(PLAN_HISTORY_KEY)) {
+export function writeHistory(update, storage = globalThis.localStorage, expectedRaw = storage.getItem(PLAN_HISTORY_KEY), active = null) {
   assertCacheReady(storage);
   assertToken(storage,PLAN_HISTORY_KEY,expectedRaw);
+  if (active) assertToken(storage,active.key,active.expectedRaw);
   let original;
   try { original=expectedRaw===null?newHistory():expandJson(JSON.parse(expectedRaw)); }
   catch { preserveRaw(storage,'history',expectedRaw);throw storageError('Geçmiş kayıt okunamıyor. Özgün kayıt korundu; üzerine yazılmadı.'); }
@@ -40,13 +42,31 @@ export function writeHistory(update, storage = globalThis.localStorage, expected
   persistArchive(storage,removed.map(raw=>({id:'history-snapshot:'+(projectId??'local')+':'+canonicalHash(raw),kind:'history-snapshot',raw,...(projectId?{projectId}:{})})));
   assertToken(storage,PLAN_HISTORY_KEY,expectedRaw);
   const encoded=JSON.stringify(compactJson(next));
-  storage.setItem(PLAN_HISTORY_KEY,encoded);
-  if(storage.getItem(PLAN_HISTORY_KEY)!==encoded)throw storageError('Geçmiş kayıt doğrulanamadı.');
+  if (active) commitPlanPair(storage,{key:PLAN_HISTORY_KEY,expectedRaw,raw:encoded},active);
+  else {
+    storage.setItem(PLAN_HISTORY_KEY,encoded);
+    if(storage.getItem(PLAN_HISTORY_KEY)!==encoded)throw storageError('Geçmiş kayıt doğrulanamadı.');
+  }
   if (typeof window !== 'undefined') window.dispatchEvent(new window.Event('cargo:local-plan-change'));
   return next;
 }
 
-export const cargoKey = cargo => JSON.stringify(cargo);
+// The two tabs share a history key. Rebase only when our own history is unchanged.
+export function currentHistoryToken(storage,expectedRaw,scope) {
+  assertCacheReady(storage);
+  const raw=storage.getItem(PLAN_HISTORY_KEY);
+  if (raw===expectedRaw) return raw;
+  function section(token) {
+    const value=token===null?newHistory():expandJson(JSON.parse(token));
+    if (value?.version!==1 || !Array.isArray(value.aircraft) || !Array.isArray(value.pmc))
+      throw storageError('Geçmiş kayıt okunamadı.');
+    return JSON.stringify(scope==='aircraft'?value.aircraft:[value.pmc,value.currentPmc]);
+  }
+  if (section(raw)!==section(expectedRaw)) assertToken(storage,PLAN_HISTORY_KEY,expectedRaw);
+  return raw;
+}
+
+export const cargoKey = cargoDigest;
 
 export function makePmcSnapshot(result, rows, config) {
   const { aiApplied, ...selectedConfig } = config;
@@ -55,7 +75,11 @@ export function makePmcSnapshot(result, rows, config) {
   const placements = result.placements.map(({candidates,...box})=>box);
   const pallets = result.pallets.map(({items,...pallet})=>({...pallet,items:items.map(item=>item.id)}));
   const { aiApplied: ignoredMarker, ...resultConfig } = result.config ?? {};
-  return { at:new Date().toISOString(), cargoKey:cargoKey(rows), config:selectedConfig,
+  const key=cargoKey(rows);
+  const origin=result.validationOrigin?.rows;
+  if (origin!=null && cargoKey(origin)!==key) throw storageError('Özgün yük listesi doğrulanamadı.');
+  return { at:new Date().toISOString(), cargoKey:key, config:selectedConfig,
+    ...(origin==null ? {manifest:structuredClone(rows)} : {}),
     result:{...result,placements,pallets,config:resultConfig} };
 }
 
