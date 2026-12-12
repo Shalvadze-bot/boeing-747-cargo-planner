@@ -1,10 +1,12 @@
-import React from "react";
-import { createRoot } from "react-dom/client";
-import { CloudPlanGate } from "./CloudPlanGate.jsx";
-import "./styles.css";
+import {databaseMode, startProfileSession} from './profiles/profile-session.mjs';
 
-createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <CloudPlanGate />
-  </React.StrictMode>,
-);
+async function start() {
+  if (databaseMode) await startProfileSession();
+  // Import the unchanged UI (and its CSS) only after locking the session.
+  await import('./mount.jsx');
+}
+
+start().catch(() => {
+  document.getElementById('root').textContent =
+    'Planlayıcı başlatılamadı. Kayıtlarınız korunuyor. Lütfen sayfayı yenileyin.';
+});

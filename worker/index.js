@@ -1,3 +1,4 @@
+import {serveProfile} from './profile-route.mjs';
 import {pilotBridge} from './pilot/bridge.mjs';
 import {expandJson} from '../src/persistence/compact-json.mjs';
 import {delta} from '../src/persistence/incremental.mjs';
@@ -158,6 +159,7 @@ async function handleProjects(request, url, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/technical-profiles/')) return serveProfile(request,env);
     if (url.pathname.startsWith('/api/ai/')) {
       return handleAi(request, env, { canEdit: async id => {
         const projectUrl = new URL(projectsPath + '/' + id, url.origin);

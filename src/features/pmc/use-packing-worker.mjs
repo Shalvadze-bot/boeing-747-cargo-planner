@@ -1,3 +1,4 @@
+import {calculationWorker} from '../../profiles/calculation-worker.mjs';
 import { useRef } from 'react';
 import { evaluateCandidate } from '../../p03/candidate-gateway.mjs';
 import { unmarkedConfig } from '../../use-ai-packing.mjs';
@@ -24,7 +25,7 @@ export function usePackingWorker({
     stop(); setBusy(true); setError('');
     const snap = signature(nextRows, nextConfig);
     let instance;
-    try { instance = new Worker(new URL('../../pmc-worker.mjs', import.meta.url), { type: 'module' }); }
+    try { instance = calculationWorker('pmc',()=>new Worker(new URL('../../pmc-worker.mjs', import.meta.url), { type: 'module' })); }
     catch { setBusy(false); setError('Hesaplama işçisi açılamadı. Tarayıcıyı yenileyip tekrar deneyin.'); return; }
     worker.current = instance;
     instance.onmessage = async ({ data }) => {

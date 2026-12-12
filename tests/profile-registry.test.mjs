@@ -5,6 +5,7 @@ import {
   ACTIVE_PROFILE, getProfile, listAircraftConfigurations, listAircraftModels, listAvailableProfiles,
   listUldTypes, loadProfileSnapshot, profileRef, resolveProfile, validateProfileSnapshot, verticalSafetyBuffer,
 } from '../src/profiles/profile-registry.mjs';
+import { currentProfileSession } from '../src/profiles/profile-session.mjs';
 import { localProfileProvider } from '../src/profiles/local-profile-provider.mjs';
 import { canonicalJson } from '../src/profiles/profile-hash.mjs';
 import { AIRCRAFT_RIGHT_POINTS, contourOutline, FLAT_END } from '../src/pmc-right-contour.mjs';
@@ -15,7 +16,15 @@ const active = profileRef(ACTIVE_PROFILE);
 
 test('the provider resolves pinned revisions and keeps aircraft, ULD, and contours distinct', async () => {
   assert.equal(await loadProfileSnapshot(active), ACTIVE_PROFILE);
-  assert.equal(localProfileProvider.getProfile(active.id,active.revision), ACTIVE_PROFILE);
+  const local = localProfileProvider.getProfile(active.id,active.revision);
+  const session = currentProfileSession();
+  if (session) {
+    assert.equal(session.profile, ACTIVE_PROFILE);
+    assert.notEqual(local, ACTIVE_PROFILE);
+    assert.deepEqual(local, ACTIVE_PROFILE);
+  } else {
+    assert.equal(local, ACTIVE_PROFILE);
+  }
   assert.equal(listAvailableProfiles().length,4);
   assert.equal(listAircraftConfigurations()[0].aircraftModelId,listAircraftModels()[0].id);
   assert.equal(listUldTypes()[0].id,'PMC');
