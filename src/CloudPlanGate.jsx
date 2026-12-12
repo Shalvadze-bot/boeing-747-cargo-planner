@@ -2,7 +2,7 @@ import {savePilot,resume} from './persistence/pilot.mjs';
 import {compactJson,expandJson} from './persistence/compact-json.mjs';
 import {readArchive} from './persistence/archive.mjs';
 import {withLocalWriteLock} from './persistence/write-lock.mjs';
-import {CACHE_SESSION,CACHE_PROJECT,replaceCache,recoverCache,readJson,assertCacheSession} from './persistence/local-cache.mjs';
+import {CACHE_SESSION,CACHE_PROJECT,replaceCloudCache,recoverCache,readJson,assertCacheSession} from './persistence/local-cache.mjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { App } from './App';
 import { ProjectActivity } from './ProjectActivity';
@@ -30,7 +30,7 @@ function readLocalPayload() {
 }
 
 async function clearLocalPlan() {
-  await withLocalWriteLock(()=>replaceCache(localStorage,{}));
+  await withLocalWriteLock(()=>replaceCloudCache(localStorage,{}));
 }
 
 function readLegacyPlan() {
@@ -39,14 +39,14 @@ function readLegacyPlan() {
 }
 
 async function hydrateLocalPlan(payload,projectId) {
-  return withLocalWriteLock(()=>{
+  return withLocalWriteLock(async()=>{
     const values={};
     for(const [key,value] of [[AIRCRAFT_KEY,payload.aircraft],[PMC_KEY,payload.pmc],[RECOVERY_KEY,payload.recovery],[PLAN_HISTORY_KEY,payload.optimizationHistory]])
       values[key]=value==null?null:JSON.stringify(key===PLAN_HISTORY_KEY?compactJson(value):value);
     values[CACHE_PROJECT]=projectId;
     values[OWNER_KEY]='sites';
     values[CACHE_SESSION]=crypto.randomUUID();
-    replaceCache(localStorage,values);
+    await replaceCloudCache(localStorage,values);
     return values[CACHE_SESSION];
   });
 }
