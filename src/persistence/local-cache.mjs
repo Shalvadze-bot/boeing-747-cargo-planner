@@ -16,16 +16,26 @@ export function assertCacheReady(storage){if(storage.getItem(JOURNAL)!==null)thr
 export function replaceCache(storage,values){
   recoverCache(storage);
   const before=CACHE_KEYS.map(k=>[k,storage.getItem(k)]);
-  // Preserve the original cache outside the bounded history before any removal.
-  if(before.some(([k,v])=>v!==null&&k!=='cargo-cloud-owner-id'&&k!==CACHE_SESSION&&k!==CACHE_PROJECT))
-    preserveRaw(storage,'cache',JSON.stringify(before.filter(([k,v])=>v!==null&&k!=='cargo-cloud-owner-id'&&k!==CACHE_SESSION&&k!==CACHE_PROJECT)));
-  const after=CACHE_KEYS.map(k=>[k,values[k]??null]);
-  const journal={version:1,before,after,committed:false};
-  writeVerified(storage,JOURNAL,JSON.stringify(journal));
+  // Same-plan reopen usually changes only the session. Do not duplicate
+  // unchanged cargo, locks or history in either the archive or the journal.
+  const changes=before.map(([key,old])=>({key,old,next:values[key]??null}))
+    .filter(({old,next})=>old!==next);
+  if(!changes.length)return;
+  const isPlan=k=>k!=='cargo-cloud-owner-id'&&k!==CACHE_SESSION&&k!==CACHE_PROJECT;
+  if(changes.some(({key})=>isPlan(key)||key===CACHE_PROJECT||key==='cargo-cloud-owner-id')){
+    const records=before.filter(([k,v])=>v!==null&&isPlan(k));
+    if(records.length)preserveRaw(storage,'cache',JSON.stringify(records));
+  }
+  // Match commitPlanPair and retain v1 crash recovery for older releases.
+  const delta=({old,next})=>(next?.length??0)-(old?.length??0);
+  changes.sort((a,b)=>delta(a)-delta(b));
+  const undo=changes.map(({key,old})=>[key,old]).reverse();
+  const journal=JSON.stringify({version:1,before:undo,after:[],committed:false});
+  writeVerified(storage,JOURNAL,journal);
   try {
-    for(const [k,v] of after)setRaw(storage,k,v);
-    writeVerified(storage,JOURNAL,JSON.stringify({...journal,committed:true}));
+    for(const {key,next} of changes)setRaw(storage,key,next);
     storage.removeItem(JOURNAL);
+    assertCacheReady(storage);
   }catch(error){
     try{recoverCache(storage);}catch{/* Journal blocks readers until recovery succeeds. */}
     throw error;

@@ -14,12 +14,17 @@ export async function serveProfile(request,env){
   if(env.CARGO_TECH_SOURCE!=='database') return offline();
   if(!env.SUPABASE_URL||!env.SUPABASE_PUBLISHABLE_KEY||!env.CARGO_WORKER_TOKEN) return invalid();
   let response;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),3500);
   try{
     response=await fetch(new URL('/functions/v1/cargo-profile',env.SUPABASE_URL),{
-      method:'POST',redirect:'error',signal:AbortSignal.timeout(3500),
+      method:'POST',redirect:'manual',signal:controller.signal,
       headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,'X-Cargo-Worker-Token':env.CARGO_WORKER_TOKEN},
     });
-  }catch{return offline()}
+  }catch{
+    console.warn('Technical catalog transport unavailable');
+    return offline();
+  }finally{clearTimeout(timer)}
   if([502,503,504].includes(response.status))return offline();
   if(!response.ok)return invalid();
   try{

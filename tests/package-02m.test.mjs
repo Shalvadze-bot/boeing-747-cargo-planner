@@ -74,3 +74,35 @@ test('02-M uses the verified local revision on transport failure only',async t=>
   const local=await (await session()).startProfileSession(()=>{throw new TypeError('offline')});
   assert.deepEqual(local,{profile,catalog,source:'offline'});
 });
+
+import {replaceCache,CACHE_SESSION,CACHE_PROJECT,recoverCache} from '../src/persistence/local-cache.mjs';
+import {readArchive} from '../src/persistence/archive.mjs';
+import {MemoryStorage} from './compatibility/fixtures/build.mjs';
+
+test('02-M reopening a saved plan under quota rotates only its session',()=>{
+  const key='cargo-demo-a330-v1';
+  const values={[CACHE_SESSION]:'old',[CACHE_PROJECT]:'same',[key]:JSON.stringify({
+    plan:{M09:'PAL-01'},locked:['M09','M12'],source:'a'.repeat(910000)})};
+  const store=new MemoryStorage(values),set=store.setItem.bind(store);
+  store.setItem=(k,v)=>{
+    if(v.length>256)throw new DOMException('quota','QuotaExceededError');
+    set(k,v);
+  };
+  replaceCache(store,{...values,[CACHE_SESSION]:'new'});
+  assert.deepEqual(store.dump(),{...values,[CACHE_SESSION]:'new'});
+  assert.equal(readArchive(store).length,0);
+});
+
+test('02-M rollback on quota keeps prior placement, locks, history and raw archive',()=>{
+  const key='cargo-demo-a330-v1',history='cargo-optimization-history-v1';
+  const values={[CACHE_SESSION]:'old',[CACHE_PROJECT]:'old-list',[key]:'{"plan":{"M09":"PAL-01"},"locked":["M09","M12"]}',[history]:'{"prior":true}'};
+  const store=new MemoryStorage(values),set=store.setItem.bind(store);
+  store.setItem=(k,v)=>{
+    if(k===key&&v.length>1000)throw new DOMException('quota','QuotaExceededError');
+    set(k,v);
+  };
+  assert.throws(()=>replaceCache(store,{[CACHE_SESSION]:'new',[CACHE_PROJECT]:'new-list',[key]:'x'.repeat(4000)}),/quota/);
+  recoverCache(store);
+  for(const [k,v] of Object.entries(values))assert.equal(store.getItem(k),v);
+  assert.equal(Object.fromEntries(JSON.parse(readArchive(store)[0].raw))[key],values[key]);
+});
