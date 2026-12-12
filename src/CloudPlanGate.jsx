@@ -1,3 +1,4 @@
+import {submitPlan} from './persistence/multipart.mjs';
 import {savePilot,resume} from './persistence/pilot.mjs';
 import {compactJson,expandJson} from './persistence/compact-json.mjs';
 import {readArchive} from './persistence/archive.mjs';
@@ -284,7 +285,7 @@ export function CloudPlanGate() {
     if (!cleanName || cleanName.length > 80 || busy) return;
     setBusy(true); setError('');
     try {
-      const project = await projectRequest('', { method: 'POST', body: { name: cleanName, ...saveBody(payload,undefined,null) } });
+      const project = await submitPlan(projectRequest,'','POST',{ name: cleanName, ...saveBody(payload,undefined,null) });
       await activateProject(project);
       setShowCreate(false); setDraftName('');
       if (payload !== EMPTY_PAYLOAD) setLegacyPlan(null);

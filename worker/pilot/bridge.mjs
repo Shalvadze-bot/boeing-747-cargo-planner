@@ -1,3 +1,4 @@
+import {CLOUD_HISTORY_BYTES} from '../../src/persistence/multipart.mjs';
 import {encode,decode,aircraftMode} from './codec.mjs';
 import {hash,canonicalJson,compactJson,openCloudRecord} from './v51.mjs';
 import {collectSections,storeCloudRecord} from '../../src/persistence/cloud-record.mjs';
@@ -52,7 +53,7 @@ export async function pilotBridge({id,gateway,archive,body,writing,split=false,n
   if(!d.enabled||body.base!==d.rev||body.expected!==expected)return fail(409);
   const next=apply(payload,body.changes);
   if(aircraftMode(payload.aircraft)==='REVIEW_ONLY'?!same(payload.aircraft,next.aircraft):aircraftMode(next.aircraft)==='REVIEW_ONLY')return fail(409);
-  if(next.optimizationHistory&&size(compactJson(next.optimizationHistory))>820000)return fail(413);
+  if(next.optimizationHistory&&size(compactJson(next.optimizationHistory))>(native?CLOUD_HISTORY_BYTES:820000))return fail(413);
   const pending=body.historyArchive??[];
   let update;
   if(native){

@@ -1,8 +1,9 @@
+import {submitPlan,checkSize} from './multipart.mjs';
 import {delta,apply,outbox} from './incremental.mjs';
 const check=(v)=>{if(!v)throw Object.assign(new Error('Kayıt sürümü doğrulanamadı.'),{status:409});};
 const box=(storage,id)=>outbox(storage,id,'pilot-v1');
-async function send(project,queue,body,request){
-  const data=await request('/'+project.id,{method:'PATCH',body:{delta:body}});
+async function send(project,queue,body,request,guard){
+  const data=await submitPlan(request,'/'+project.id,'PATCH',{delta:body},guard);
   const receipt=data.receipt;
   check(data.updated_at && receipt?.stamp===receipt?.rev+'|'+data.updated_at);
   queue.ack(receipt);
@@ -28,7 +29,7 @@ export async function savePilot(project,payload,pending,storage,request,guard){
     guard();
     check(body.base===project.pilot.rev&&body.expected===project.pilot.stamp);
     const saved=apply(project.basePayload,body.changes);
-    const state=await send(project,queue,body,request);
+    const state=await send(project,queue,body,request,guard);
     Object.assign(project,state,{basePayload:saved});
     guard();
   };
@@ -36,8 +37,7 @@ export async function savePilot(project,payload,pending,storage,request,guard){
   if(retry)await commit(retry);
   const body=delta({...project.pilot,payload:project.basePayload},payload,pending);
   if(!body.changes.length&&!pending.length)return;
-  if(new TextEncoder().encode(JSON.stringify({delta:body})).length>2000000)
-    throw new Error('Kayıt istek sınırını aşıyor. Yerel plan korundu.');
+  checkSize({delta:body});
   guard();
   queue.stage(body);
   await commit(body);

@@ -1,3 +1,6 @@
+import {receivePart} from './receive-part.mjs';
+import {CLOUD_HISTORY_BYTES,byteSize} from '../src/persistence/multipart.mjs';
+import {compactJson} from '../src/persistence/compact-json.mjs';
 import {serveProfile} from './profile-route.mjs';
 import {pilotBridge} from './pilot/bridge.mjs';
 import {expandJson} from '../src/persistence/compact-json.mjs';
@@ -54,6 +57,14 @@ async function handleProjects(request, url, env) {
           return reply({ error: "Yük listesi verisi çok büyük." }, 413);
         }
         input = JSON.parse(raw);
+        if(input?.upload){
+          if(members||url.search||Object.keys(input).length!==1||env.CARGO_NATIVE_WRITES!=='on'||
+             env.CARGO_SAVE_SCOPE!=='all'||env.CARGO_SPLIT_READS!=='on')return reply({error:'Geçersiz aktarım.'},400);
+          const part=await receivePart(input.upload,env,owner,id);
+          if(part.status)return reply({error:'Parçalı kayıt tamamlanamadı. Önceki kayıt korundu.'},part.status);
+          if(part.ack)return reply(part.ack);
+          input=part.body;
+        }
         if (input?.packed) input = {name:input.name,...expandJson(input.packed)};
         if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid body");
       } catch {
@@ -107,6 +118,8 @@ async function handleProjects(request, url, env) {
     }
     const createNative=partitioned && operation==='create';
     if (createNative){
+      if(native&&input.payload?.optimizationHistory&&byteSize(compactJson(input.payload.optimizationHistory))>CLOUD_HISTORY_BYTES)
+        return reply({error:'Geçmiş kapasitesi aşıldı.'},413);
       const sections=collectSections(null,input.payload,input.historyArchive);
       input.payload={writeMode:'create',sections};
     } else if (operation === 'save' || operation === 'create') {
