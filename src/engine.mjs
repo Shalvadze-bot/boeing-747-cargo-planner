@@ -1,6 +1,7 @@
 import {acceptedAircraftAssignment} from './p03/aircraft-gateway.mjs';
 import {aircraftSlots, slotLabel} from './aircraft-profile.mjs';
-export const PROFILE={total:60000,zone:22000,centerMin:.3,centerMax:.7,sideMax:.3};
+export { SCHEMATIC_AIRCRAFT_RULES as PROFILE } from './profiles/profile-registry.mjs';
+import { SCHEMATIC_AIRCRAFT_RULES as PROFILE } from './profiles/profile-registry.mjs';
 export const slots=aircraftSlots;
 export const initialCargo=[
 {id:'PAL-01',name:'Genel kargo',weight:4200,l:300,w:240,h:210,priority:2},
