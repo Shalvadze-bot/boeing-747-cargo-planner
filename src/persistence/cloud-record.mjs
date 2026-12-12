@@ -30,7 +30,9 @@ function snapshots(payload) {
   if (h?.version !== 1 || !Array.isArray(h.pmc) || !Array.isArray(h.aircraft)) return [];
   return [...h.pmc,...h.aircraft,h.currentPmc].filter(Boolean);
 }
-export function storeCloudRecord(previous, payload, pending = []) {
+// Native writes only provide the active plan and archive candidates. SQL
+// deduplicates them against the immutable prefix already held by the project.
+export function collectSections(previous, payload, pending = []) {
   if (!validPlanPayload(payload) || payload.storageFormat === CLOUD_RECORD || !Array.isArray(pending)) invalid();
   const old = previous == null ? {payload:null,archive:[],legacy:false} : openCloudRecord(previous);
   const archive = [...old.archive], ids = new Map(archive.map(e => [e.id,e]));
@@ -45,7 +47,11 @@ export function storeCloudRecord(previous, payload, pending = []) {
     if (!v || typeof v !== 'object' || Array.isArray(v)) invalid();
     append('history-snapshot',v);
   }
-  const document={payload,archive};
+  return {payload,archive};
+}
+
+export function storeCloudRecord(previous, payload, pending = []) {
+  const document=collectSections(previous,payload,pending);
   if (size(document)>MAX_EXPANDED_BYTES) throw Object.assign(new Error('Arşiv kapasitesi aşıldı. Önceki kayıt korundu.'),{status:413});
   return {version:1,aircraft:null,pmc:null,recovery:[],storageFormat:CLOUD_RECORD,storageVersion:1,document:compactJson(document)};
 }

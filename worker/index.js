@@ -1,6 +1,7 @@
 import {pilotBridge} from './pilot/bridge.mjs';
 import {expandJson} from '../src/persistence/compact-json.mjs';
-import {openCloudRecord,storeCloudRecord} from '../src/persistence/cloud-record.mjs';
+import {delta} from '../src/persistence/incremental.mjs';
+import {collectSections,openCloudRecord,storeCloudRecord} from '../src/persistence/cloud-record.mjs';
 import { handleAi } from './ai-route.mjs';
 
 const projectsPath = "/api/projects";
@@ -73,6 +74,10 @@ async function handleProjects(request, url, env) {
   try {
     // The server controls rollout. Clearing the scope restores single-list routing.
     const allLists = env.CARGO_SAVE_SCOPE === 'all';
+    const native = env.CARGO_NATIVE_WRITES === 'on';
+    const compatibility = env.CARGO_NATIVE_WRITES === 'compat';
+    const partitioned = native || compatibility;
+    if(partitioned && (!allLists || env.CARGO_SPLIT_READS!=='on'))return reply({error:'Kayıt yapılandırması eksik.'},503);
     const pilot = !!id && (allLists || (!env.CARGO_SAVE_SCOPE && id === env.CARGO_PILOT_PROJECT));
     if(operation==='incremental'&&(!pilot || Object.keys(input).length!==1 || !input.delta))
       return reply({error:'Kayıt sürümü değişti. Yerel plan korundu.'},409);
@@ -82,12 +87,28 @@ async function handleProjects(request, url, env) {
       body:JSON.stringify({owner,email,id,operation:op,name:input.name,activity:true,
         actor:displayName(request,email),member:input.email,payload,expected:input.expected}),
     });
+    if(partitioned && operation==='save'){
+      // Old tabs submit whole plans. Check the same version and permissions
+      // before converting to a delta. Never interpret a reference as a plan.
+      const current=await pilotBridge({id,gateway,split:true,native,compatibility,writing:false});
+      if(current.status!==200)return reply(current.data,current.status);
+      const d=current.data;
+      if(!d.can_edit)return reply({error:'Bu işlem liste sahibine açık.'},403);
+      if(!d.pilot||input.expected!==d.updated_at)return reply({error:'Kayıt sürümü değişti.'},409);
+      const body=delta({...d.pilot,payload:d.payload},input.payload,input.historyArchive);
+      const saved=await pilotBridge({id,gateway,split:true,native,compatibility,body,writing:true});
+      return reply(saved.data,saved.status);
+    }
     if(pilot && (operation==='read'||operation==='incremental')){
-      const result=await pilotBridge({id,gateway,split:env.CARGO_SPLIT_READS==='on',archive:url.searchParams.has('archive'),
+      const result=await pilotBridge({id,gateway,native,compatibility,split:env.CARGO_SPLIT_READS==='on',archive:url.searchParams.has('archive'),
         body:input.delta,writing:operation==='incremental'});
       return reply(result.data,result.status);
     }
-    if (operation === 'save' || operation === 'create') {
+    const createNative=partitioned && operation==='create';
+    if (createNative){
+      const sections=collectSections(null,input.payload,input.historyArchive);
+      input.payload={writeMode:'create',sections};
+    } else if (operation === 'save' || operation === 'create') {
       let previous = null;
       if (operation === 'save') {
         const probe = await gateway('read', undefined);
@@ -102,7 +123,7 @@ async function handleProjects(request, url, env) {
       if (new TextEncoder().encode(JSON.stringify(input.payload)).length > 1_900_000)
         return reply({error:'Arşiv kapasitesi aşıldı. Önceki kayıt korundu.'},413);
     }
-    const result = await gateway(operation);
+    const result = await gateway(createNative?'pilot_write':operation);
     const data = await result.json();
     if(result.ok && ['read','create'].includes(operation) && data.payload) {
       const record=openCloudRecord(data.payload);
