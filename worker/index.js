@@ -83,7 +83,7 @@ async function handleProjects(request, url, env) {
         actor:displayName(request,email),member:input.email,payload,expected:input.expected}),
     });
     if(pilot && (operation==='read'||operation==='incremental')){
-      const result=await pilotBridge({id,gateway,archive:url.searchParams.has('archive'),
+      const result=await pilotBridge({id,gateway,split:env.CARGO_SPLIT_READS==='on',archive:url.searchParams.has('archive'),
         body:input.delta,writing:operation==='incremental'});
       return reply(result.data,result.status);
     }

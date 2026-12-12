@@ -8,20 +8,36 @@ const stamp=(rev,time)=>rev+'|'+time;
 function same(a,b){return canonicalJson(a)===canonicalJson(b)}
 const matches=(receipt,id,body)=>receipt?.project===id&&receipt.requestId===body.requestId&&
  receipt.rev===body.base+1&&receipt.stamp===stamp(receipt.rev,receipt.updated_at);
-export async function pilotBridge({id,gateway,archive,body,writing}){
+// Validate the split response, including the archive digest checks used by V53.
+// The ordinary open path never requests the immutable archive.
+export function readSections(d,mode){
+  const blocks=d.sections;
+  if(d.sectionMode!==mode || typeof d.legacy!=='boolean' || !blocks ||
+     Object.hasOwn(d,'payload') || !['edit','archive','plan'].includes(mode) ||
+     Object.hasOwn(blocks,'payload')!==(mode!=='archive') ||
+     Object.hasOwn(blocks,'archive')!==(mode!=='plan'))throw Error('section response');
+  const payload=mode==='archive'?{version:1,pmc:null,aircraft:null}:blocks.payload;
+  const archive=mode==='plan'?[]:blocks.archive;
+  if(d.legacy && archive?.length)throw Error('legacy archive');
+  const envelope={version:1,storageFormat:'cargo-project-record',storageVersion:1,document:{payload,archive}};
+  const checked=openCloudRecord(envelope);
+  return {...checked,previous:d.legacy?payload:envelope};
+}
+export async function pilotBridge({id,gateway,archive,body,writing,split=false}){
  try{
   if(writing&&(!body||!Number.isSafeInteger(body.base)||body.base<0||typeof body.expected!=='string'||
     !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(body.requestId)||
     Object.keys(body).some(k=>!['base','requestId','changes','expected','historyArchive'].includes(k))||
     !Array.isArray(body.changes)||body.changes.length>256||!Array.isArray(body.historyArchive??[])))return fail(400);
   const proof=writing?{requestId:body.requestId,requestHash:hash(body)}:{};
-  const res=await gateway('pilot_read',proof);
+  const mode=writing?'edit':archive?'archive':'plan';
+  const res=await gateway('pilot_read',split?{...proof,readMode:mode}:proof);
   if(!res.ok)return fail(res.status);
   const d=await res.json();
   if(d.receipt)return writing&&matches(d.receipt,id,body)?{status:200,data:d}:fail(409);
   if(d.id!==id||!Number.isSafeInteger(d.rev)||d.rev<0)return fail(502);
   if((archive||writing)&&!d.can_edit)return fail(403);
-  const {payload,archive:entries}=openCloudRecord(d.payload);
+  const {payload,archive:entries,previous=d.payload}=split?readSections(d,mode):openCloudRecord(d.payload);
   if(d.rows){
     const projected=decode(d.rows,id,d.rev).stored;
     if(!same(projected,payload))return fail(409);
@@ -29,14 +45,14 @@ export async function pilotBridge({id,gateway,archive,body,writing}){
   const expected=stamp(d.rev,d.updated_at);
   if(!writing){
     if(archive)return {status:200,data:{id,updated_at:d.updated_at,archive:entries}};
-    const {rows,rev,enabled,...project}=d;
+    const {rows,rev,enabled,sections,sectionMode,legacy,...project}=d;
     return {status:200,data:{...project,payload,...(d.can_edit&&enabled?{pilot:{rev,stamp:expected}}:{})}};
   }
   if(!d.enabled||body.base!==d.rev||body.expected!==expected)return fail(409);
   const next=apply(payload,body.changes);
   if(aircraftMode(payload.aircraft)==='REVIEW_ONLY'?!same(payload.aircraft,next.aircraft):aircraftMode(next.aircraft)==='REVIEW_ONLY')return fail(409);
   if(next.optimizationHistory&&size(compactJson(next.optimizationHistory))>820000)return fail(413);
-  const stored=storeCloudRecord(d.payload,next,body.historyArchive??[]);
+  const stored=storeCloudRecord(previous,next,body.historyArchive??[]);
   if(size(stored)>1900000)return fail(413);
   const rows=encode(next,id,body.base+1);
   if(!same(decode(structuredClone(rows),id,body.base+1).stored,next))return fail(409);
