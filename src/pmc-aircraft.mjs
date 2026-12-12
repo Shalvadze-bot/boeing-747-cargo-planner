@@ -1,6 +1,7 @@
 import {fingerprints} from './p03/validation/report.mjs';
 import {evaluateCandidate,placementHash} from './p03/candidate-gateway.mjs';
 import {recordAircraftCandidates,acceptedAircraftAssignment} from './p03/aircraft-gateway.mjs';
+import {PMC_DECK_MM} from './profiles/profile-registry.mjs';
 import {PMC} from './pmc-engine.mjs';
 import {balanceIncomingPallets} from './balanced-transfer.mjs';
 
@@ -56,9 +57,10 @@ export function pmcBoxTransforms(item,{x,y,z,slot}) {
   // fit()/place() still reject it. Never invent a rotation for that display.
   const placements=checked?.permitted?checked.assignment.placements:item.pmc.items.map(p=>({...p,
     x:p.x*10,y:p.y*10,z:p.z*10,w:p.w*10,l:p.l*10,h:p.h*10}));
+  const {width,length} = PMC_DECK_MM.nominal;
   return placements.map(box=>({
     id:box.id,color:item.pmc.items.find(p=>p.id===box.id)?.color,
     size:[box.l/1000,box.h/1000,box.w/1000],
-    position:[x+(box.y+box.l/2-3175/2)/1000,y+.06+(box.z+box.h/2)/1000,z-(box.x+box.w/2-2438.4/2)/1000]
+    position:[x+(box.y+box.l/2-length/2)/1000,y+.06+(box.z+box.h/2)/1000,z-(box.x+box.w/2-width/2)/1000]
   }));
 }

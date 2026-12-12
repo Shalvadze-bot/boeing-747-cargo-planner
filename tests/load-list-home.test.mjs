@@ -21,7 +21,7 @@ const { createRoot } = await import('react-dom/client');
     plugins: [{ name: 'planner-controls', setup(builder) {
       builder.onResolve({ filter: /^\.\/App$/ }, () => ({ path: 'planner', namespace: 'stub' }));
       builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ loader: 'jsx', resolveDir: process.cwd(),
-        contents: 'export function App(p){return <><h1>{p.cloudProjectName}</h1>{p.activityPanel}<button onClick={p.onGoProjects}>Listeler</button><button onClick={p.onSaveProject}>Kaydet</button></>}' }));
+        contents: 'export function App(p){return <><output aria-label="plan-mode">{p.viewOnly ? "viewer" : "editor"}</output><h1>{p.cloudProjectName}</h1>{p.activityPanel}<button onClick={p.onGoProjects}>Listeler</button><button onClick={p.onSaveProject}>Kaydet</button></>}' }));
     } }] });
   const { CloudPlanGate } = await import(pathToFileURL(output));
   const root = createRoot(document.querySelector('#root'));
@@ -82,4 +82,20 @@ const { createRoot } = await import('react-dom/client');
   await click(dialog.querySelector('button.primary'));
   assert.equal(writes.at(-1).name, 'Yeni liste');
   assert.equal(title(), 'Yeni liste');
+
+  await t.test('a view-only project opens but cannot save through the cloud gate', async () => {
+    record.can_edit = false;
+    records = [record];
+    const writesBeforeView = writes.length;
+    await mount('viewer');
+    assert.equal(title(),record.name);
+    assert.equal(document.querySelector('[aria-label="plan-mode"]').textContent,'viewer');
+    assert.equal(button('Görüntüleme erişimi'),undefined);
+    await click(button('Kaydet'));
+    assert.equal(writes.length,writesBeforeView);
+    await click(button('Listeler'));
+    assert.equal(title(),'Yük listesi');
+    assert.equal(document.querySelector('.project-delete'),null);
+    assert.equal(document.querySelector('.project-title'),null);
+  });
 });

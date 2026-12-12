@@ -35,13 +35,16 @@ export function strategyOrientations(variants, strategy) {
   return variants;
 }
 
+export const normalizePmcRows = rows => rows.map(row => ({
+  ...row,
+  length: Number(row.length), width: Number(row.width), height: Number(row.height),
+  quantity: Number(row.quantity),
+  weight: row.weight === '' || row.weight == null ? null : Number(row.weight),
+}));
+
 export function normalizePmcInput(rows, config) {
   return {
-    rows: rows.map(row => ({ ...row,
-      length: Number(row.length), width: Number(row.width), height: Number(row.height),
-      quantity: Number(row.quantity),
-      weight: row.weight === '' || row.weight == null ? null : Number(row.weight),
-    })),
+    rows: normalizePmcRows(rows),
     config: { ...config, maxPallets: config.maxPallets == null ? null : Number(config.maxPallets),
       maxOverhangCm: config.allowOverhang && config.maxOverhangCm !== '' && config.maxOverhangCm != null ? Number(config.maxOverhangCm) : null,
       minOverhangHeightCm: config.allowOverhang && config.minOverhangHeightCm !== '' && config.minOverhangHeightCm != null ? Number(config.minOverhangHeightCm) : null,

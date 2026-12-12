@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {variants,rows,config,profile,aircraftFixture,clone,hashInput,MemoryStorage,historyAtSize,bytes} from '../fixtures/build.mjs';
 import golden from '../fixtures/hash-golden.json' with {type:'json'};
-if(!process.env.CARGO_ADAPTER||!process.env.CARGO_ROOT)throw new Error('Set CARGO_ADAPTER (candidate adapter path) and CARGO_ROOT (pinned P03.1 isolated checkout).');
+if(!process.env.CARGO_ADAPTER||!process.env.CARGO_ROOT)throw new Error('Set CARGO_ADAPTER (candidate adapter path) and CARGO_ROOT (isolated source checkout, e.g. P03.1 or V48).');
 const A=await import(pathToFileURL(resolve(process.env.CARGO_ADAPTER)).href);
 const load=p=>import(pathToFileURL(resolve(process.env.CARGO_ROOT,'src',p)).href);
 const {runPacking,DEFAULT_CONFIG}=await load('pmc-engine.mjs');
@@ -17,7 +17,15 @@ const cfg={...DEFAULT_CONFIG,maxPallets:2,mirrored:false,longCargo:false};
 const context={rows:clone(rows),config:clone(cfg)};
 const fresh=()=>stampPlannerResult(runPacking(clone(rows),clone(cfg)),clone(rows),clone(cfg));
 const snapshot=()=>makePmcSnapshot(fresh(),rows,cfg);
-const aircraft=()=>{const x=importPmcPallets({cargo:[],plan:{},locked:[],result:fresh(),weights:[200],rotationPermission:'allowed'});return JSON.parse(JSON.stringify({cargo:x.cargo,plan:x.plan,locked:Object.keys(x.plan)}))};
+const {place}=await load('engine.mjs');
+const aircraft=()=>{
+  const x=importPmcPallets({cargo:[],plan:{},locked:[],result:fresh(),weights:[200],rotationPermission:'allowed'});
+  // M07 and M09 need an occupied, locked position. V48 can hold a single
+  // unbalanced pallet, so create that fixture through the manual placement API.
+  const plan=Object.keys(x.plan).length ? x.plan : place(x.plan,x.cargo,x.cargo[0].id,'M01').plan;
+  assert.ok(plan && Object.keys(plan).length===1,'expected one valid assignment');
+  return JSON.parse(JSON.stringify({cargo:x.cargo,plan,locked:Object.keys(plan)}));
+};
 const wrap=(kind,data,id='SYN-001')=>({id,kind,raw:JSON.stringify(data,null,2)});
 async function inspect(record,ctx=context){const input=clone(record),ctxCopy=clone(ctx);const out=await A.inspectRecord(input,ctxCopy);assert.deepEqual(input,record,'input mutated');assert.deepEqual(ctxCopy,ctx,'context mutated');assert.equal(out.originalRaw,record.raw,'original bytes changed');assert.equal(out.operationalApproved,false);assert.equal(out.operationalStatus,'UNKNOWN');return out}
 function diagnostic(out){assert.equal(out.eligible,false);assert.equal(out.classification,'DIAGNOSTIC')}
