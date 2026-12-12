@@ -6,6 +6,9 @@ set local lock_timeout='3s';
 lock table public.cargo_projects in share row exclusive mode;
 do $$
 begin
+  if to_regclass('cargo_split.handoff') is not null then
+    raise exception '02-L installed. Keep split readers and roll back the Worker only.';
+  end if;
   if exists(select from public.cargo_projects p left join cargo_split.heads h on h.project=p.id
     where h.source_hash is distinct from cargo_split.digest(p.payload)) then
     raise exception 'Verify compatibility copy before detaching';
