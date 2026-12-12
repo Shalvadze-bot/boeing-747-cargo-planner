@@ -1,3 +1,4 @@
+import {pilotBridge} from './pilot/bridge.mjs';
 import {expandJson} from '../src/persistence/compact-json.mjs';
 import {openCloudRecord,storeCloudRecord} from '../src/persistence/cloud-record.mjs';
 import { handleAi } from './ai-route.mjs';
@@ -62,7 +63,7 @@ async function handleProjects(request, url, env) {
         }
         operation = input.action;
       } else {
-        operation = !id ? 'create' : Object.hasOwn(input, 'payload') ? 'save' : 'rename';
+        operation = !id ? 'create' : Object.hasOwn(input,'delta') ? 'incremental' : Object.hasOwn(input, 'payload') ? 'save' : 'rename';
       }
     } else {
       return reply({ error: "Geçersiz işlem." }, 405);
@@ -70,12 +71,22 @@ async function handleProjects(request, url, env) {
   }
 
   try {
-    const gateway = async (op, payload = input.payload) => fetch(new URL("/functions/v1/cargo-sites", env.SUPABASE_URL), {
+    // The server controls rollout. Clearing the scope restores single-list routing.
+    const allLists = env.CARGO_SAVE_SCOPE === 'all';
+    const pilot = !!id && (allLists || (!env.CARGO_SAVE_SCOPE && id === env.CARGO_PILOT_PROJECT));
+    if(operation==='incremental'&&(!pilot || Object.keys(input).length!==1 || !input.delta))
+      return reply({error:'Kayıt sürümü değişti. Yerel plan korundu.'},409);
+    const gateway = async (op, payload = input.payload) => fetch(new URL(op==='pilot_read'||op==='pilot_write' ? "/functions/v1/cargo-pilot" : "/functions/v1/cargo-sites", env.SUPABASE_URL), {
       method: "POST",
       headers: {apikey:env.SUPABASE_PUBLISHABLE_KEY,"X-Cargo-Worker-Token":env.CARGO_WORKER_TOKEN,"Content-Type":"application/json"},
       body:JSON.stringify({owner,email,id,operation:op,name:input.name,activity:true,
         actor:displayName(request,email),member:input.email,payload,expected:input.expected}),
     });
+    if(pilot && (operation==='read'||operation==='incremental')){
+      const result=await pilotBridge({id,gateway,archive:url.searchParams.has('archive'),
+        body:input.delta,writing:operation==='incremental'});
+      return reply(result.data,result.status);
+    }
     if (operation === 'save' || operation === 'create') {
       let previous = null;
       if (operation === 'save') {
@@ -100,6 +111,10 @@ async function handleProjects(request, url, env) {
         return reply({id:data.id,updated_at:data.updated_at,archive:record.archive});
       }
       data.payload=record.payload;
+      // The insert trigger creates revision zero in the same transaction.
+      if (allLists && operation === 'create' && data.can_edit === true) {
+        data.pilot = {rev:0, stamp:'0|' + data.updated_at};
+      }
     }
     if (!result.ok && ![400, 403, 404, 409, 413].includes(result.status)) {
       return reply({ error: "Supabase bağlantısı şu anda kullanılamıyor." }, 502);
@@ -107,6 +122,10 @@ async function handleProjects(request, url, env) {
     if (!result.ok && typeof data?.error === "string") {
       data.error = data.error.replace(/^Projeler /, "Yük listeleri ")
         .replace(/^Proje /, "Yük listesi ").replace("proje sahibine", "liste sahibine");
+    }
+    if(operation==='list' && result.ok && url.searchParams.get('pilot')==='02h'){
+      const target=data.find(x=>x.id===env.CARGO_PILOT_PROJECT && x.can_edit===true);
+      return reply({projects:target?[target]:[]});
     }
     return reply(operation === "list" && result.ok ? { projects: data } : data, result.status);
   } catch (error) {
