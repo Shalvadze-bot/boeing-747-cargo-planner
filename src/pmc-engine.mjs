@@ -89,7 +89,7 @@ function* candidatePoints(grids,z){
   for(const x of xs)for(const g of active)if(g.xs.has(x))yield {x,y,z,w:g.w,l:g.l,h:g.h,face:g.face};
  }
 }
-function pack(items,c,strategy){
+function pack(items,c,strategy,budget){
  const maxPallets=palletSearchLimit(c.maxPallets);
  const placements=[],unplaced=[];let allocated=0;
  for(const item of items){
@@ -120,6 +120,9 @@ function pack(items,c,strategy){
    // Walk ordered coordinates lazily: allocating and sorting every x/y pair
    // is costly for the supported 200-piece mixed-dimension workload.
    for(const a of candidatePoints(grids,z)){
+    // Optional, deterministic bound used only by the multi-engine search.
+    // Never return a partially explored pass as a complete candidate.
+    if(budget && --budget.left<0)return null;
     // Most edge combinations are occupied. Reject them before the more
     // expensive union-of-supports calculation, using every neighboring box.
     const rowKey=`${a.y}:${a.l}:${a.h}`;
@@ -158,21 +161,35 @@ function pack(items,c,strategy){
  * Pallet volume metrics clip incoming/outgoing overhang at physical deck boundaries;
  * weight is NOT apportioned to pallets: structural load distribution is unknown.
  */
-export function runPacking(inputRows,config={},strategy){
+export function preparePacking(inputRows,config={}){
  const invalidConfig=config===null||typeof config!=='object'||Array.isArray(config);
  const {errors,c,rows}=validate(inputRows,invalidConfig?{}:config);
  if(invalidConfig)errors.push('Ayarlar bir nesne olmalı.');
  const warnings=['SİMÜLASYON: A330F sağ kesit denemesi sertifikalı limit değildir. Uçak uyumu, ağırlık merkezi, dayanım, sabitleme ve operatör onayı ayrıca doğrulanmalıdır.','Sezgisel yerleşim: en az palet sayısı veya en iyi yerleşim garanti edilmez.','Palet taşıma kapasitesi ve taban yükü limiti uygulanmaz; ağırlık yalnızca bilgilendirme toplamıdır.','Üst üste yerleşimde aynı yükseklikteki bir veya birden fazla istiflenebilir kutunun ortak yüzeyi tam taban desteği sağlamalıdır. Bu yalnızca geometrik destektir; ezilme dayanımı ve yük taşıma kapasitesi hesaplanmaz.'];
  const result={config:c,profile:{...PROFILE,mirrored:c.mirrored},errors,warnings,placements:[],pallets:[],unplaced:[],summary:{requestedCount:0,placedCount:0,unplacedCount:0,palletCount:0,volumeM3:0,knownWeightKg:0,unknownWeightCount:0,overhangCount:0}};
- if(errors.length)return result;
+ if(errors.length)return {result,items:[]};
  const items=rows.flatMap(r=>Array.from({length:r.quantity},(_,i)=>({...r,orientationMode:r.pieceOrientations?.[i+1]??r.orientationMode??'upright',instanceId:`${r.id}:${i+1}`})));
+ return {result,items};
+}
+
+// All standard candidates share the same wire format, metrics and warnings.
+// Keep the V59 order and first-fit search available as the reference candidate.
+export function runPacking(inputRows,config={},strategy,budget){
+ const {result,items}=preparePacking(inputRows,config);
+ if(result.errors.length)return result;
+ const c=result.config;
  const orders=[(a,b)=>b.length*b.width*b.height-a.length*a.width*a.height,(a,b)=>b.height-a.height||b.width*b.length-a.width*a.length,(a,b)=>b.width*b.length-a.width*a.length||b.height-a.height];
  let best=null;
  const alternate=strategyOrder(strategy);
- for(const sort of alternate?[alternate]:orders){const run=pack([...items].sort(sort),c,strategy);if(!best||run.unplaced.length<best.unplaced.length||(run.unplaced.length===best.unplaced.length&&run.allocated<best.allocated))best=run;}
- const {placements,unplaced,allocated}=best;result.placements=placements;result.unplaced=unplaced;
+ for(const sort of alternate?[alternate]:orders){const run=pack([...items].sort(sort),c,strategy,budget);if(!run)break;if(!best||run.unplaced.length<best.unplaced.length||(run.unplaced.length===best.unplaced.length&&run.allocated<best.allocated))best=run;}
+ return best ? assemblePacking(result,items.length,best) : null;
+}
+
+export function assemblePacking(template,requestedCount,{placements,unplaced,allocated}){
+ const warnings=[...template.warnings], c=template.config;
+ const result={...template,warnings,placements,unplaced};
  result.pallets=Array.from({length:allocated},(_,index)=>{const parts=placements.filter(b=>b.touchedPallets.includes(index));return {index,items:parts,metrics:{itemCount:parts.length,originatingCount:parts.filter(b=>b.palletIndex===index).length,maxHeight:Math.max(0,...parts.map(b=>b.z+b.h)),volumeM3:parts.reduce((s,b)=>s+b.w*b.h*Math.max(0,Math.min(b.y+b.l,(index+1)*PMC.length)-Math.max(b.y,index*PMC.length))/1e6,0),reviewRequired:parts.some(b=>b.reviewRequired)}};});
- result.summary={requestedCount:items.length,placedCount:placements.length,unplacedCount:unplaced.length,palletCount:allocated,volumeM3:placements.reduce((s,b)=>s+b.w*b.l*b.h/1e6,0),knownWeightKg:placements.reduce((s,b)=>s+(b.weight??0),0),unknownWeightCount:placements.filter(b=>b.weight===null).length,overhangCount:placements.filter(b=>b.reviewRequired).length};
+ result.summary={requestedCount,placedCount:placements.length,unplacedCount:unplaced.length,palletCount:allocated,volumeM3:placements.reduce((s,b)=>s+b.w*b.l*b.h/1e6,0),knownWeightKg:placements.reduce((s,b)=>s+(b.weight??0),0),unknownWeightCount:placements.filter(b=>b.weight===null).length,overhangCount:placements.filter(b=>b.reviewRequired).length};
  if(result.summary.unknownWeightCount)warnings.push('Bazı yerleşen yüklerin ağırlığı girilmedi; gösterilen ağırlık yalnızca bilinen kalemlerin toplamıdır.');
  if(c.allowOverhang)warnings.push('Taşma prototipi: kullanıcı sınırları operasyon onayı değildir. Kısmi destek, devrilme, sehim ve yük dağılımı doğrulanmaz; her taşan parça ayrıca inceleme gerektirir. Komşu palet hacmi ayrılmıştır.');
  return result;
