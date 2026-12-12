@@ -1,3 +1,4 @@
+import {CLOUD_HISTORY_BYTES} from './persistence/multipart.mjs';
 import {compactJson,expandJson} from './persistence/compact-json.mjs';
 import {preserveRaw,persistArchive,assertToken,storageError} from './persistence/archive.mjs';
 import {cargoDigest} from './persistence/cargo-identity.mjs';
@@ -29,16 +30,18 @@ export function writeHistory(update, storage = globalThis.localStorage, expected
   }
   const proposed=update(normalizeHistory(structuredClone(original)));
   const next={...original,...normalizeHistory(proposed)};
+  // Keep the original limit for offline drafts and unbound legacy projects.
+  const projectId=storage.getItem(CACHE_PROJECT);
+  const limit=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(projectId)?CLOUD_HISTORY_BYTES:MAX_HISTORY_BYTES;
   const byteSize = () => new TextEncoder().encode(JSON.stringify(compactJson(next))).length;
-  while (byteSize() > MAX_HISTORY_BYTES && next.pmc.length > 1) next.pmc.pop();
-  while (byteSize() > MAX_HISTORY_BYTES && next.aircraft.length > 1) next.aircraft.pop();
-  if (byteSize() > MAX_HISTORY_BYTES) throw new Error('Önceki plan bu kayda sığmadı. Açık plan korundu.');
+  while (byteSize() > limit && next.pmc.length > 1) next.pmc.pop();
+  while (byteSize() > limit && next.aircraft.length > 1) next.aircraft.pop();
+  if (byteSize() > limit) throw new Error('Önceki plan bu kayda sığmadı. Açık plan korundu.');
   // UI retention is not archive retention: preserve every displaced snapshot,
   // including an old current plan, before committing the smaller history.
   const retained=new Set([...next.pmc,...next.aircraft,next.currentPmc].filter(Boolean).map(x=>JSON.stringify(x)));
   const removed=[...original.pmc,...original.aircraft,original.currentPmc,...(proposed.pmc??[]),...(proposed.aircraft??[])].filter(Boolean)
     .map(x=>JSON.stringify(x)).filter(raw=>!retained.has(raw));
-  const projectId=storage.getItem(CACHE_PROJECT);
   persistArchive(storage,removed.map(raw=>({id:'history-snapshot:'+(projectId??'local')+':'+canonicalHash(raw),kind:'history-snapshot',raw,...(projectId?{projectId}:{})})));
   assertToken(storage,PLAN_HISTORY_KEY,expectedRaw);
   const encoded=JSON.stringify(compactJson(next));
