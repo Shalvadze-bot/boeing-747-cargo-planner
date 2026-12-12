@@ -1,3 +1,4 @@
+import {calculationWorker} from './profiles/calculation-worker.mjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ORIENTATION_MODES } from './pmc-engine.mjs';
 import { balanceProfile } from './pmc-long-balance.mjs';
@@ -28,7 +29,7 @@ export async function measuredEngine(input, signal) {
   if (signal.aborted) throw signal.reason;
   return new Promise((resolve, reject) => {
     let timer;
-    const worker = new Worker(new URL('./pmc-ai-worker.mjs', import.meta.url), { type: 'module' });
+    const worker = calculationWorker('ai',()=>new Worker(new URL('./pmc-ai-worker.mjs', import.meta.url), { type: 'module' }));
     const stop = () => {
       clearTimeout(timer);
       worker.terminate();

@@ -1,3 +1,4 @@
+import {calculationWorker} from './profiles/calculation-worker.mjs';
 import { AIRCRAFT_MODEL } from './aircraft-profile.mjs';
 import { fit, PROFILE, slots, stats, violations } from './engine.mjs';
 
@@ -28,7 +29,7 @@ export function aircraftInspection({cargo,plan}, includeWaiting) {
 export function optimizeAircraftChat(input,signal) {
   signal.throwIfAborted();
   return new Promise((resolve,reject)=>{
-    const worker = new Worker(new URL('./chat-aircraft-worker.mjs',import.meta.url),{type:'module'});
+    const worker = calculationWorker('aircraft',()=>new Worker(new URL('./chat-aircraft-worker.mjs',import.meta.url),{type:'module'}));
     const finish = (callback,value)=>{
       clearTimeout(timer);
       signal.removeEventListener('abort',abort);

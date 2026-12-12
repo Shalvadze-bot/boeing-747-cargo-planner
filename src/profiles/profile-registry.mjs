@@ -1,5 +1,5 @@
-import { localProfileProvider } from './local-profile-provider.mjs';
-import { freezeProfileData, isProfileReference, validateProfileSnapshot } from './profile-snapshot.mjs';
+import {bindProvider,loadProfileSnapshot as loadVerified} from './profile-session.mjs';
+import { isProfileReference } from './profile-snapshot.mjs';
 
 export { profileRef, validateProfileSnapshot } from './profile-snapshot.mjs';
 
@@ -9,17 +9,18 @@ export { profileRef, validateProfileSnapshot } from './profile-snapshot.mjs';
  * @typedef {{getProfile: (id: string, revision: number) => ContourProfile|null|Promise<ContourProfile|null>}} ProfileProvider
  */
 
-const catalog = localProfileProvider.getCatalog();
+const provider = bindProvider();
+const catalog = provider.getCatalog();
 export const listAircraftModels = () => catalog.aircraftModels;
 export const listAircraftConfigurations = () => catalog.aircraftConfigurations;
 export const listUldTypes = () => catalog.uldTypes;
-export const PROFILES = localProfileProvider.listProfiles();
+export const PROFILES = provider.listProfiles();
 export const listAvailableProfiles = () => PROFILES;
 export const GEOMETRY_PROFILES = catalog.researchEvidence;
 export const [LEGACY_ZX11, TC_MCZ_RECORDED, TC_MCZ_CONDITIONAL] = GEOMETRY_PROFILES;
 
 export function getProfile(id, revision = 1) {
-  return localProfileProvider.getProfile(id,revision);
+  return provider.getProfile(id,revision);
 }
 export const ACTIVE_PROFILE = getProfile('a330f-curved-v36',1);
 
@@ -42,20 +43,8 @@ export function resolveResearchProfile(reference) {
  * @param {GeometryProfileReference} reference
  * @param {ProfileProvider} provider
  */
-export async function loadProfileSnapshot(reference, provider = localProfileProvider) {
-  if (provider === localProfileProvider) return resolveProfile(reference);
-  if (!isProfileReference(reference)) return null;
-  const pinned = {id:reference.id,revision:reference.revision,hash:reference.hash};
-  const record = await provider.getProfile(pinned.id,pinned.revision);
-  if (!record) return null;
-  let snapshot;
-  try {
-    snapshot = structuredClone(record);
-  } catch (error) {
-    if (error.name === 'DataCloneError') return null;
-    throw error;
-  }
-  return validateProfileSnapshot(snapshot,pinned) ? freezeProfileData(snapshot) : null;
+export async function loadProfileSnapshot(reference, external) {
+  return external ? loadVerified(reference,external) : resolveProfile(reference);
 }
 
 const [aircraft] = listAircraftModels();
