@@ -48,6 +48,7 @@ export function useCargoManifest({ viewOnly, cloudBacked }) {
       if(cancelled)return;
       assertCacheSession(localStorage,session.current);assertToken(localStorage,STORE,persistedPmc.current);
       const raw=JSON.stringify({...JSON.parse(persistedPmc.current??'{}'),version:1,rows,config});
+      if (raw===persistedPmc.current) return;
       localStorage.setItem(STORE,raw);
       if(localStorage.getItem(STORE)!==raw)throw storageError('Yük kaydı doğrulanamadı.');
       persistedPmc.current=raw;
@@ -60,9 +61,14 @@ export function useCargoManifest({ viewOnly, cloudBacked }) {
     window.addEventListener('storage',listener);return()=>window.removeEventListener('storage',listener);
   },[]);
 
-  function assertCurrentManifest() {
+  function withManifest(nextRows,nextConfig,write) {
     assertCacheSession(localStorage,session.current);
-    assertToken(localStorage,STORE,persistedPmc.current);
+    const expectedRaw=persistedPmc.current;
+    assertToken(localStorage,STORE,expectedRaw);
+    const raw=JSON.stringify({...JSON.parse(expectedRaw??'{}'),version:1,rows:nextRows,config:nextConfig});
+    const result=write({key:STORE,expectedRaw,raw});
+    persistedPmc.current=raw;
+    return result;
   }
   function updateRow(id, key, value) { setRows(previous => previous.map(row => {
     if (row.id !== id) return row;
@@ -84,5 +90,5 @@ export function useCargoManifest({ viewOnly, cloudBacked }) {
     }
     setRows(next); setError(''); return true;
   }
-  return { error, setError, storageBlocked, assertCurrentManifest, initial, rows, setRows, config, setConfig, saved, updateRow, updateConfig, addRow, importRows };
+  return { error, setError, storageBlocked, withManifest, initial, rows, setRows, config, setConfig, saved, updateRow, updateConfig, addRow, importRows };
 }

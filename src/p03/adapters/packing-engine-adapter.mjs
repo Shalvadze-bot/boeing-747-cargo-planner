@@ -1,3 +1,4 @@
+import {snapshotRows} from '../../persistence/cargo-identity.mjs';
 import {resolveProfile} from '../geometry/profile-registry.mjs';
 import {cmToMm} from '../../geometry/coordinates.mjs';
 
@@ -55,7 +56,7 @@ export function adaptPackingResult({source,result,rows,profile,engineVersion,sce
     const stamp=archived.geometryProfile??archived.config?.geometryProfile;
     if(!resolveProfile(stamp))return fail('HISTORICAL_PROFILE_UNVERIFIED');
     let archivedRows;
-    try{archivedRows=JSON.parse(snapshot.cargoKey);}catch{return fail('MISSING_ORIGINAL_MANIFEST');}
+    try{archivedRows=snapshotRows(snapshot);}catch{return fail('MISSING_ORIGINAL_MANIFEST');}
     if(!Array.isArray(archived.placements)||!Array.isArray(archived.pallets)||archived.placements.some(p=>!p||typeof p!=='object'))return fail('MALFORMED_LAYOUT');
     // Production compacts each pallet.items to an array of physical IDs.
     const byId=new Map(archived.placements.map(p=>[p.id,p]));

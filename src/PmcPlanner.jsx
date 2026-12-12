@@ -1,3 +1,4 @@
+import {matchesCargo} from './persistence/cargo-identity.mjs';
 import {evaluateCandidate} from './p03/candidate-gateway.mjs';
 import P03Panel from './P03Panel';
 import {stampPlannerResult} from './p03/planner-validation.mjs';
@@ -15,7 +16,7 @@ import './ai-packing.css';
 import { normalizePmcRows, STRATEGY_NAMES } from './pmc-search-strategies.mjs';
 import { measuredEngine, packingSignature, unmarkedConfig, useAiPacking } from './use-ai-packing.mjs';
 import { AiPackingButton, AiPackingPanel } from './AiPackingPanel';
-import { cargoKey, expandPmcSnapshot } from './plan-history.mjs';
+import { expandPmcSnapshot } from './plan-history.mjs';
 import { layoutKey } from './pmc-plan-options.mjs';
 import { pmcContext, searchChatPlans } from './ai-plan-context.mjs';
 import { CargoManifestTable } from './features/pmc/CargoManifestTable.jsx';
@@ -27,7 +28,7 @@ import { useAircraftTransfer, usePmcExport } from './features/pmc/plan-actions.m
 import { format, PmcPlanSummary, PmcProfile, PmcToolbar } from './features/pmc/PmcPresentation.jsx';
 
 export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBacked = false, activityPanel, projectId, chatBridge, aircraftContext = [0,0,null,null,null]}) {
-  const { error, setError, storageBlocked, assertCurrentManifest, initial, rows, setRows, config, setConfig, saved, updateRow, updateConfig, addRow, importRows } = useCargoManifest({ viewOnly, cloudBacked });
+  const { error, setError, storageBlocked, withManifest, initial, rows, setRows, config, setConfig, saved, updateRow, updateConfig, addRow, importRows } = useCargoManifest({ viewOnly, cloudBacked });
   viewOnly = viewOnly || storageBlocked;
   const [result, setResult] = useState(null);
   const [resultSignature, setResultSignature] = useState('');
@@ -58,7 +59,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
   currentInputs.current = { signature:currentSignature, aircraft:JSON.stringify(aircraftContext), result, rows, config };
   const { currentPmc, lastPmc, previousOutdated, previousModeChanged, historyNotice, restoring,
     restorePmcPlan, recordPmcResult, cancelHistoryCheck } = usePmcHistory({
-    rows, config, viewOnly, busy, assertCurrentManifest, aiProgress:ai.progress, currentInputs, resultSignature,
+    rows, config, viewOnly, busy, withManifest, aiProgress:ai.progress, currentInputs, resultSignature,
     selectedPallet, selectedItemId, setSelectedPallet, setSelectedItemId, setConfig, setResult, setResultSignature,
   });
   const { p03Assessment, inspectedView, targetPosition, setTargetPosition, palletRotation, setPalletRotation } =
@@ -91,7 +92,7 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
     const candidate = currentPmc;
     const check = new AbortController();
     const savedResult = expandPmcSnapshot(candidate);
-    if (savedResult && candidate.cargoKey === cargoKey(initial.rows) &&
+    if (savedResult && matchesCargo(candidate.cargoKey,initial.rows) &&
         packingSignature(initial.rows,candidate.config) === packingSignature(initial.rows,initial.config)) {
       setBusy(true);
       measuredEngine({rows:initial.rows,config:initial.config,baseline:savedResult},check.signal).then(checked=>{

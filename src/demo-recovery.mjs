@@ -64,7 +64,7 @@ function writeVerified(storage,key,value,message){
  try{storage.setItem(key,encoded);if(storage.getItem(key)!==encoded)throw new Error('Readback mismatch');}
  catch{throw new Error(message);}
 }
-export function saveAircraftState(storage,state,expectedRaw){
+export function prepareAircraftState(storage,state,expectedRaw){
  assertCacheReady(storage);
  assertToken(storage,AIRCRAFT_STORE,expectedRaw);
  if(expectedRaw!==null){
@@ -74,7 +74,10 @@ export function saveAircraftState(storage,state,expectedRaw){
  const previous=expectedRaw===null?storage.getItem(PREVIOUS_AIRCRAFT_STORE):null;
  if(previous!==null)preserveRaw(storage,'legacy-aircraft',previous);
  // Preserve unknown extension fields from compatible records.
- const encoded=JSON.stringify({...JSON.parse(expectedRaw??'{}'),...snapshot(state)});
+ return JSON.stringify({...JSON.parse(expectedRaw??'{}'),...snapshot(state)});
+}
+export function saveAircraftState(storage,state,expectedRaw){
+ const encoded=prepareAircraftState(storage,state,expectedRaw);
  if(encoded===expectedRaw)return expectedRaw;
  writeVerified(storage,AIRCRAFT_STORE,JSON.parse(encoded),'Plan kaydı doğrulanamadı.');
  return encoded;

@@ -38,3 +38,37 @@ export function readJson(storage,key){
   const raw=storage.getItem(key);if(raw===null)return null;
   try{return JSON.parse(raw);}catch{throw storageError('Kayıt okunamıyor; özgün veri korundu.');}
 }
+
+// Caller holds the same origin-wide lock as cloud hydration. Keep the v1 undo
+// journal readable by older builds. Removing it is the commit point.
+export function commitPlanPair(storage,history,active) {
+  assertCacheReady(storage);
+  if (history.key!=='cargo-optimization-history-v1' ||
+      !['cargo-demo-a330-v1','cargo-pmc-v1'].includes(active.key))
+    throw storageError('Kayıt anahtarı tanınmıyor.');
+  const changes=[history,active].filter(({key,expectedRaw,raw})=>{
+    assertToken(storage,key,expectedRaw);
+    if (typeof raw!=='string') throw storageError('Kayıt içeriği okunamadı.');
+    return raw!==expectedRaw;
+  });
+  if (!changes.length) return;
+  // Shrink before growing, undo in reverse order, even under quota pressure.
+  const delta = item => item.raw.length - (item.expectedRaw?.length ?? 0);
+  changes.sort((a,b)=>delta(a)-delta(b));
+  const before=changes.map(({key,expectedRaw})=>[key,expectedRaw]).reverse();
+  const journal=JSON.stringify({version:1,before,after:[],committed:false});
+  try { writeVerified(storage,JOURNAL,journal); }
+  catch (error) {
+    // No plan keys have been touched yet, even if journal readback failed.
+    if (storage.getItem(JOURNAL)!==null) storage.removeItem(JOURNAL);
+    throw error;
+  }
+  try {
+    for (const {key,raw} of changes) writeVerified(storage,key,raw);
+    storage.removeItem(JOURNAL);
+    assertCacheReady(storage);
+  } catch (error) {
+    try { recoverCache(storage); } catch { /* Leave the journal for startup recovery. */ }
+    throw error;
+  }
+}

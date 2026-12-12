@@ -1,3 +1,4 @@
+import {snapshotRows,matchesCargo} from './cargo-identity.mjs';
 import {evaluateCandidate} from '../p03/candidate-gateway.mjs';
 import {fingerprints} from '../p03/validation/report.mjs';
 import {expandPmcSnapshot} from '../plan-history.mjs';
@@ -23,8 +24,8 @@ export function inspectRecord(record,context={}) {
     if(record.kind==='pmc'){
       projection=expandPmcSnapshot(value);
       if(projection){
-        const rows=context.rows??JSON.parse(value.cargoKey);
-        eligible=evaluateCandidate({originalRows:rows,result:projection,currentConfiguration:context.config??value.config,action:'restore'}).permitted;
+        const rows=snapshotRows(value);
+        eligible=(!context.rows||matchesCargo(value.cargoKey,context.rows)) && evaluateCandidate({originalRows:rows,result:projection,currentConfiguration:context.config??value.config,action:'restore'}).permitted;
       }
     }
     if(record.kind==='history')projection=value;
