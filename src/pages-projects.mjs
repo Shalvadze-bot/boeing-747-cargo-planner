@@ -37,7 +37,7 @@ export async function pagesRequest(path, {method = 'GET', body = {}, signal} = {
     }
     if (!id && method === 'POST' && fields.payload && fields.name) {
       const now = new Date().toISOString();
-      result = {id:crypto.randomUUID(), name:fields.name, payload:fields.payload,
+      result = {id:fields.sharedId ?? crypto.randomUUID(), name:fields.name, payload:fields.payload,
         created_at:now, updated_at:now, can_edit:true};
       store.add(result);
       return;

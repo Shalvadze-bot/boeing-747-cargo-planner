@@ -112,6 +112,14 @@ export function CloudPlanGate() {
     setError(''); setView('loading');
     try {
       await withLocalWriteLock(()=>recoverCache(localStorage));
+      if (home && pagesMode && location.hash.startsWith('#load=')) {
+        const {openSharedList} = await import('./shared-list.mjs');
+        const selected = await openSharedList(signal, readLegacyPlan(), projectRequest);
+        if (signal?.aborted) return;
+        await activateProject(selected);
+        history.replaceState(null, '', location.pathname);
+        return;
+      }
       const direct = home && new URLSearchParams(window.location.search).get('pilot')==='02h';
       const { projects: items } = await projectRequest(direct?'?pilot=02h':'', { signal });
       if (signal?.aborted) return;
