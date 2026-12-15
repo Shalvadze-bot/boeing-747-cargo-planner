@@ -74,7 +74,9 @@ function saveBody(payload,expected,projectId) {
   return packed?.format==='cargo-json-dictionary'?{packed}:body;
 }
 
+const pagesMode = import.meta.env?.BASE_URL === '/boeing-747-cargo-planner/';
 async function projectRequest(path = '', { method = 'GET', body, signal } = {}) {
+  if (pagesMode) return (await import('./pages-projects.mjs')).pagesRequest(path,{method,body,signal});
   const response = await fetch('/api/projects' + path, {
     method, signal, cache: 'no-store',
     headers: { Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
@@ -285,7 +287,8 @@ export function CloudPlanGate() {
     if (!cleanName || cleanName.length > 80 || busy) return;
     setBusy(true); setError('');
     try {
-      const project = await submitPlan(projectRequest,'','POST',{ name: cleanName, ...saveBody(payload,undefined,null) });
+      const project = pagesMode ? await projectRequest('',{method:'POST',body:{name:cleanName,payload}})
+        : await submitPlan(projectRequest,'','POST',{ name: cleanName, ...saveBody(payload,undefined,null) });
       await activateProject(project);
       setShowCreate(false); setDraftName('');
       if (payload !== EMPTY_PAYLOAD) setLegacyPlan(null);
@@ -378,9 +381,9 @@ export function CloudPlanGate() {
 
   if (view === 'ready' && activeProject) {
     const membersPath = '/' + activeProject.id + '?members';
-    const panel = activeProject.can_edit && <ProjectActivity
+    const panel = !pagesMode && activeProject.can_edit && <ProjectActivity
       requestMembers={(action, email) => projectRequest(membersPath, action ? { method: 'POST', body: { action, email } } : {})}/>;
-    return <App cloudProjectId={activeProject.id} cloudProjectName={activeProject.name} syncState={syncState} viewOnly={!activeProject.can_edit} activityPanel={panel}
+    return <App cloudProjectId={pagesMode ? undefined : activeProject.id} cloudProjectName={activeProject.name} syncState={syncState} viewOnly={!activeProject.can_edit} activityPanel={panel}
       onReloadCloud={reloadCloudProject} onGoProjects={goToProjects} onSaveProject={savePlan}/>;
   }
 
@@ -407,7 +410,7 @@ export function CloudPlanGate() {
   return <main className="projects-page"><CargoNavbar listPage busy={busy} onHome={() => { setShowCreate(false); setRenameDraft(null); void showProjectList(undefined, true); }}/>
     <h1 className="cargo-visually-hidden">Yük listesi</h1>
     {error && <p className="cloud-error" role="alert">{error}</p>}
-    <section className="projects-toolbar"><div><h2>Kayıtlı yük listeleri</h2><p>Bir liste seçerek yükleri ve kaydedilmiş yerleşimi açın.</p></div><button className="primary create-project-button" disabled={busy} onClick={() => { setRenameDraft(null); setShowCreate(value => !value); setError(''); }}>＋ Yeni yük listesi</button></section>
+    <section className="projects-toolbar"><div><h2>{pagesMode ? 'Bu tarayıcıdaki yük listeleri' : 'Kayıtlı yük listeleri'}</h2><p>Bir liste seçerek yükleri ve kaydedilmiş yerleşimi açın.</p></div><button className="primary create-project-button" disabled={busy} onClick={() => { setRenameDraft(null); setShowCreate(value => !value); setError(''); }}>＋ Yeni yük listesi</button></section>
     {showCreate && <form className="create-project-form" onSubmit={event => { event.preventDefault(); void createProject(draftName); }}><label>Liste adı<input autoFocus maxLength="80" required value={draftName} onChange={event => setDraftName(event.target.value)} placeholder="Örn. Kasım siparişi"/></label><button className="primary" disabled={busy}>{busy ? 'Oluşturuluyor…' : 'Oluştur ve aç'}</button><button type="button" className="text-btn" onClick={() => setShowCreate(false)}>Vazgeç</button></form>}
     {legacyPlan && <div className="legacy-import"><div><b>Bu cihazda kaydedilmiş eski bir plan var</b><small>İsterseniz bunu özel bir yük listesi olarak hesabınıza aktarabilirsiniz.</small></div><button className="cloud-secondary" disabled={busy} onClick={() => createProject('Bu cihazdaki plan', legacyPlan)}>Bu cihazdaki planı kaydet</button></div>}
     {projects.length ? <div className="project-list">{projects.map(project => {

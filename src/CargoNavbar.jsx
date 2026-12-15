@@ -5,10 +5,10 @@ import './cargo-navbar.css';
 
 const syncLabels = {
   draft: 'Taslak · Bu cihazda',
-  saved: 'Buluta kaydedildi',
+  saved: import.meta.env?.BASE_URL === '/boeing-747-cargo-planner/' ? 'Bu tarayıcıya kaydedildi' : 'Buluta kaydedildi',
   saving: 'Buluta kaydediliyor…',
   conflict: 'Başka cihazda güncellendi',
-  error: 'Bulut kaydı hatası',
+  error: 'Kayıt hatası',
 };
 
 export function CargoNavbar({ listPage = false, projectName, syncState, viewOnly, busy,
