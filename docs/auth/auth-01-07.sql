@@ -24,7 +24,7 @@ begin
  (select count(*) from public.cargo_projects)<>11 then
  raise exception 'Baseline mismatch'; end if;
  insert into cargo_auth_private.members(email,site_owner,role) values
- (current_setting('cargo.primary_admin_email'),a,'admin'),(current_setting('cargo.secondary_admin_email'),b,'admin');
+ ('taha@shalvadze.com',a,'admin'),('muratbakan356@gmail.com',b,'admin');
 end $$;
 -- Definer needed only for private registry access. Requires BOTH authenticated
 -- user and existing worker secret; no email/owner/role accepted from client.

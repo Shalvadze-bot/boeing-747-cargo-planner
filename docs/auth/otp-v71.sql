@@ -2,7 +2,7 @@
 begin;
 alter table cargo_auth_private.members add column otp_pending boolean not null default false;
 update cargo_auth_private.members set otp_pending=true
-where email=current_setting('cargo.secondary_admin_email') and role='admin' and not enabled and auth_id is null
+where email='muratbakan356@gmail.com' and role='admin' and not enabled and auth_id is null
 and (select count(*) from public.cargo_projects p where p.site_owner_id=members.site_owner)=3;
 create table cargo_auth_private.otp_challenges(
  email text primary key references cargo_auth_private.members(email) on delete cascade,
