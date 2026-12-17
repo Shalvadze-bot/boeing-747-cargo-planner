@@ -34,11 +34,11 @@ test('P03.1-T01 standard worker cannot accept a known edge violation despite pro
  const output=await workerRun('pmc-worker.mjs',{rows:originalRows,config:c});
  assert.equal(output.result.errors.length,0);assert.equal(output.result.placements.length,2);assert.equal(output.evaluation.simulationGeometryStatus,'FAIL');assert.equal(output.evaluation.permitted,false);
 });
-test('P03.1-T02 actual AI worker rejects an invalid baseline alternative',async()=>{
- const output=await workerRun('pmc-ai-worker.mjs',{rows,config,baseline:invalid()});
+test('P03.1-T02 local validation worker rejects an invalid baseline alternative',async()=>{
+ const output=await workerRun('plan-check-worker.mjs',{rows,config,baseline:invalid()});
  assert.equal(output.validation.valid,false);assert.equal(output.evaluation.permitted,false);
  const longRows=[{...rows[0],width:40,length:350,height:25}],c={...config,longCargo:true};
- const research=await workerRun('pmc-ai-worker.mjs',{rows:longRows,config:c});
+ const research=await workerRun('plan-check-worker.mjs',{rows:longRows,config:c});
  assert.equal(research.evaluation.actionDisposition,'RESEARCH_UNVERIFIED');assert.equal(research.validation.valid,true);
  assert.equal(research.evaluation.validationReport.operationalStatus,'UNKNOWN');
 });

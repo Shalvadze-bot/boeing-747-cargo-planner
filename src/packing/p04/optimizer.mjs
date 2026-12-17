@@ -1,12 +1,13 @@
 import { preparePacking, assemblePacking, runPacking } from '../../pmc-engine.mjs';
-import { validatePmcCandidate } from '../../pmc-ai-validation.mjs';
+import { validatePmcCandidate } from '../../pmc-candidate-validation.mjs';
 import { normalizePmcInput } from '../../pmc-search-strategies.mjs';
 import { stampPlannerResult } from '../../p03/planner-validation.mjs';
 import { evaluateCandidate } from '../../p03/candidate-gateway.mjs';
 import { balanceBasis, centerLayout, measureLayout, balanceStacks } from './stability.mjs';
 import { policies, preparePieces, rank, search, laneSearch } from './search.mjs';
+import { PMC_ENGINES } from './engine-modes.mjs';
 
-export const P04_VERSION='pmc-p04-r1';
+export const P04_VERSION=PMC_ENGINES[0].version;
 const layoutKey = result => JSON.stringify(result.placements.map(p=>
   [p.id,p.palletIndex,p.x,p.y,p.z,p.w,p.l,p.h,p.orientationFace]).sort(([a],[b])=>a<b?-1:a>b?1:0));
 
@@ -92,13 +93,22 @@ function* faceTrials(rows,pieces) {
 
 // Only for fresh, standard PMC simulations. Saved results, manual long-cargo
 // anchors and explicit strategy replays have independent, unchanged entry points.
-export function optimizePmc(originalRows,currentConfiguration={}) {
+export function optimizePmc(originalRows,currentConfiguration={},engineId='p04') {
+  const engine=PMC_ENGINES.find(e=>e.id===engineId);
+  if (!engine) return {error:'Yerleşim motoru tanınmadı. Mevcut plan korundu.'};
   const {rows,config}=normalizePmcInput(originalRows,currentConfiguration);
   if (config.longCargo) throw new Error('Uzun yük için ayrı hesaplama kullanılır.');
+  const standardOnly=engineId==='v59';
+  if (config.allowOverhang && standardOnly)
+    return {error:'Üst taşma için özel hesaplama kullanılır. Mevcut plan korundu.'};
   const {result:template,items}=preparePacking(rows,config);
   const budget={left:650000};
   const base=runPacking(rows,config,undefined,budget);
-  const stamp=result=>({...stampPlannerResult(result,originalRows,currentConfiguration),engineVersion:P04_VERSION});
+  // V59 must finish its original search. Never return the winner of
+  // an incomplete comparison as the user's requested old-engine result.
+  if (standardOnly && (!base || budget.left<0))
+    return {error:'Eski motor arama sınırına ulaştı. Mevcut plan korundu. Yeni motoru deneyebilirsiniz.'};
+  const stamp=result=>({...stampPlannerResult(result,originalRows,currentConfiguration),engineVersion:engine.version});
   const gate=result=>evaluateCandidate({originalRows,currentConfiguration,result,action:'accept-standard'});
   const fallback=base && stamp(base);
   const initial=fallback && gate(fallback);
@@ -150,22 +160,28 @@ export function optimizePmc(originalRows,currentConfiguration={}) {
       assess(id+'-groups',stamp(adjusted));
     }
   }
-  if (fallback) consider('v59',fallback,initial);
-  const byId=new Map(rows.map(row=>[row.id,row]));
-  const pieces=preparePieces(items.map(item=>({...item,
-    allowRotation:byId.get(item.id)?.allowRotation===true,
-    stackable:byId.get(item.id)?.stackable===true,
-  })));
-  for (const policy of policies) {
-    const raw=search(pieces,template.config,policy,basis);
-    consider(policy.id,stamp(assemblePacking(template,items.length,raw)));
-  }
-  const lanes=laneSearch(pieces,template.config,basis);
-  if (lanes) consider('paired-lanes',stamp(assemblePacking(template,items.length,lanes)));
-  for (const trial of faceTrials(rows,pieces)) {
-    const layout=runPacking(trial.rows,config,'flat_orientation',budget);
-    if (!layout) break;
-    consider(trial.id,stamp(layout));
+  if (standardOnly) {
+    // Compare with the actual standard first-fit layout, without automatic
+    // recentering or substituting a different engine if validation fails.
+    assess('v59',fallback,initial);
+  } else {
+    if (fallback) consider('v59',fallback,initial);
+    const byId=new Map(rows.map(row=>[row.id,row]));
+    const pieces=preparePieces(items.map(item=>({...item,
+      allowRotation:byId.get(item.id)?.allowRotation===true,
+      stackable:byId.get(item.id)?.stackable===true,
+    })));
+    for (const policy of policies) {
+      const raw=search(pieces,template.config,policy,basis);
+      consider(policy.id,stamp(assemblePacking(template,items.length,raw)));
+    }
+    const lanes=laneSearch(pieces,template.config,basis);
+    if (lanes) consider('paired-lanes',stamp(assemblePacking(template,items.length,lanes)));
+    for (const trial of faceTrials(rows,pieces)) {
+      const layout=runPacking(trial.rows,config,'flat_orientation',budget);
+      if (!layout) break;
+      consider(trial.id,stamp(layout));
+    }
   }
   const goals=choosePlans(candidates);
   if (!goals.recommended) {

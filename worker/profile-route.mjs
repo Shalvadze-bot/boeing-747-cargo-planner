@@ -30,6 +30,11 @@ export async function serveProfile(request,env){
   try{
     const {profile,catalog}=await response.json();
     if(!validateProfileSnapshot(profile,reference)||canonicalHash(catalog)!==catalogHash)return invalid();
-    return respond({source:'database',id:reference.id,revision:reference.revision,hash:reference.hash,catalogHash,profile,catalog});
+    // Only advertise the pinned revision after validating the actual DB payload.
+    // Older clients still need the full response.
+    const proof={source:'database',...reference,catalogHash};
+    if(request.headers.get('X-Cargo-Profile-Format')==='pinned-v1')
+      return respond({...proof,format:'pinned-v1'});
+    return respond({...proof,profile,catalog});
   }catch{return invalid()}
 }

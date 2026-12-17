@@ -1,3 +1,4 @@
+import {NEW_ROW_PERMISSIONS} from './new-row-permissions.mjs';
 import {withLocalWriteLock} from '../../persistence/write-lock.mjs';
 import {assertToken,storageError} from '../../persistence/archive.mjs';
 import {assertCacheReady,cacheSession,assertCacheSession} from '../../persistence/local-cache.mjs';
@@ -14,7 +15,7 @@ function nextColor(index) {
   return '#' + [r,g,b].map(v => Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
 }
 export const defaultCargoColor = index => COLORS[index % COLORS.length];
-export const freshRows = () => SAMPLE_CARGO.map((row, i) => ({ ...row, color: defaultCargoColor(i) }));
+export const freshRows = () => SAMPLE_CARGO.map((row, i) => ({ ...row, orientationMode:row.orientationMode??"all", color: defaultCargoColor(i) }));
 function restore() {
   try {
     assertCacheReady(localStorage);
@@ -28,7 +29,7 @@ function restore() {
     }
   } catch { /* Preserve unreadable storage; never overwrite it with examples. */ }
   let raw;try{raw=localStorage.getItem(STORE);}catch{raw='unreadable';}
-  return { rows: raw===null?freshRows():[], config: { ...DEFAULT_CONFIG }, storageToken:raw, storageBlocked:raw!==null };
+  return { rows: [], config: { ...DEFAULT_CONFIG }, storageToken:raw, storageBlocked:raw!==null };
 }
 
 export function useCargoManifest({ viewOnly, cloudBacked }) {
@@ -52,8 +53,8 @@ export function useCargoManifest({ viewOnly, cloudBacked }) {
       localStorage.setItem(STORE,raw);
       if(localStorage.getItem(STORE)!==raw)throw storageError('Yük kaydı doğrulanamadı.');
       persistedPmc.current=raw;
-    }).then(()=>{if(!cancelled){setSaved(true);window.dispatchEvent(new window.Event('cargo:local-plan-change'));}})
-      .catch(e=>{if(!cancelled){setSaved(false);setError(e.message);if(e.code==='STALE')setStorageBlocked(true);}});
+    }).then(()=>{if(!cancelled){setSaved(true);window.dispatchEvent(new window.CustomEvent('cargo:local-plan-change',{detail:{key:'pmc'}}));}})
+      .catch(e=>{if(!cancelled){window.dispatchEvent(new window.CustomEvent('cargo:local-plan-change',{detail:{key:'pmc',failed:true}}));setSaved(false);setError(e.message);if(e.code==='STALE')setStorageBlocked(true);}});
     return()=>{cancelled=true;};
   }, [rows, config, initial, viewOnly, cloudBacked]);
   useEffect(()=>{
@@ -74,21 +75,12 @@ export function useCargoManifest({ viewOnly, cloudBacked }) {
     if (row.id !== id) return row;
     if (key === 'orientationMode') return {...row, orientationMode:value, pieceOrientations:{}};
     if (key === 'quantity') return {...row, quantity:value, pieceOrientations:Object.fromEntries(Object.entries(row.pieceOrientations||{}).filter(([i])=>Number(i)<=Number(value)))};
+    if((key==='awb'||key==='destination')&&!value){const copy={...row};delete copy[key];return copy;}
     return {...row, [key]: value};
   })); }
   function updateConfig(key, value) { setConfig(previous => ({ ...previous, [key]: value })); }
   function addRow() {
-    setRows(previous => [...previous, { id: `K${String(Math.max(0, ...previous.map(row => Number(row.id.match(/^K(\d+)$/)?.[1]) || 0)) + 1).padStart(2, '0')}`, name: `Yük ${previous.length + 1}`, length: 100, width: 80, height: 60, quantity: 1, weight: '', stackable: false, allowRotation: true, color: Array.from({length:200}, (_, i) => nextColor(i)).find(color => !previous.some(row => row.color === color)) || nextColor(previous.length) }]);
+    setRows(previous => [...previous, { id: `K${String(Math.max(0, ...previous.map(row => Number(row.id.match(/^K(\d+)$/)?.[1]) || 0)) + 1).padStart(2, '0')}`, name: '', length: '', width: '', height: '', quantity: '', weight: '', ...NEW_ROW_PERMISSIONS, color: Array.from({length:200}, (_, i) => nextColor(i)).find(color => !previous.some(row => row.color === color)) || nextColor(previous.length) }]);
   }
-  function importRows(incoming) {
-    if (rows.length + incoming.length > 100) { setError('Yük listesi en fazla 100 satır olabilir. Önce mevcut satırları azaltın.'); return false; }
-    const next = [...rows];
-    let maxId = Math.max(0, ...next.map(row => Number(row.id.match(/^K(\d+)$/)?.[1]) || 0));
-    for (const item of incoming) {
-      const color = Array.from({length:200}, (_, i) => nextColor(i)).find(candidate => !next.some(row => row.color === candidate)) || nextColor(next.length);
-      next.push({...item, id: `K${String(++maxId).padStart(2,'0')}`, color});
-    }
-    setRows(next); setError(''); return true;
-  }
-  return { error, setError, storageBlocked, withManifest, initial, rows, setRows, config, setConfig, saved, updateRow, updateConfig, addRow, importRows };
+  return { error, setError, storageBlocked, withManifest, initial, rows, setRows, config, setConfig, saved, updateRow, updateConfig, addRow };
 }

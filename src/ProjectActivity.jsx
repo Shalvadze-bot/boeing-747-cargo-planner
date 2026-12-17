@@ -1,3 +1,4 @@
+import { Eye } from '@phosphor-icons/react';
 import React, { useState } from 'react';
 
 export function ProjectActivity({ requestMembers }) {
@@ -25,7 +26,7 @@ export function ProjectActivity({ requestMembers }) {
       <button className="text-btn project-share-toggle" type="button" aria-expanded={showMembers} onClick={() => {
         setShowMembers(!showMembers);
         if (!showMembers && !busy) void loadMembers();
-      }}>Görüntüleme erişimi</button>
+      }}><Eye size={17} aria-hidden="true"/>Görüntüleme erişimi</button>
       {showMembers && <div className="project-share-panel">
         <p>Site’a erişimi olan bir ChatGPT hesabına bu yük listesini görüntüleme izni ver.</p>
         <form onSubmit={event => {

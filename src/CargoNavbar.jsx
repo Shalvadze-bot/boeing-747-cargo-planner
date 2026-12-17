@@ -5,10 +5,11 @@ import './cargo-navbar.css';
 
 const syncLabels = {
   draft: 'Taslak · Bu cihazda',
-  saved: import.meta.env?.BASE_URL === '/boeing-747-cargo-planner/' ? 'Bu tarayıcıya kaydedildi' : 'Buluta kaydedildi',
+  dirty: 'Kaydedilmemiş değişiklikler',
+  saved: 'Buluta kaydedildi',
   saving: 'Buluta kaydediliyor…',
   conflict: 'Başka cihazda güncellendi',
-  error: 'Kayıt hatası',
+  error: 'Bulut kaydı hatası',
 };
 
 export function CargoNavbar({ listPage = false, projectName, syncState, viewOnly, busy,
@@ -22,7 +23,7 @@ export function CargoNavbar({ listPage = false, projectName, syncState, viewOnly
         </button>
         <div className="cargo-nav-identity">
           <div role={listPage ? undefined : 'heading'} aria-level={listPage ? undefined : 1}>
-            <button type="button" className="cargo-nav-title" disabled={busy} onClick={onHome}>Yükleme Planlayıcısı</button>
+            <button type="button" className="cargo-nav-title" disabled={busy} onClick={onHome}>Cargo Planner</button>
           </div>
           <button type="button" className="cargo-nav-model" disabled={busy} onClick={onHome}>
             <Airplane aria-hidden="true" size={19}/> {AIRCRAFT_MODEL}
@@ -42,7 +43,7 @@ export function CargoNavbar({ listPage = false, projectName, syncState, viewOnly
           ? <button type="button" className="cargo-nav-primary" disabled={busy} onClick={onHome}>Ana sayfaya dön</button>
           : <>
             <button type="button" onClick={onProjects}>Yük listesi</button>
-            {!viewOnly && <button type="button" className="cargo-nav-primary" onClick={onSave}>
+            {!viewOnly && <button type="button" className="cargo-nav-primary" disabled={syncState==='saving'} onClick={onSave}>
               <FloppyDisk aria-hidden="true" size={17}/> Kaydet
             </button>}
           </>}

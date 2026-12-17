@@ -17,7 +17,7 @@ const {createRoot}=await import('react-dom/client');
 const output=resolve(`node_modules/.cache/p01a-ui-${process.pid}.mjs`);
 await mkdir(resolve('node_modules/.cache'),{recursive:true});
 await build({entryPoints:['src/App.jsx'],outfile:output,bundle:true,loader:{'.css':'empty'},platform:'node',format:'esm',packages:'external',jsx:'automatic',define:{'import.meta.env.BASE_URL':'"/"'},plugins:[{name:'webgl-only',setup(b){
- b.onResolve({filter:/^\.\/(PmcPlanner|AircraftScene|CargoMessenger)$/},args=>({path:args.path,namespace:'stub'}));
+ b.onResolve({filter:/^\.\/(PmcPlanner|AircraftScene)$/},args=>({path:args.path,namespace:'stub'}));
  b.onLoad({filter:/.*/,namespace:'stub'},()=>({loader:'jsx',contents:'export default function(){return null}'}));
 }}]});
 const {App}=await import(pathToFileURL(output));

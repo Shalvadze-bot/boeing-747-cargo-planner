@@ -44,9 +44,6 @@
 .project-card:has(.project-open:hover){background:#17212e;border-color:#82632a}
 .project-open{position:absolute;inset:0;border:0;border-radius:inherit;background:transparent;z-index:1}
 .project-open:hover{background:transparent}
-.project-card .project-delete,.project-title{position:relative;z-index:2}
-.project-title{display:inline-block;max-width:100%;min-height:0;padding:0;border:0;background:none;text-align:left;font:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
-.project-title:hover,.project-title:focus-visible{background:none;color:var(--amber);text-decoration:underline;text-underline-offset:3px}
 
 .project-activity{margin:14px 12px 12px;padding:13px 12px;border:1px solid var(--line);border-radius:8px;background:#131d29}
 .project-activity p{margin-top:8px;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
@@ -80,4 +77,16 @@
     width: 18px;
     height: 18px;
   }
+}
+
+.project-actions{position:relative;z-index:2;display:flex;align-items:center;gap:9px;flex:none}
+.project-actions .project-action{border-color:#40556b;color:#dbe9f7}
+.project-actions .project-action:hover{border-color:#e8b539;color:var(--amber)}
+.project-actions button{font-size:12px;min-height:36px}
+@media(max-width:600px){
+ .project-card{flex-wrap:wrap}
+ .project-card-info{flex:1 1 calc(100% - 46px)}
+ .project-card-info h3{white-space:normal;overflow-wrap:anywhere}
+ .project-actions{margin-left:auto}
+ .project-actions button{min-height:40px;padding:6px 12px}
 }

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runPacking } from '../src/pmc-engine.mjs';
-import { validatePmcCandidate } from '../src/pmc-ai-validation.mjs';
+import { validatePmcCandidate } from '../src/pmc-candidate-validation.mjs';
 import { sortAlternatives, canApplyAlternative, layoutKey } from '../src/pmc-plan-options.mjs';
 import { aircraftSnapshot, cargoKey, readHistory, writeHistory, makePmcSnapshot, expandPmcSnapshot, pmcRestoreConfig } from '../src/plan-history.mjs';
-import { syntheticRows, syntheticConfig } from '../scripts/ai-preview-fixture.mjs';
+import { syntheticRows, syntheticConfig } from '../scripts/packing-fixture.mjs';
 
 const engine = strategy => {
   const result=runPacking(syntheticRows,syntheticConfig,strategy);

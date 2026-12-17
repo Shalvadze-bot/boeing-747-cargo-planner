@@ -30,7 +30,7 @@ export function balanceBasis(config) {
     target: { x:targetAxis('X', PMC.width/2), y:targetAxis('Y', PMC.length/2) } };
 }
 
-function moments(boxes, index, basis) {
+export function moments(boxes, index, basis) {
   if (!boxes.length || boxes.some(b => !Number.isFinite(b.weight) || b.weight <= 0)) return null;
   let kg=0, x=0, y=0, z=0;
   for (const box of boxes) {
@@ -149,7 +149,7 @@ function components(items) {
 
 const intersect=(a,b,axis,size)=>a[axis]+a[size]>b[axis]+EPS && b[axis]+b[size]>a[axis]+EPS;
 
-function travel(group,others,axis,index,mirrored,keepBoth) {
+export function travel(group,others,axis,index,mirrored,keepBoth) {
   const lateral=axis==='x';
   const [size,cross,span]=lateral?['w','y','l']:['l','x','w'];
   let lo=-Infinity,hi=Infinity;
@@ -200,4 +200,74 @@ export function balanceStacks(result,basis) {
     }
   }
   return moved.size ? result.placements.map(b=>moved.get(b.id)??b) : null;
+}
+
+// Generate a compact alternative for one deck. Slide whole connected
+// support groups first. A translation of the entire load preserves contact.
+export function closeStackGaps(items,index,mirrored,basis,towardRear) {
+  const boxes=items.map(b=>({...b}));
+  const groups=components(boxes);
+  if(groups.length<2)return null;
+  const both=boxes.every(b=>b.z+b.h<=Math.min(contourHeight(b.x,true),contourHeight(b.x+b.w,false))+EPS);
+  for(const [axis,size,reverse] of [['x','w',mirrored],['y','l',towardRear]]){
+    const edge=g=>Math.min(...g.boxes.map(b=>reverse?-b[axis]-b[size]:b[axis]));
+    groups.sort((a,b)=>edge(a)-edge(b));
+    for(const group of groups){
+      const others=boxes.filter(b=>!group.boxes.includes(b));
+      const {lo,hi}=travel(group.boxes,others,axis,index,mirrored,both);
+      if(lo>EPS||hi< -EPS||lo>hi)return null;
+      for(const b of group.boxes)b[axis]=round(b[axis]+(reverse?hi:lo));
+    }
+  }
+  // Re-centre each transverse strip independently. Strict overlap joins
+  // adjacent stacks; a touching seam lets two rows of different widths slide.
+  const strips=[];
+  for(const b of [...boxes].sort((a,b)=>a.y-b.y)){
+    let strip=strips.at(-1);
+    if(!strip||b.y>=strip.end-EPS){
+      strip={boxes:[],end:b.y};
+      strips.push(strip);
+    }
+    strip.boxes.push(b);
+    strip.end=Math.max(strip.end,b.y+b.l);
+  }
+  for(const strip of strips){
+    const row=strip.boxes;
+    const {lo,hi}=travel(row,[],'x',index,mirrored,both);
+    const estimate=moments(row,index,basis);
+    const dx=estimate?(basis.target.x-estimate.center.x)*estimate.total/estimate.kg:
+      PMC.width/2-(Math.min(...row.map(b=>b.x))+Math.max(...row.map(b=>b.x+b.w)))/2;
+    for(const b of row)b.x=round(b.x+clamp(dx,lo,hi));
+  }
+  const packed={pallets:[{index,items:boxes}],placements:boxes,config:{mirrored}};
+  const centered=centerLayout(packed,basis)??boxes;
+  const before=moments(items,index,basis);
+  if(!before)return centered;
+  // A fully packed floor may have no freedom to translate. In that case
+  // permit a common shift of a top row within its original supports only.
+  const parents=new Set(centered.flatMap(b=>b.supportIds));
+  const levels=[...new Set(centered.filter(b=>b.z>EPS&&!parents.has(b.id)).map(b=>b.z))];
+  for(const axis of ['x','y']){
+    const m=moments(centered,index,basis);
+    if(m.offset<=before.offset+EPS)break;
+    const delta=(basis.target[axis]-m.center[axis])*m.total;
+    if(Math.abs(delta)<EPS*m.total)continue;
+    for(const z of levels){
+      const row=centered.filter(b=>b.z===z&&!parents.has(b.id));
+      const kg=row.reduce((n,b)=>n+b.weight,0);
+      if(!kg)continue;
+      const shift=round(delta/kg);
+      const other=centered.filter(b=>!row.includes(b));
+      const {lo,hi}=travel(row,other,axis,index,mirrored,both);
+      if(shift<lo-EPS||shift>hi+EPS)continue;
+      if(!row.every(b=>{
+        const c=supportCoverage({...b,[axis]:b[axis]+shift},other);
+        return c.fullySupported&&c.supportIds.length===b.supportIds.length&&
+          c.supportIds.every(id=>b.supportIds.includes(id));
+      }))continue;
+      for(const b of row)b[axis]=round(b[axis]+shift);
+      break;
+    }
+  }
+  return moments(centered,index,basis).offset<=before.offset+EPS?centered:null;
 }

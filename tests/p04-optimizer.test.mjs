@@ -5,7 +5,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { runPacking, DEFAULT_CONFIG, SAMPLE_CARGO, PMC, orientations, supportCoverage } from '../src/pmc-engine.mjs';
 import { runLongCargo } from '../src/pmc-long-cargo.mjs';
 import { preparePmcTransfer, importPmcPallets } from '../src/pmc-aircraft.mjs';
-import { validatePmcCandidate } from '../src/pmc-ai-validation.mjs';
+import { validatePmcCandidate } from '../src/pmc-candidate-validation.mjs';
 import { normalizePmcInput } from '../src/pmc-search-strategies.mjs';
 import { stampPlannerResult } from '../src/p03/planner-validation.mjs';
 import { evaluateCandidate } from '../src/p03/candidate-gateway.mjs';

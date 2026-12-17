@@ -6,7 +6,7 @@ import {pilotBridge} from './pilot/bridge.mjs';
 import {expandJson} from '../src/persistence/compact-json.mjs';
 import {delta} from '../src/persistence/incremental.mjs';
 import {collectSections,openCloudRecord,storeCloudRecord} from '../src/persistence/cloud-record.mjs';
-import { handleAi } from './ai-route.mjs';
+import {authRoute,authorizedRequest} from './auth.mjs';
 
 const projectsPath = "/api/projects";
 const maxBodyBytes = 2_000_000;
@@ -172,21 +172,34 @@ async function handleProjects(request, url, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/api/technical-profiles/')) return serveProfile(request,env);
-    if (url.pathname.startsWith('/api/ai/')) {
-      return handleAi(request, env, { canEdit: async id => {
-        const projectUrl = new URL(projectsPath + '/' + id, url.origin);
-        const probe = new Request(projectUrl, { headers: request.headers });
-        const result = await handleProjects(probe, projectUrl, env);
-        if (result.status === 404 || result.status === 403) return false;
-        if (!result.ok) throw new Error('Project access could not be verified');
-        return (await result.json()).can_edit === true;
-      } });
+    if(url.pathname.startsWith('/api/auth/')) return authRoute(request,env);
+    if (url.pathname.startsWith('/api/technical-profiles/')) {
+      if(env.CARGO_AUTH_MODE==='on'){
+        const verified=await authorizedRequest(request,env);
+        if(verified instanceof Response){
+          // Guests receive only the pinned bundled public research profile.
+          if(request.method==='GET'&&!url.search&&url.pathname==='/api/technical-profiles/a330f-curved-v36/1')
+            return reply({source:'offline'});
+          return verified;
+        }
+        return serveProfile(verified,env);
+      }
+      return serveProfile(request,env);
     }
     if (url.pathname === projectsPath || url.pathname.startsWith(`${projectsPath}/`)) {
-      return handleProjects(request, url, env);
+      const verified=await authorizedRequest(request,env);
+      if(verified instanceof Response)return verified;
+      return handleProjects(verified, url, env);
     }
+    if(url.pathname.startsWith("/api/"))return reply({error:"Bulunamadı."},404);
     const response = await env.ASSETS.fetch(request);
+    // Tabs opened in V87–89 request the retired module by its old hash.
+    // Only recover the known worker paths with the same input protocol.
+    if(response.status===404 && request.method==='GET' &&
+       /^\/assets\/profile-worker-(?:CHRp3s48|D5PNpeFA|66dkIB3F)\.js$/.test(url.pathname)){
+      const replacement=new URL('/assets/cargo-calculation-v1.js',url);
+      return env.ASSETS.fetch(new Request(replacement,request));
+    }
     const acceptsHtml = request.headers.get("accept")?.includes("text/html");
 
     if (response.status !== 404 || !acceptsHtml || !["GET", "HEAD"].includes(request.method)) {

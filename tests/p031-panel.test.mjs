@@ -15,11 +15,11 @@ for(const [k,v] of Object.entries({window:dom.window,document:dom.window.documen
 installStorageLocks(dom.window);
 const {createRoot}=await import('react-dom/client');
 const handlers={};
-for(const name of ['pmc-worker','pmc-ai-worker']){
+for(const name of ['pmc-worker','plan-check-worker']){
  globalThis.self={postMessage(){}};await import('../src/'+name+'.mjs?panel');handlers[name]=globalThis.self.onmessage;
 }
 globalThis.Worker=class{
- constructor(url){this.name=String(url).includes('pmc-ai-worker')?'pmc-ai-worker':'pmc-worker';}
+ constructor(url){this.name=String(url).includes('plan-check-worker')?'plan-check-worker':'pmc-worker';}
  postMessage(data){setTimeout(()=>{if(this.stopped)return;globalThis.self={postMessage:reply=>this.onmessage?.({data:reply})};handlers[this.name]({data});},0);}
  terminate(){this.stopped=true;}
 };
@@ -40,15 +40,23 @@ test('P03.1-T18 affected cargo ID selects the actual package; owner requested pa
  assert.match(document.querySelector('.p03-compact-summary').textContent,/İhlal/);
  assert.equal(document.querySelector('.p03-details').open,false);
  const affected=document.querySelector('.p03-ids button[title="Parçayı seç · A:1"]');assert.ok(affected);
+ const box=document.querySelector('.pmc-scene-box');
+ assert.equal(document.querySelector('.pmc-focus-label'),null);
+ await act(async()=>box.dispatchEvent(new dom.window.MouseEvent('pointerover',{bubbles:true})));
+ assert.equal(document.querySelector('.pmc-focus-label').textContent,'A:1PMC 01');
+ assert.equal(document.querySelector('.pmc-scene-selection'),null);
+ await act(async()=>box.dispatchEvent(new dom.window.MouseEvent('pointerout',{bubbles:true})));
+ assert.equal(document.querySelector('.pmc-focus-label'),null);
  await act(async()=>{affected.click();await pause();});
+ assert.equal(document.querySelectorAll('.pmc-focus-label').length,1);
  assert.match(document.body.textContent,/Tanı kutusu/);
  assert.equal(document.querySelector('[data-item-id="A:1"][aria-pressed]').getAttribute('aria-pressed'),'true');
  assert.match(document.querySelector('.pmc-scene-selection').textContent,/A:1/);
- assert.equal(document.querySelector('[data-item-id="A:1"].pmc-scene-box').getAttribute('stroke'),'#fff3ae');
+ assert.equal(document.querySelector('[data-item-id="A:1"].pmc-scene-box').getAttribute('stroke'),'#ffca32');
  }finally{await act(async()=>root.unmount());}
 });
 
-test('P03.1-T03 actual planner AI apply rejects invalid coordinates and preserves the visible accepted plan',async()=>{
+test('P03.1-T03 saved plan stays visible with no assistant bridge',async()=>{
  const good=stampPlannerResult(runPacking(rows,config),rows,config),reference=React.createRef();
  localStorage.setItem(PLAN_HISTORY_KEY,JSON.stringify({version:1,pmc:[],aircraft:[],currentPmc:makePmcSnapshot(good,rows,config)}));
  const root=createRoot(document.getElementById('root'));
@@ -56,8 +64,7 @@ test('P03.1-T03 actual planner AI apply rejects invalid coordinates and preserve
   await act(async()=>{root.render(React.createElement(Planner,{chatBridge:reference}));await pause();});await act(pause);
   assert.match(document.querySelector('.p03-compact-summary').textContent,/Uygun/);
   const before=document.querySelector('.pmc-scene-canvas').innerHTML;
-  const bad=structuredClone(good);bad.placements[0].z=100;
-  await act(async()=>{await assert.rejects(reference.current.apply({}, {result:bad,canApply:true}),/son kontrolden geçmedi/);});
+  assert.equal(reference.current,null);
   assert.equal(document.querySelector('.pmc-scene-canvas').innerHTML,before);
   assert.match(document.querySelector('.p03-compact-summary').textContent,/Uygun/);
  }finally{await act(async()=>root.unmount());}

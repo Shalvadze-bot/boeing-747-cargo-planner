@@ -1,8 +1,8 @@
 import {canonicalHash} from '../profiles/profile-hash.mjs';
 import {storageError} from './archive.mjs';
 
-// Device-only snapshots of the previous working copy. Cloud data, the active
-// plan, pending requests and unsent history never depend on this database.
+// Device-only snapshots of the previous working copy. A compact local
+// rollback marker may point here until a cloud open commits or rolls back.
 const DATABASE='cargo-cache-backups-v1';
 const STORE='copies';
 const invalid=()=>storageError('Yerel yedek doğrulanamadı. Açık plan korundu.');
@@ -55,6 +55,13 @@ export async function readBackup(db,key){
   const record=JSON.parse(bytes);
   if(record?.version!==1||record.kind!=='cache'||typeof record.raw!=='string')throw invalid();
   return record;
+}
+
+// Only needed if the browser closed while a compact undo marker was active.
+export async function loadBackup(key,factory=globalThis.indexedDB){
+  if(!factory||typeof key!=='string'||!/^[0-9a-f]{64}$/.test(key))throw invalid();
+  const db=await open(factory);
+  try{return await readBackup(db,key);}finally{db.close();}
 }
 
 export async function saveBackup(raw,projectId,factory=globalThis.indexedDB){

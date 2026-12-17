@@ -13,7 +13,10 @@ export const initialCargo=[
 {id:'PAL-07',name:'Yedek parçalar',weight:1600,l:150,w:140,h:140,priority:2},
 {id:'PAL-08',name:'Ağır yük · limit örneği',weight:7200,l:300,w:240,h:220,priority:1}
 ];
+// Historical example retained for legacy fixtures. The new simulation checks
+// per-position gross limits, including loads already on the aircraft.
 export const initialPlan={'M07':'PAL-01','M10':'PAL-02'};
+export const starterPlan={'M09':'PAL-01','M10':'PAL-02'};
 export function footprintOrientation(c,s){
   if(c.l<=s.l&&c.w<=s.w)return 'aligned';
   if(c.w<=s.l&&c.l<=s.w)return 'turned';

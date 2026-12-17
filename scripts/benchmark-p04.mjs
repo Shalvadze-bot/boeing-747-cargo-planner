@@ -4,7 +4,7 @@ import { performance } from 'node:perf_hooks';
 import { runPacking, DEFAULT_CONFIG, SAMPLE_CARGO } from '../src/pmc-engine.mjs';
 import { evaluateCandidate } from '../src/p03/candidate-gateway.mjs';
 import { stampPlannerResult } from '../src/p03/planner-validation.mjs';
-import { validatePmcCandidate } from '../src/pmc-ai-validation.mjs';
+import { validatePmcCandidate } from '../src/pmc-candidate-validation.mjs';
 import { optimizePmc } from '../src/packing/p04/optimizer.mjs';
 import { measureLayout, balanceBasis } from '../src/packing/p04/stability.mjs';
 

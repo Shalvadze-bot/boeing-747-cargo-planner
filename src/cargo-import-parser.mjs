@@ -1,7 +1,9 @@
+import {NEW_ROW_PERMISSIONS} from './features/pmc/new-row-permissions.mjs';
 // Conservative extraction: a dimension triplet is a candidate, never a completed cargo row.
 const NUM = '(\\d+(?:[.,]\\d+)?)';
 const UNIT = '(mm|cm|m|in|inch|inches)?';
-const TRIPLET = new RegExp(`(?<![\\d.,+\\-])${NUM}\\s*${UNIT}\\s*[x×*]\\s*${NUM}\\s*${UNIT}\\s*[x×*]\\s*${NUM}\\s*${UNIT}(?![a-z])`, 'gi');
+// Consume the left delimiter instead of compiling a lookbehind at startup.
+const TRIPLET = new RegExp(`(?:^|[^\\d.,+\\-])${NUM}\\s*${UNIT}\\s*[x×*]\\s*${NUM}\\s*${UNIT}\\s*[x×*]\\s*${NUM}\\s*${UNIT}(?![a-z])`, 'gi');
 const number = value => Number(value.replace(',', '.'));
 // Recognize complete, explicit column labels only; arbitrary numeric tables are ignored.
 function tableCells(line, delimiter) {
@@ -42,9 +44,9 @@ function tableRow(line, header, lineIndex) {
   if (unitColumn && !['mm','cm','m','in'].includes(unitColumn)) return null;
   const mixedUnits = new Set([...explicitUnits,...(unitColumn ? [unitColumn] : [])]).size > 1;
   const unit = mixedUnits ? '' : unitColumn || (units.every(Boolean) ? units[0] : '');
-  return { name, a:dims[0], b:dims[1], c:dims[2], quantity, unit, order:'', source:`${header.source}\n${line.trim()}`, mixedUnits };
+  return { name, a:dims[0], b:dims[1], c:dims[2], quantity, unit, order:'', headerOrder:header.columns.map(c=>c.key).filter(k=>['L','W','H'].includes(k)).join(''), source:`${header.source}\n${line.trim()}`, mixedUnits };
 }
-export function parseCargoText(text) {
+export function parseCargoText(text, limit=40) {
   const rows = [];
   let header = null;
   for (const [lineIndex, line] of String(text).slice(0, 100000).split(/\r?\n/).entries()) {
@@ -55,7 +57,7 @@ export function parseCargoText(text) {
       const candidate = tableRow(line, header, lineIndex);
       if (candidate) {
         rows.push(candidate);
-        if (rows.length >= 40) return rows;
+        if (rows.length >= limit) return rows;
         continue;
       }
       header = null; // Do not apply stale headers after prose or incompatible rows.
@@ -65,9 +67,10 @@ export function parseCargoText(text) {
       const units = [match[2],match[4],match[6]].filter(Boolean).map(x => /^inch/.test(x) ? 'in' : x.toLowerCase());
       const quantityMatches = [...line.matchAll(/(?:adet|qty|quantity|pcs|pieces|parça)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\b|\b(\d+(?:[.,]\d+)?)\s*(?:adet|pcs|pieces|parça)\b/gi)];
       const quantity = quantityMatches.length === 1 && triplets.length === 1 ? (quantityMatches[0][1] || quantityMatches[0][2]) : '';
-      const prefix = line.slice(0, match.index).replace(/(?:adet|qty|quantity|pcs|pieces|parça)\s*[:=]?\s*\d+(?:[.,]\d+)?/gi,'').trim().replace(/[|:;,\-]+$/,'').trim();
+      const start = match.index + (/^\d/.test(match[0]) ? 0 : 1);
+      const prefix = line.slice(0, start).replace(/(?:adet|qty|quantity|pcs|pieces|parça)\s*[:=]?\s*\d+(?:[.,]\d+)?/gi,'').trim().replace(/[|:;,\-]+$/,'').trim();
       rows.push({ name: prefix || `Satır ${lineIndex + 1}`, a: String(number(match[1])), b: String(number(match[3])), c: String(number(match[5])), quantity, unit: new Set(units).size === 1 ? units[0] : '', order: '', source: line.trim(), mixedUnits: new Set(units).size > 1 });
-      if (rows.length >= 40) return rows;
+      if (rows.length >= limit) return rows;
     }
   }
   return rows;
@@ -87,5 +90,5 @@ export function reviewRow(row) {
   if (errors.length) return { errors, row: null };
   const dims = Object.fromEntries([...row.order].map((key,i) => [key, values[i] * FACTORS[row.unit]]));
   if (Object.values(dims).some(v => !Number.isFinite(v) || v > 100000)) return {errors:['Ölçü çok büyük; birimi kontrol edin'],row:null};
-  return {errors:[],row:{name:row.name.trim(),length:dims.L,width:dims.W,height:dims.H,quantity,weight:null,allowRotation:false,stackable:false}};
+  return {errors:[],row:{name:row.name.trim(),length:dims.L,width:dims.W,height:dims.H,quantity,weight:null,...NEW_ROW_PERMISSIONS}};
 }

@@ -1,0 +1,8 @@
+.auth-account-bar{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;padding:8px 16px;background:#101c2c;color:#bdcbd9;border-bottom:1px solid #293b50;font-size:14px}
+.auth-account-bar span{margin-right:auto;overflow-wrap:anywhere}
+.auth-account-bar button{border:1px solid #43556a;background:#172b40;color:#e5edf7;padding:7px 12px;border-radius:6px;cursor:pointer}
+.auth-demo-title{padding:12px 20px}.auth-demo-title h1{font-size:20px;margin:0}.auth-demo-title p{margin:4px 0;color:#aabacc}
+.cloud-card form{display:grid;gap:12px;text-align:left;margin:16px 0}.cloud-card form label{display:grid;gap:5px}
+.cloud-card form label.remember-device{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;line-height:1.4;color:#eff4fc}
+.cloud-card .remember-device input[type=checkbox]{width:17px;height:17px;min-height:0;margin:2px 0 0;flex:none;accent-color:#ffbf32;cursor:pointer}
+.remember-device small{display:block;color:#a5b5c9;font-weight:400;font-size:12px;margin:2px 0 0}

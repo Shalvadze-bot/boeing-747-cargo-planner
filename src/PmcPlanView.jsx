@@ -1,17 +1,12 @@
 import React from 'react';
 import { PMC } from './pmc-engine.mjs';
 import { balanceProfile, measurePmcBalance } from './pmc-long-balance.mjs';
-import { modelCapacity } from './pmc-ai-validation.mjs';
 import PmcScene from './PmcScene';
 
-const fmt = (n, d=1) => Number.isFinite(n) ? n.toLocaleString('tr-TR',{maximumFractionDigits:d}) : '—';
 const port = item => 'PMC ' + (item + 1);
-const orientation = {
-  upright:'Dik', 'side-width':'Genişlik yüzeyi', 'side-length':'Uzunluk yüzeyi',
-};
 
 export function ViewSwitch({ view, onChange, label='Plan görünümü' }) {
-  return <div className="view-toggle ai-view-switch" role="group" aria-label={label}>
+  return <div className="view-toggle pmc-view-switch" role="group" aria-label={label}>
     {['2D','3D'].map(mode => <button key={mode} type="button" aria-pressed={view===mode}
       className={view===mode?'active':''} onClick={() => onChange(mode)}>{mode}</button>)}
   </div>;
@@ -24,8 +19,9 @@ function PmcFloorView({ result, pallet, itemId, onItem, onPallet, labels=true, h
   const order = [...items].sort((a,b) => Number(a.id===itemId)-Number(b.id===itemId) || a.z-b.z);
   const minX = Math.min(0,...items.map(i=>i.x)) - 13;
   const maxX = Math.max(PMC.width,...items.map(i=>i.x+i.w)) + 13;
-  const minY = Math.min(...indices.map(i=>i*PMC.length),...items.map(i=>i.y),indices.length?Infinity:0) - 15;
-  const maxY = Math.max(...indices.map(i=>(i+1)*PMC.length),...items.map(i=>i.y+i.l),indices.length?-Infinity:PMC.length) + 15;
+  const row = i => result.originRows?.[i] ?? i;
+  const minY = Math.min(...indices.map(i=>row(i)*PMC.length),...items.map(i=>i.y),indices.length?Infinity:0) - 15;
+  const maxY = Math.max(...indices.map(i=>(row(i)+1)*PMC.length),...items.map(i=>i.y+i.l),indices.length?-Infinity:PMC.length) + 15;
   const layout = [minX,minY,maxX-minX,maxY-minY].join(' ');
   const activate = (event, callback) => {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); callback(); }
@@ -33,13 +29,13 @@ function PmcFloorView({ result, pallet, itemId, onItem, onPallet, labels=true, h
   return <div className="pmc-floor">
     {renderToolbar ? renderToolbar({placementAction,exportAction}) : (placementAction || exportAction) && <div className="pmc-floor-actions">{placementAction}{exportAction}</div>}
     <svg viewBox={layout} role="group" aria-label="PMC yerleşimi, 2D üst görünüm">
-      {indices.map(index => <g key={index} role="button" tabIndex={0} aria-label={port(index)+' ayrıntıları'}
+      {indices.map(index => <g key={index} role="button" tabIndex={0} aria-label={port(index)+' seç'}
         onClick={()=>onPallet?.(index)} onKeyDown={event=>activate(event,()=>onPallet?.(index))}>
-        <rect x={0} y={index*PMC.length} width={PMC.width} height={PMC.length} rx={3} fill="#233346"
+        <rect x={0} y={row(index)*PMC.length} width={PMC.width} height={PMC.length} rx={3} fill="#233346"
           stroke="#8398af" strokeWidth={1.6}/>
-        <rect x={PMC.margin} y={index*PMC.length+PMC.margin} width={PMC.usableWidth} height={PMC.usableLength}
+        <rect x={PMC.margin} y={row(index)*PMC.length+PMC.margin} width={PMC.usableWidth} height={PMC.usableLength}
           fill="none" stroke="#ffcf68" strokeWidth={1.3} strokeDasharray="4 3"/>
-        <text x={4} y={index*PMC.length-3} fill="#c7d5e1" fontSize={7}>{port(index)}</text>
+        <text x={4} y={row(index)*PMC.length-3} fill="#c7d5e1" fontSize={7}>{port(index)}</text>
       </g>)}
       {order.map(item => <g key={item.id} role="button" tabIndex={0} aria-pressed={item.id===itemId}
         aria-label={item.name+', '+item.id} onClick={()=>onItem(item.id)} onKeyDown={event=>activate(event,()=>onItem(item.id))}>
@@ -50,57 +46,39 @@ function PmcFloorView({ result, pallet, itemId, onItem, onPallet, labels=true, h
           fontWeight={700} fontSize={Math.min(7,item.w/8,item.l/4)} pointerEvents="none">{item.id}</text>}
       </g>)}
     </svg>
-    <span>Üst üste parçaları aşağıdaki parça listesinden de seçebilirsin.</span>
+    <span>Bir parçayı seçmek için üzerine tıklayın.</span>
   </div>;
 }
 
-export function PmcPlacementDetails({ result, pallet, itemId, onItem }) {
+export function PmcWarnings({ result, pallet, itemId }) {
   const selected = result.placements.find(p => p.id === itemId);
   const active = selected?.palletIndex ?? pallet ?? result.pallets[0]?.index;
   const group = result.pallets.find(p => p.index === active);
   const parts = result.placements.filter(p => p.palletIndex === active);
   if (active === undefined || !group) return null;
-  const mirrored = !!result.config?.mirrored;
   const boxes = parts.map(item => ({ ...item,y:item.y-active*PMC.length,item:{row:{weight:item.weight}} }));
-  const capacity = modelCapacity(boxes,mirrored);
   const balance = measurePmcBalance(boxes,balanceProfile(result.config?.pmcBalance));
-  const weight = parts.reduce((sum,item) => sum + (item.weight??0),0);
-  const matched = selected?.supportIds ?? (selected?.supportId ? [selected.supportId] : []);
   const warnings = [
     ...(selected?.reviewRequired ? ['Şematik taşma ve destek teknik inceleme gerektirir.'] : []),
     ...(balance.status === 'outside' ? ['Girilen ağırlık veya denge sınırı aşıldı.'] : []),
     ...(parts.some(item => item.weight==null) ? ['Bazı yüklerin ağırlığı bilinmiyor.'] : []),
   ];
-  return <section className="placement-info" aria-label="Yerleşim ayrıntıları">
-    <div className="placement-info-heading">
-      <h3>{selected ? selected.name : port(active)+' ayrıntıları'}</h3>
-      <label>Parça seç <select value={selected?.id ?? ''} onChange={e=>onItem(e.target.value || null)}>
-        <option value="">PMC özeti</option>
-        {parts.map(part=><option key={part.id} value={part.id}>{part.id} · {part.name}</option>)}
-      </select></label>
-    </div>
-    <dl className="placement-grid">
-      <div><dt>{selected?'Referans':'Parça sayısı'}</dt><dd>{selected?.id ?? parts.length}</dd></div>
-      {selected && <div><dt>Yerleşim ölçüsü (G × U × Y)</dt><dd>{fmt(selected.w)} × {fmt(selected.l)} × {fmt(selected.h)} cm</dd></div>}
-      <div><dt>{selected?'Ağırlık':'Bilinen PMC yükü'}</dt><dd>{selected ? selected.weight == null ? 'Bilinmiyor' : fmt(selected.weight)+' kg' : fmt(weight)+' kg'}</dd></div>
-      {selected && <div><dt>Yön / dönüş</dt><dd>{orientation[selected.orientationFace]??'Model yönü'} · {selected.rotated?'90°':'0°'}</dd></div>}
-      <div><dt>Atanan PMC</dt><dd>{port(active)}</dd></div>
-      <div><dt>Uçak pozisyonu</dt><dd>Bu PMC planında atanmamış</dd></div>
-      {selected && <div><dt>İstif ve destek</dt><dd>{selected.z ? 'Destek: '+(matched.length?matched.join(', '):'doğrulanmadı') : 'PMC tabanı'}
-        {' · '}{selected.stackable?'Üstü destek için izinli':'Üstüne yük konamaz'}</dd></div>}
-      <div><dt>Tahmini PMC CG (X / Y / Z)</dt><dd>{balance.cg ? [balance.cg.x,balance.cg.y,balance.cg.z].map(n=>fmt(n)).join(' / ')+' cm' : 'Veri eksik'}</dd></div>
-      <div><dt>Modelde kalan hacim / taban</dt><dd>{fmt(capacity.remainingM3,2)} m³ / {fmt(capacity.remainingDeckM2,2)} m²</dd></div>
-    </dl>
-    {warnings.length>0 && <p className="placement-warning">{warnings.join(' ')}</p>}
-    <small>Şematik boş hacim, ek bir parçanın sığacağını veya uçuşa uygunluğu göstermez.</small>
-  </section>;
+  return warnings.length ? <p className="placement-warning" role="status">{warnings.join(' ')}</p> : null;
 }
 
-export function PmcPlanView({ view,result,pallet,itemId,onItem,onPallet,...options }) {
+export function PmcPlanView({ view,result,pallet,itemId,onItem,onPallet,previewMirrored,previewMessage,...options }) {
+  // A contour is a property of the verified profile, not of a packing run.
+  // Keep the same scene mounted while calculating, without inventing a plan.
+  if(!result)return <PmcScene selectedPallet={0} mirrorContour={previewMirrored}
+    previewMessage={previewMessage} {...options}/>;
+  // Project only the drawing. Source Y, physical IDs and saved coordinates stay intact.
+  if (result.config?.longCargo && result.positionModel==='P14_RESERVED_ORIGINS' && result.originRows) {
+    result={...result,placements:result.placements.map(b=>({...b,y:b.localY+result.originRows[b.palletIndex]*PMC.length}))};
+  }
   return view==='2D' ? <PmcFloorView result={result} pallet={pallet} itemId={itemId}
     onItem={onItem} onPallet={onPallet} labels={options.labels} heightCut={options.heightCut}
     placementAction={options.placementAction} exportAction={options.exportAction} renderToolbar={options.renderToolbar}/> :
-    <PmcScene placements={result.placements} palletCount={Math.max(1,result.pallets.length)} selectedPallet={pallet}
+    <PmcScene originRows={result.originRows} placements={result.placements} palletCount={Math.max(1,result.pallets.length)} selectedPallet={pallet}
       selectedItemId={itemId} onSelectItem={onItem} onSelectPallet={onPallet}
       mirrorContour={!!result.config?.mirrored} {...options}/>;
 }

@@ -4,11 +4,11 @@ import { withLocalWriteLock } from '../../persistence/write-lock.mjs';
 import { storageError } from '../../persistence/archive.mjs';
 import { PLAN_HISTORY_KEY, currentHistoryToken, cargoKey, expandPmcSnapshot, makePmcSnapshot, pmcRestoreConfig, readHistory, writeHistory } from '../../plan-history.mjs';
 import { layoutKey } from '../../pmc-plan-options.mjs';
-import { measuredEngine } from '../../use-ai-packing.mjs';
+import { measuredEngine } from '../../plan-verification.mjs';
 import { signature } from './use-packing-worker.mjs';
 
 export function usePmcHistory({
-  rows, config, viewOnly, busy, withManifest, aiProgress, currentInputs, resultSignature, selectedPallet, selectedItemId,
+  rows, config, viewOnly, busy, withManifest, currentInputs, resultSignature, selectedPallet, selectedItemId,
   setSelectedPallet, setSelectedItemId, setConfig, setResult, setResultSignature,
 }) {
   const [history, setHistory] = useState(readHistory);
@@ -46,7 +46,7 @@ export function usePmcHistory({
   }
 
   async function restorePmcPlan() {
-    if (viewOnly || busy || restoring || !lastPmc || previousOutdated || previousModeChanged || aiProgress) return false;
+    if (viewOnly || busy || restoring || !lastPmc || previousOutdated || previousModeChanged) return false;
     const saved = expandPmcSnapshot(lastPmc);
     if (!saved) { setHistoryNotice('Önceki yerleşim okunamadı.'); return false; }
     const controller = new AbortController();

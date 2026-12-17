@@ -6,7 +6,7 @@ test('explicit dimensions and quantity; order is never silently assumed',()=>{
  const [r]=parseCargoText('Crate A qty: 4 120 x 80 x 60 cm');
  assert.equal(r.quantity,'4');assert.equal(r.unit,'cm');assert.equal(r.order,'');
  assert.equal(reviewRow(r).row,null);
- assert.deepEqual(reviewRow({...r,order:'LWH'}).row,{name:'Crate A',length:120,width:80,height:60,quantity:4,weight:null,allowRotation:false,stackable:false});
+ assert.deepEqual(reviewRow({...r,order:'LWH'}).row,{name:'Crate A',length:120,width:80,height:60,quantity:4,weight:null,allowRotation:true,orientationMode:'all',stackable:true});
 });
 test('missing quantity and unit remain incomplete',()=>{const [r]=parseCargoText('Box 100×50×40');assert.equal(r.quantity,'');assert.equal(r.unit,'');assert.equal(reviewRow({...r,order:'LWH'}).row,null);});
 test('multiple lines, decimal commas, explicit units and conversions',()=>{

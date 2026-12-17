@@ -27,7 +27,25 @@ test('measurement toggle hides long-cargo overhang dimensions without altering g
  assert.doesNotMatch(off.querySelector('.pmc-scene-canvas').textContent,/SOL UZUN|SAĞ UZUN/);
  assert.doesNotMatch(on.querySelector('.pmc-scene-canvas').textContent,/SOL UZUN|SAĞ UZUN/);
  assert.doesNotMatch(off.querySelector('.pmc-scene-canvas').textContent,/X=243,84/);
- assert.equal(off.querySelectorAll('.pmc-scene-item-label text').length,1);
+ assert.equal(off.querySelectorAll('.pmc-focus-label').length,0);
  assert.match(off.querySelector('.pmc-scene-legend').textContent,/8,5 cm/);
 });
 await rm(output,{force:true});
+
+test('3D piece dimensions use real placed widths, lengths and heights independently of contour and ID labels',()=>{
+ const large={id:'K01',name:'A',palletIndex:0,x:12,y:140,z:0,w:120,l:150,h:113};
+ const small={id:'K02',name:'B',palletIndex:0,x:156,y:249,z:0,w:28.5,l:36,h:20};
+ const draw=(options={})=>new JSDOM(renderToStaticMarkup(React.createElement(Scene,{
+   placements:[large,small],selectedPallet:0,showDimensions:false,labels:false,...options
+ }))).window.document;
+ const off=draw({selectedItemId:'K02'}),on=draw({partMeasures:true,selectedItemId:'K02'});
+ assert.equal(off.querySelector('.pmc-edge-reading'),null);
+ assert.equal(on.querySelector('[data-dimension]'),null);
+ const texts=selector=>[...on.querySelectorAll(selector+' .pmc-edge-reading')].map(n=>n.textContent);
+ assert.deepEqual(texts('.pmc-scene-canvas'),['g120cm','u150cm','y113cm']);
+ assert.deepEqual(texts('.pmc-measure-inset'),['g28,5cm','u36cm','y20cm']);
+ assert.match(on.querySelector('.pmc-piece-readings text:last-child').getAttribute('transform'),/rotate\(-90\)/);
+ assert.equal(draw({partMeasures:true}).querySelector('.pmc-measure-inset'),null);
+ const polygons=doc=>[...doc.querySelectorAll('.pmc-scene-box')].map(f=>f.getAttribute('points'));
+ assert.deepEqual(polygons(off),polygons(on));
+});

@@ -29,7 +29,7 @@ test('PMC opens by default; home controls, aircraft modes and round trips preser
   assert.equal(document.querySelector('.planner-mode button').textContent.trim(), 'PMC · 3D paletleme');
   assert.equal(button('PMC · 3D paletleme').className, 'active');
   assert.match(document.querySelector('.cargo-nav-model').textContent,/A330-243F/);
-  assert.match(document.querySelector('[role="heading"][aria-level="1"]').textContent,/Yükleme Planlayıcısı/);
+  assert.match(document.querySelector('[role="heading"][aria-level="1"]').textContent,/^Cargo Planner$/);
   assert.equal(document.querySelector('.planner-simulation-note, .planner-simulation-warning'), null);
   assert.doesNotMatch(document.querySelector('.planner-mode').textContent, /paletlerini uçak görünümüne ekleyin/);
   dom.window.scrollTo = () => {};

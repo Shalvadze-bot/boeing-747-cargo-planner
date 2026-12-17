@@ -47,7 +47,7 @@ test('PMC import confirmation, cancellation, duplicate rejection and saved-plan 
  await act(async()=>{document.querySelector('.pmc-transfer-dialog form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));await pause();});
  assert.ok(!document.querySelector('.pmc-transfer-dialog'));assert.ok(document.querySelector('.aircraft-3d'));
  const imported=JSON.parse(localStorage.getItem('cargo-demo-a330-v1'));
- assert.ok(imported.cargo.length>original.cargo.length);assert.deepEqual(imported.cargo.slice(0,original.cargo.length),original.cargo);assert.equal(imported.plan.M07,original.plan.M07);assert.deepEqual(imported.locked,original.locked);assert.equal(localStorage.getItem('cargo-pmc-v1'),pmcSaved);
+ assert.ok(imported.cargo.length>original.cargo.length);assert.deepEqual(imported.cargo.slice(0,original.cargo.length),original.cargo);for(const [slot,id] of Object.entries(original.plan))assert.equal(imported.plan[slot],id);assert.deepEqual(imported.locked,original.locked);assert.equal(localStorage.getItem('cargo-pmc-v1'),pmcSaved);
  // Touch swipes do not enter custom drag or capture the pointer.
  const card=document.querySelector('.cargo');let captures=0;card.setPointerCapture=()=>captures++;
  const pointer=new dom.window.Event('pointerdown',{bubbles:true});Object.assign(pointer,{pointerType:'touch',button:0,pointerId:1,clientX:0,clientY:0});
@@ -58,6 +58,16 @@ test('PMC import confirmation, cancellation, duplicate rejection and saved-plan 
  assert.match(document.querySelector('.pmc-transfer-dialog [role=alert]').textContent,/zaten/);
  assert.deepEqual(JSON.parse(localStorage.getItem('cargo-demo-a330-v1')),imported);
  await click(button('Vazgeç'));
+ const aircraftBeforeClear=localStorage.getItem('cargo-demo-a330-v1');
+ const historyBeforeClear=localStorage.getItem('cargo-optimization-history-v1');
+ await click(button('Tümünü temizle'));
+ assert.deepEqual(JSON.parse(localStorage.getItem('cargo-pmc-v1')).rows,[]);
+ assert.equal(button('Uçak paletlerine ekle'),undefined);
+ assert.equal(localStorage.getItem('cargo-demo-a330-v1'),aircraftBeforeClear);
+ assert.equal(localStorage.getItem('cargo-optimization-history-v1'),historyBeforeClear);
+ await click(button('Geri al'));
+ assert.equal(localStorage.getItem('cargo-demo-a330-v1'),aircraftBeforeClear);
+ assert.equal(button('Uçak paletlerine ekle').disabled,false);
  await click(button('Yük ekle'));assert.equal(button('Uçak paletlerine ekle').disabled,true);
  await act(async()=>root.render(null));await act(async()=>{root.render(React.createElement(App));await pause();});
  assert.deepEqual(JSON.parse(localStorage.getItem('cargo-demo-a330-v1')),imported);

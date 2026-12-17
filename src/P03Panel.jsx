@@ -59,8 +59,27 @@ function Check({check, placedIds, onItem}) {
     </div>
   </details>;
 }
-export default function P03Panel({assessment,stale=false,busy=false,selectedPallet=null,onItem,
+export default function P03Panel({overlay=false,assessment,stale=false,busy=false,selectedPallet=null,onItem,
   targetPosition='',onTargetPosition,rotation=0,onRotation}) {
+  const details=React.useRef(null);
+  React.useEffect(()=>{
+    if(!overlay)return;
+    function dismiss(event){
+      const panel=details.current;
+      if(!panel?.open)return;
+      if(event.type==='pointerdown'&&!panel.contains(event.target))panel.open=false;
+      if(event.key==='Escape'){
+        panel.open=false;
+        panel.querySelector('summary')?.focus({preventScroll:true});
+      }
+    }
+    document.addEventListener('pointerdown',dismiss);
+    document.addEventListener('keydown',dismiss);
+    return ()=>{
+      document.removeEventListener('pointerdown',dismiss);
+      document.removeEventListener('keydown',dismiss);
+    };
+  },[overlay]);
   const report=assessment?.report;
   const ready=!!report && !stale && !busy;
   const selected=Number.isInteger(selectedPallet) && selectedPallet>=0;
@@ -82,12 +101,12 @@ export default function P03Panel({assessment,stale=false,busy=false,selectedPall
   const targetCurrent=ready && target && !!targetPosition && target.positionId===targetPosition
     && target.rotation===rotation && (!selected || target.palletId===palletId);
   return <section className="p03-panel" aria-label="Geometri doğrulaması">
-    <details className="p03-details">
+    <details ref={details} className="p03-details">
       <summary className="p03-compact-summary"><ShieldCheck size={17} aria-hidden="true"/><span>Geometri</span>
         <span aria-live="polite">{ready ? <Status value={report.simulationGeometryStatus==='PASS'?active?.simulationGeometryStatus:report.simulationGeometryStatus}/> : <span className="p03-status p03-UNKNOWN">{busy?'Kontrol ediliyor':stale?'Güncel değil':'Bekleniyor'}</span>}</span>
         <span className="p03-details-label">Ayrıntılar</span>
       </summary>
-      {!ready && <p className="p03-visible-notice">{message}</p>}
+      {!overlay && !ready && <p className="p03-visible-notice">{message}</p>}
     <div className="p03-body" aria-live="polite">
       {ready ? <>
         <div className="p03-metric"><span>{title} · Simülasyon</span><Status value={active?.simulationGeometryStatus}/></div>
@@ -116,6 +135,6 @@ export default function P03Panel({assessment,stale=false,busy=false,selectedPall
       </div>
       <a className="p03-lab-link" href={LAB_URL} target="_blank" rel="noreferrer">P03 test laboratuvarını aç ↗</a>
     </details>
-    {!ready && <p className="p03-pending-note" role="status">{message}</p>}
+    {!overlay && !ready && <p className="p03-pending-note" role="status">{message}</p>}
   </section>;
 }

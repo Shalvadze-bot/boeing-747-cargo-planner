@@ -1,7 +1,7 @@
 import {inspectAircraft} from './persistence/inspect-record.mjs';
 import {preserveRaw,assertToken,storageError} from './persistence/archive.mjs';
 import {assertCacheReady} from './persistence/local-cache.mjs';
-import {initialCargo,initialPlan,slots,place,violations} from './engine.mjs';
+import {initialCargo,starterPlan,slots,place,violations} from './engine.mjs';
 import {AIRCRAFT_MODEL} from './aircraft-profile.mjs';
 
 export const AIRCRAFT_STORE='cargo-demo-a330-v1';
@@ -11,7 +11,7 @@ export function readAircraftState(storage) {
  assertCacheReady(storage);
  const raw=storage.getItem(AIRCRAFT_STORE), previous=raw===null?storage.getItem(PREVIOUS_AIRCRAFT_STORE):null;
  const originalRaw=raw??previous;
- if(originalRaw===null)return {cargo:initialCargo,plan:initialPlan,locked:[],storageToken:null};
+ if(originalRaw===null)return {cargo:initialCargo,plan:starterPlan,locked:[],storageToken:null};
  let data;try{data=JSON.parse(originalRaw);}catch{/* Original raw remains untouched. */}
  if(previous!==null && Array.isArray(data?.cargo))return {cargo:data.cargo,plan:{},locked:[],storageToken:null,previousPlan:!!Object.keys(data.plan||{}).length};
  if(inspectAircraft(data))return {...data,locked:data.locked??[],storageToken:raw};

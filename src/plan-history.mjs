@@ -99,8 +99,13 @@ export function expandPmcSnapshot(snapshot) {
 
 export function pmcRestoreConfig(snapshot, current) {
   const { aiApplied, ...config } = current;
-  return { ...config, manualXAnchors:snapshot.config?.manualXAnchors ?? null,
-    highEdgeAnchors:snapshot.config?.highEdgeAnchors ?? null };
+  // Restore archived anchors and the active layout preference. P03.1 distinguishes absent keys
+  // from explicit nulls when checking the original calculation inputs.
+  for (const key of ['manualXAnchors','highEdgeAnchors','layoutPriority']) {
+    if (Object.hasOwn(snapshot.config ?? {},key)) config[key]=snapshot.config[key];
+    else delete config[key];
+  }
+  return config;
 }
 
 export function aircraftSnapshot(cargo, plan, locked, deck, selected) {

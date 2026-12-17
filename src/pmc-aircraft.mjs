@@ -4,6 +4,7 @@ import {recordAircraftCandidates,acceptedAircraftAssignment} from './p03/aircraf
 import {PMC_DECK_MM} from './profiles/profile-registry.mjs';
 import {PMC} from './pmc-engine.mjs';
 import {balanceIncomingPallets} from './balanced-transfer.mjs';
+import {shipmentManifest,verifyShipmentPlan} from './packing/hub/manifest.mjs';
 
 export function preparePmcTransfer(result,originalRows=result?.validationOrigin?.rows,currentConfiguration=result?.validationOrigin?.configuration) {
   if (result?.config?.longCargo) throw new Error('Uzun yük test senaryosu gerçek uçak pozisyonlarına aktarılmaz; teknik eşleme ve doğrulama bekleniyor.');
@@ -11,6 +12,12 @@ export function preparePmcTransfer(result,originalRows=result?.validationOrigin?
   if (result.placements.some(p => p.overhangCm > 0 || p.touchedPallets?.length > 1)) throw new Error('Komşu palete taşan yükler bağımsız uçak pozisyonlarına aktarılamaz. Taşmayı kapatıp yeniden hesaplayın.');
   const evaluation=evaluateCandidate({originalRows,result,currentConfiguration,action:'export'});
   if(!evaluation.permitted)throw new Error('PMC doğrulaması aktarımı engelledi: '+evaluation.blockingReasons.join(', '));
+  if(originalRows?.some(r=>r.awb||r.destination||r.awbPieces!=null)){
+    try{
+      verifyShipmentPlan(shipmentManifest(originalRows,currentConfiguration),result,[],
+        {allowMixedDestinations:currentConfiguration?.allowMixedDestinations===true});
+    }catch{throw new Error('AWB bütünlüğü ve varışlar doğrulanamadı. Aktarım yapılmadı.');}
+  }
   return result.pallets.filter(p => p.items.length).map(p => ({
     index:p.index, knownWeight:p.items.reduce((sum,item)=>sum+(item.weight??0),0),
     unknownWeight:p.items.some(item=>item.weight==null),
@@ -34,14 +41,18 @@ function palletSource(result,originalRows,currentConfiguration,index){
     parentManifestHash:fingerprints({rows:result.validationOrigin.rows}).inputHash,parentPlacementHash:fingerprints({placements:result.placements}).placementHash});
 }
 
-export function importPmcPallets({cargo,plan,locked=[],result,weights,originalRows=result?.validationOrigin?.rows,currentConfiguration=result?.validationOrigin?.configuration,rotationPermission='unknown'}) {
+export function preparePmcBatch({cargo,result,weights,originalRows=result?.validationOrigin?.rows,currentConfiguration=result?.validationOrigin?.configuration,rotationPermission='unknown'}) {
   const pallets=preparePmcTransfer(result,originalRows,currentConfiguration);
   const sourceKey=placementHash(fingerprints({configuration:result.config,placements:result.placements}));
   if(cargo.some(item=>item.pmc?.sourceKey===sourceKey||item.pmc?.sourceKey===JSON.stringify({config:result.config,placements:result.placements}))) throw new Error('Bu PMC hesaplaması zaten uçak yük listesinde. Mevcut PMC paletlerini seçin.');
   if(weights.length!==pallets.length || weights.some((w,i)=>!Number.isFinite(Number(w)) || Number(w)<=0 || Number(w)<pallets[i].knownWeight)) throw new Error('Her palet için bilinen yük ağırlığından az olmayan, sıfırdan büyük brüt ağırlık girin.');
   let nextId=Math.max(0,...cargo.map(c=>Number(c.id.match(/^PAL-(\d+)$/)?.[1])||0));
   const added=pallets.map((p,i)=>recordAircraftCandidates({id:`PAL-${String(++nextId).padStart(2,'0')}`,name:`PMC ${String(p.index+1).padStart(2,'0')} · ${p.items.length} parça`,weight:Number(weights[i]),l:PMC.length,w:PMC.width,h:p.height,priority:1,pmc:{version:2,sourceKey,index:p.index,items:p.items,mirrored:!!result.config?.mirrored,source:palletSource(result,originalRows,currentConfiguration,p.index)}},{rotationPermission}));
-  const nextCargo=[...cargo,...added];
+  return {cargo:[...cargo,...added],added};
+}
+export function importPmcPallets(input) {
+  const {plan,locked=[]}=input;
+  const {cargo:nextCargo,added}=preparePmcBatch(input);
   const placement=balanceIncomingPallets({cargo:nextCargo,plan,locked,added});
   return {cargo:nextCargo,...placement,added};
 }

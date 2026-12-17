@@ -1,4 +1,6 @@
 import React from 'react';
+import {balanceBasis,moments} from '../../packing/p04/stability.mjs';
+import {sideArea} from '../../packing/next/compact-stacks.mjs';
 import { Cube, CaretDown } from '@phosphor-icons/react';
 import { PMC } from '../../pmc-engine.mjs';
 import { contourArea, contourOutline } from '../../pmc-right-contour.mjs';
@@ -18,8 +20,7 @@ export function PmcProfile({ mirrored }) {
   const outline = contourOutline(mirrored).map(([x,z],i) => (i?'L':'M')+screenX(x)+' '+screenZ(z)).join(' ')+' Z';
 
   return <figure className="pmc-profile-diagram">
-    <figcaption>Burundan kuyruğa bakış</figcaption>
-    <svg viewBox="0 0 300 209" role="img" aria-label="A330F sağ tarafı şematik palet kesiti">
+    <svg viewBox="0 0 300 209" role="img" aria-label={mirrored?"A330F aynalı palet kesiti":"A330F palet kesiti"}>
       <path className="pmc-profile-outline" d={outline}
         fill="#283544" stroke="#8ca0b8" strokeWidth="1.5"/>
       <g className="pmc-base-clearance" aria-label="8,5 cm kenar boşluğu yalnızca tabanda; yükseklikten çıkarılmaz">
@@ -36,31 +37,38 @@ export function PmcProfile({ mirrored }) {
         <text x={low} y={lowTop-19} fontSize="10" fill="#ffce64">{format(PMC.lowHeight/2.54,2)}″ / {format(PMC.lowHeight,2)} cm</text>
       </g>
     </svg>
-    <div className="pmc-profile-sides"><span>{mirrored?'Sol dış duvar (ayna)':'Uçak orta hattı yönü'}</span><span>{mirrored?'Uçak orta hattı yönü':'Sağ dış duvar'}</span></div>
   </figure>;
 }
 
+function DisplaySwitch({label,checked,onChange,title}) {
+  return <label className="pmc-checkbox pmc-display-switch" title={title}>
+    <input type="checkbox" role="switch" aria-label={label} checked={checked}
+      onChange={event=>onChange(event.target.checked)}/>{label}
+  </label>;
+}
+
 export function PmcToolbar({
-  cameraControl, zoomControls, placementAction, exportAction, planView, setPlanView,
+  zoomControls, placementAction, exportAction, planView, setPlanView,
   selectedPallet, setSelectedPallet, setSelectedItemId, configForResult, result,
-  showContour, setShowContour, labels, setLabels, showDimensions, setShowDimensions,
+  showContour, setShowContour, labels, setLabels, showDimensions, setShowDimensions, partMeasures, setPartMeasures,
 }) {
     return <div className="pmc-command-scroll" tabIndex={0} aria-label="Palet planı araçları">
       <div className="pmc-command-bar pmc-scene-toolbar">
         <h2 className="pmc-command-title"><span>01</span> {planView} palet planı</h2>
         <div className="pmc-command-group pmc-command-pallet"><Cube size={18} aria-hidden="true"/>
           <select aria-label="Görüntülenecek palet" value={selectedPallet ?? 'all'} onChange={e=>{setSelectedPallet(e.target.value==='all'?null:Number(e.target.value));setSelectedItemId(null);}}>
-            <option value="all" disabled={!!configForResult.longCargo}>Tüm paletler</option>
+            <option value="all" disabled={!!configForResult.longCargo && !(result?.positionModel==='P14_RESERVED_ORIGINS' && result.pallets.length>1)}>Tüm paletler</option>
             {(result?.pallets || []).map(p=><option key={p.index} value={p.index}>PMC {String(p.index+1).padStart(2,'0')} · {p.items.length} parça</option>)}
             {!result?.pallets?.length && <option value="0">PMC 01 · 0 parça</option>}
           </select><CaretDown size={14} aria-hidden="true"/>
         </div>
         <div className="pmc-command-group"><ViewSwitch view={planView} onChange={setPlanView} label="PMC 2D / 3D görünümü"/></div>
-        {cameraControl}
         <div className="pmc-command-group pmc-command-checks">
-          <label className="pmc-checkbox"><input aria-label="Kontur" type="checkbox" checked={showContour} onChange={e=>setShowContour(e.target.checked)}/>Kontur</label>
-          <label className="pmc-checkbox"><input aria-label="Etiketler" type="checkbox" checked={labels} onChange={e=>setLabels(e.target.checked)}/>Etiketler</label>
-          <label className="pmc-checkbox"><input aria-label="Ölçüler" type="checkbox" checked={showDimensions} onChange={e=>setShowDimensions(e.target.checked)}/>Ölçüler</label>
+          <DisplaySwitch label="Kontur" checked={showContour} onChange={setShowContour}/>
+          <DisplaySwitch label="Etiketler" checked={labels} onChange={setLabels}/>
+          {planView==='3D' && <DisplaySwitch label="Parça ölçüleri" checked={partMeasures} onChange={setPartMeasures}
+            title="g: genişlik · u: uzunluk · y: yükseklik. Küçük parçayı seçerek büyütün."/>}
+          <DisplaySwitch label="Palet ölçüleri" checked={showDimensions} onChange={setShowDimensions} title="Palet ve kontur ölçüleri"/>
         </div>
         {placementAction && <div className="pmc-command-group pmc-command-place">{placementAction}</div>}
         <div className="pmc-command-group pmc-scene-tools">{exportAction}{zoomControls}</div>
@@ -75,8 +83,63 @@ export function PmcPlanSummary({result,placements,palletCount,totalRequested,con
   const clippedVolume = placements.reduce((sum, item) => sum + (item.touchedPallets || [item.palletIndex]).reduce((v, index) => v + item.w * item.h * Math.max(0, Math.min(item.y + item.l, (index + 1) * PMC.length - PMC.margin) - Math.max(item.y, index * PMC.length + PMC.margin)), 0), 0);
   const utilization = palletCount ? clippedVolume / (envelopeArea * PMC.usableLength * palletCount) * 100 : 0;
 
+  const long=configForResult.longCargo;
+  const percent=Math.max(0,Math.min(100,utilization));
   return <section className="pmc-plan-summary" aria-label="Plan özeti">
-          <h3>Plan özeti</h3>
-          <div className="pmc-results-stats"><div><span>{configForResult.longCargo?'Fiziksel PMC':'Kullanılan palet'}</span><strong>{palletCount}<small> PMC</small></strong></div><div><span>Yerleşen parça</span><strong>{placements.length}<small> / {result?.summary?.requestedCount ?? totalRequested}</small></strong></div><div><span>Yerleşen hacim</span><strong>{format(volume, 2)}<small> m³</small></strong></div><div title="Net taban üzerindeki A330F kesitinin geometrik zarfına oran. Kenar boşluklarına taşan hacim dahil değildir."><span>Geometrik doluluk</span><strong>{configForResult.longCargo ? '—' : format(utilization, 1)}<small>{configForResult.longCargo ? '' : '%'}</small></strong>{!configForResult.longCargo && <progress aria-label="Geometrik doluluk" max="100" value={Math.max(0, Math.min(100, utilization))}/>}</div><div><span>{configForResult.longCargo?'Kenar taşması':'Üst taşma'}</span><strong className={overhangs.length ? 'pmc-amber-text' : ''}>{overhangs.length}<small> inceleme</small></strong></div></div>
-        </section>;
+    <h3>Plan özeti</h3>
+    <div className="pmc-overview">
+      <div className="pmc-ring" title="Net taban üzerindeki A330F kesitinin geometrik zarfına oran. Kenar boşluklarına taşan hacim dahil değildir.">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="36"/>
+          {!long&&<circle cx="40" cy="40" r="36" pathLength="100" strokeDasharray={percent+' 100'} transform="rotate(-90 40 40)"/>}
+        </svg>
+        <b>{long?'—':'%'+format(utilization,1)}</b>
+        <span>Doluluk</span>
+      </div>
+      <div className="pmc-results-stats">
+        <div><span>{long?'Fiziksel PMC':'Palet'}</span><strong>{palletCount}<small> PMC</small></strong></div>
+        <div><span>Parça</span><strong>{placements.length}<small> / {result?.summary?.requestedCount ?? totalRequested}</small></strong></div>
+        <div><span>Hacim</span><strong>{format(volume,2)}<small> m³</small></strong></div>
+      </div>
+    </div>
+    {long&&<div className="pmc-overhang-count"><span>Kenar taşması</span>
+      <strong className={overhangs.length?'pmc-amber-text':''}>{overhangs.length}{overhangs.length>0?' inceleme':''}</strong>
+    </div>}
+  </section>;
+}
+
+export function PrioritySwitch({config,disabled,onChoose,labelledBy}) {
+  const compact=config.layoutPriority==='compact';
+  return <div role="group" aria-labelledby={labelledBy} aria-label={labelledBy?undefined:'Dizilim önceliği'}>
+      <button type="button" disabled={disabled} title="Yükün ağırlık merkezini hedefe yaklaştırır." aria-pressed={!compact} onClick={()=>compact&&onChoose('balance')}>Ağırlık merkezi</button>
+      <button type="button" disabled={disabled} title="Parçaları birbirine yaklaştırır. Merkez sapması artabilir." aria-pressed={compact} onClick={()=>!compact&&onChoose('compact')}>Kompakt</button>
+    </div>;
+}
+
+export function LayoutPriority({config,result,disabled,stale,selectedPallet,onChoose,rows}) {
+  const compact=config.layoutPriority==='compact';
+  const measures=React.useMemo(()=>{
+    if(!result||stale)return null;
+    const decks=result.pallets.filter(d=>selectedPallet==null||d.index===selectedPallet);
+    if(!decks.length)return null;
+    const basis=balanceBasis(config);
+    const offsets=decks.map(d=>moments(d.items,d.index,basis)?.offset);
+    const area=decks.reduce((a,d)=>a+sideArea(d.items,d.index),0)/10000;
+    return {offset:offsets.every(Number.isFinite)?Math.max(...offsets):null,area};
+  },[result,stale,selectedPallet,config]);
+  const incomplete=rows.some(r=>!(Number(r.weight)>0));
+  return <div className="pmc-priority">
+    <span>Dizilim önceliği</span>
+    <PrioritySwitch {...{config,disabled,onChoose}}/>
+    <small>{compact?'Yan yüzeyleri yaklaştırır. Merkez sapması artabilir.':'Yükün ağırlık merkezini hedefe yaklaştırır.'}</small>
+    {incomplete&&<small className="pmc-amber-text">Ağırlığı eksik paletlerde merkez hesaplanamaz.</small>}
+    {stale?<small role="status" className="pmc-amber-text">Uygulamak için “Paletlere yerleştir”e basın.</small>:measures&&
+      <div className="pmc-priority-stats" aria-live="polite">
+        <b>{selectedPallet==null?'Tüm paletler':'PMC '+String(selectedPallet+1).padStart(2,'0')} · Tahmin</b>
+        <div title="Kutu merkezleri ve girilen ağırlıklarla hesaplanan yatay hedef uzaklığı. Dara bilgisi tam ise palet de dahil edilir.">
+          <span>{selectedPallet==null?'En büyük sapma':'Merkez sapması'}</span><strong>{measures.offset==null?'Bilinmiyor':format(measures.offset,2)+' cm'}</strong>
+        </div>
+        <div title="Yüklerin birbirine temas eden dikey yüzeylerinin toplam alanı."><span>Yan temas</span><strong>{format(measures.area,2)} m²</strong></div>
+      </div>}
+  </div>;
 }

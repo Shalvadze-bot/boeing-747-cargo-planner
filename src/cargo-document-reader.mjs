@@ -7,7 +7,7 @@ export function checkFile(file) {
 export async function disposePdfLoadingTask(loading) {
   try { await loading?.destroy(); } catch { /* Cleanup must not replace extraction output. */ }
 }
-export async function readCargoDocument(file, { signal, onProgress = () => {}, forceOcr = false } = {}) {
+export async function readCargoDocument(file, { signal, onProgress = () => {}, forceOcr = false, onPage } = {}) {
   checkFile(file);
   let worker, pdf, loading, bitmap;
   const abort = () => { if (worker) Promise.resolve(worker.terminate()).catch(() => {}); void disposePdfLoadingTask(loading); };
@@ -35,33 +35,65 @@ export async function readCargoDocument(file, { signal, onProgress = () => {}, f
       canvas.getContext('2d').drawImage(bitmap,0,0);
       return await ocr(canvas);
     }
-    const pdfjs = await import('pdfjs-dist');
-    const { default: workerUrl } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const { default: workerUrl } = await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url');
     check(); pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
     loading = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, useSystemFonts: true });
     check(); pdf = await loading.promise; check();
-    if (pdf.numPages > LIMITS.pages) throw new Error('PDF en fazla 8 sayfa olabilir. Gerekli sayfaları ayrı dosya olarak seçin.');
+    const pageLimit=onPage?24:LIMITS.pages;
+    if (pdf.numPages > pageLimit) throw new Error(`PDF en fazla ${pageLimit} sayfa olabilir. Gerekli sayfaları ayrı dosya olarak seçin.`);
     const output = [];
     for (let index = 1; index <= pdf.numPages; index++) {
       check(); onProgress(`PDF sayfası ${index}/${pdf.numPages} okunuyor`);
-      const page = await pdf.getPage(index);
-      const content = await page.getTextContent();
-      let text = '', lastY = null;
-      for (const item of content.items) {
-        if (!('str' in item)) continue;
-        const y = item.transform[5];
-        if (lastY !== null && Math.abs(y-lastY) > 3) text += '\n';
-        text += item.str + (item.hasEOL ? '\n' : ' '); lastY = y;
+      let page;
+      try{page=await pdf.getPage(index);}
+      catch(error){
+        check();
+        if(!onPage)throw error;
+        if(await onPage({index,total:pdf.numPages,unreadable:true})===false)break;
+        continue;
       }
-      if (forceOcr || text.replace(/\s/g,'').length < 20) {
-        const original = page.getViewport({scale:1});
-        const scale = Math.min(2, Math.sqrt(4000000 / (original.width * original.height)));
-        const viewport = page.getViewport({scale});
-        const canvas = document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-        await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise; check();
-        text = await ocr(canvas); canvas.width = canvas.height = 0;
+      let canvas;
+      async function render(pixels=3200000){
+        check();
+        if(canvas)return canvas;
+        const original=page.getViewport({scale:1});
+        const scale=Math.min(2.5,Math.sqrt(pixels/(original.width*original.height)),4096/Math.max(original.width,original.height));
+        const viewport=page.getViewport({scale});
+        const surface=document.createElement('canvas');
+        surface.width=Math.ceil(viewport.width);surface.height=Math.ceil(viewport.height);
+        await page.render({canvasContext:surface.getContext('2d'),viewport,background:'white'}).promise;
+        check();
+        canvas=surface;
+        return canvas;
       }
-      output.push(text); page.cleanup();
+      async function text(){
+        check();
+        const content = await page.getTextContent();
+        let value='',lastY=null;
+        for (const item of content.items) {
+          if (!('str' in item)) continue;
+          const y = item.transform[5];
+          if (lastY !== null && Math.abs(y-lastY) > 3) value+='\n';
+          value+=item.str+(item.hasEOL?'\n':' ');lastY=y;
+        }
+        if(forceOcr||value.replace(/\s/g,'').length<20)return ocr(await render());
+        return value;
+      }
+      try{
+        if(onPage){
+          async function retryText(){
+            if(!canvas)return '';
+            canvas.width=canvas.height=0;
+            canvas=null;
+            return ocr(await render(5400000));
+          }
+          if(await onPage({index,total:pdf.numPages,text,retryText})===false)break;
+        }else output.push(await text());
+      }finally{
+        if(canvas)canvas.width=canvas.height=0;
+        page.cleanup();
+      }
     }
     return output.join('\n\n').slice(0,100000);
   } finally {

@@ -10,8 +10,7 @@
     "test:sites": "node --test tests/sites-worker.test.mjs",
     "predev": "node scripts/stage-ocr-assets.mjs",
     "prebuild": "node scripts/stage-ocr-assets.mjs",
-    "test:import": "node --test tests/cargo-import.test.mjs",
-    "preview:ai": "node scripts/ai-preview.mjs"
+    "test:import": "node --test tests/cargo-import.test.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

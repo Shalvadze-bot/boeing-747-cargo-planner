@@ -21,3 +21,12 @@ await build({ entryPoints: [worker], outfile: path.join(dist, "server", "index.j
 copyFileSync(hosting, path.join(dist, ".openai", "hosting.json"));
 
 console.log("Prepared Sites build: dist/server/index.js and dist/.openai/hosting.json");
+
+// Self-contained classic worker. esbuild keeps dynamic entry initialization
+// deferred until acceptWorkerProfile has verified the session. No extra fetches.
+await build({
+  entryPoints:[path.join(root,'src/profiles/profile-worker.mjs')],
+  outfile:path.join(dist,'client/assets/cargo-calculation-v1.js'),
+  bundle:true,format:'iife',platform:'browser',target:'safari15',minify:true,
+  define:{'import.meta.env':JSON.stringify({PROD:true,BASE_URL:'/'})},
+});

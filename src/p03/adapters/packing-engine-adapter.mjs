@@ -1,6 +1,7 @@
 import {snapshotRows} from '../../persistence/cargo-identity.mjs';
 import {resolveProfile} from '../geometry/profile-registry.mjs';
 import {cmToMm} from '../../geometry/coordinates.mjs';
+import {P14_VERSION,validationStrip} from '../../packing/next/long-frame.mjs';
 
 const normalizedSources = new Set(['manual','normalized','saved']);
 const legacySources = new Set(['standard','v2-single-layer','long']);
@@ -128,6 +129,12 @@ export function adaptPackingResult({source,result,rows,profile,engineVersion,sce
     engineId:source==='v2-single-layer'?result.config.packingEngine:source,engineVersion,mode:source==='long'?'long':'standard',
     sourceUnits:'cm',provenance:{source,units:'cm',coordinateFrame:'global-y-cargo-support',palletPitchMm:selected.deck.length},
     rows:rows.map(normalizeRow),placements,pallets:result.pallets.map(p=>({id:deckId(p.index),mirrored:result.config.mirrored})),...partition};
+  if(source==='long' && engineVersion===P14_VERSION){
+    const strip=validationStrip(result,input.pallets,selected.deck.length/10);
+    if(!strip)return fail('MALFORMED_LONG_FRAME');
+    input.pallets=strip;
+    input.provenance.reservedFrame=result.positionModel;
+  }
   if(target)input.target=structuredClone(target);
   return {status:'READY',input,sourcePlacements:sourceRecords(result)};
 }

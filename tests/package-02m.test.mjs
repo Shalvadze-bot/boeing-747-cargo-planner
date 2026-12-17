@@ -106,3 +106,114 @@ test('02-M rollback on quota keeps prior placement, locks, history and raw archi
   for(const [k,v] of Object.entries(values))assert.equal(store.getItem(k),v);
   assert.equal(Object.fromEntries(JSON.parse(readArchive(store)[0].raw))[key],values[key]);
 });
+
+test('a profile stream interrupted after headers retries once and authenticates the complete result',async()=>{
+  for(const name of ['TimeoutError','AbortError','TypeError']){
+    let calls=0;
+    const result=await (await session()).startProfileSession(async(url,options)=>{
+      assert.equal(url,endpoint);
+      assert.equal(options.method,'GET');
+      return ++calls===1?{ok:true,json:async()=>{throw Object.assign(new Error(),{name})}}:Response.json(expected);
+    });
+    assert.equal(calls,2);assert.equal(result.source,'database');
+  }
+  for(const [name,attempts] of [['TypeError',2],['SyntaxError',1]]){
+    let calls=0;
+    await assert.rejects((await session()).startProfileSession(async()=>{
+      calls++;return {ok:true,json:async()=>{throw Object.assign(new Error(),{name})}};
+    }));
+    assert.equal(calls,attempts);
+  }
+});
+
+test('pinned-v1 checks the database and uses the exact same validated geometry without a client clone',async t=>{
+  const rpc=t.mock.method(globalThis,'fetch',async()=>Response.json({profile,catalog}));
+  const s=await session();
+  const load=async(path,opts)=>{
+    assert.equal(path,endpoint);
+    assert.equal(opts.headers['X-Cargo-Profile-Format'],'pinned-v1');
+    const res=await serveProfile(new Request(url,{...opts,headers:{...headers,...opts.headers}}),env);
+    assert.equal(res.status,200);
+    const raw=await res.text();
+    assert.ok(raw.length<300);
+    return {ok:true,json:()=>JSON.parse(raw)};
+  };
+  const clone=t.mock.method(globalThis,'structuredClone',()=>{throw Error('unexpected clone')});
+  const chosen=await s.startProfileSession(load);
+  clone.mock.restore();
+  assert.deepEqual(chosen,{profile,catalog,source:'database'});
+  assert.equal(rpc.mock.callCount(),1);
+  assert.ok(Object.isFrozen(chosen.profile.contour.points[1]));
+  assert.ok(Object.isFrozen(Object.values(chosen.catalog.aircraftPositions)[0][0]));
+  assert.equal(s.bindProvider().getProfile(reference.id,1),chosen.profile);
+  await (await session()).acceptWorkerProfile(structuredClone(chosen));
+});
+
+test('pinned-v1 cannot authorize changed geometry, mismatched positions or extra fields',async t=>{
+  const opts={headers:{...headers,'X-Cargo-Profile-Format':'pinned-v1'}};
+  for(const change of [v=>v.profile.contour.points[0][0]++,v=>Object.values(v.catalog.aircraftPositions)[0].pop()]){
+    const data=structuredClone({profile,catalog});change(data);
+    const rpc=t.mock.method(globalThis,'fetch',async()=>Response.json(data));
+    const response=await serveProfile(new Request(url,opts),env);
+    assert.equal(response.status,422);
+    await assert.rejects((await session()).startProfileSession(()=>response),{profileStage:'422'});
+    rpc.mock.restore();
+  }
+  const proof={...reference,catalogHash,format:'pinned-v1',source:'database'};
+  for(const patch of [{profile},{catalog},{hash:'bad'},{catalogHash:'bad'},{source:'offline'},{revision:0},{id:'wrong'},{format:'v2'}]){
+    const s=await session();
+    await assert.rejects(s.startProfileSession(()=>Response.json({...proof,...patch})));
+    assert.throws(s.bindProvider);
+  }
+});
+
+test('pinned-v1 reuses the originally checked frozen instance after sign-in and for offline startup',async t=>{
+  const pin={source:'database',...reference,catalogHash,format:'pinned-v1'};
+  const encode=TextEncoder.prototype.encode;
+  const spy=t.mock.method(TextEncoder.prototype,'encode',function(text){
+    if(text.includes('"sourcePairsCm"'))throw new Error('geometry was serialized again after initialization');
+    return encode.call(this,text);
+  });
+  try{
+    for(const body of [pin,{source:'offline'}]){
+      const s=await session();
+      const chosen=await s.startProfileSession(()=>Response.json(body));
+      assert.equal(chosen.profile,profile);
+      assert.equal(chosen.profile.contour.sourcePairsCm.length,500);
+      assert.ok(Object.isFrozen(chosen.profile.contour.outline[3]));
+      assert.throws(()=>{chosen.profile.contour.points[1][0]++},TypeError);
+      const worker=await session();
+      await worker.acceptWorkerProfile(structuredClone(chosen));
+      assert.deepEqual(worker.currentProfileSession(),chosen);
+    }
+  }finally{spy.mock.restore()}
+});
+
+test('worker and legacy payloads with a copied digest cannot replace any part of the pinned data',async()=>{
+  for(const change of [
+    x=>x.profile.contour.sourcePairsCm[499][1]+=0.00001,
+    x=>x.profile.contour.outline.reverse(),
+    x=>delete x.profile.contour.points[5],
+    x=>x.profile.contour.points[1].push(0),
+    x=>x.profile.deck.edge=0,
+    x=>x.profile.extra=true,
+    x=>x.profile.operationalApproved=true,
+    x=>Object.values(x.catalog.aircraftPositions)[0][0].max++,
+    x=>x.catalog.engineeringRules.standardPmcEdge.appliedMm++
+  ]){
+    const changed=structuredClone(expected);change(changed);
+    const worker=await session();
+    await assert.rejects(worker.acceptWorkerProfile(changed),{profileStage:'DATA'});
+    assert.equal(worker.currentProfileSession(),undefined);
+    await assert.rejects((await session()).startProfileSession(()=>Response.json(changed)),{profileStage:'DATA'});
+  }
+});
+
+test('a mismatching native catalog digest fails closed',async t=>{
+  const s=await session();
+  const original=t.mock.method(globalThis.crypto.subtle,'digest',async()=>new ArrayBuffer(32));
+  try{
+    await assert.rejects(s.startProfileSession(()=>Response.json({source:'database',...reference,catalogHash,format:'pinned-v1'})),{profileStage:'SLOTS'});
+    assert.throws(s.bindProvider);
+  }finally{original.mock.restore()}
+});

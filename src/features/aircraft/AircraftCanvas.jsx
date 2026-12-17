@@ -1,6 +1,6 @@
 import React from 'react';
 import { Package, Stack, LockSimple } from '@phosphor-icons/react';
-import AircraftScene from '../../AircraftScene.jsx';
+import AircraftScene from '../../DeferredAircraftScene.jsx';
 import { fit } from '../../engine.mjs';
 
 const fmt = n => n.toLocaleString('tr-TR');
