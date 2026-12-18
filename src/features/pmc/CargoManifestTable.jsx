@@ -118,21 +118,6 @@ function PermissionPanel({rows,target,setRows,close,disabled,host}) {
 }
 
 
-function ColumnToggle({rows,setRows,field,disabled,children}) {
-  const count=rows.filter(row=>row[field]).length;
-  const all=count>0&&count===rows.length;
-  const mixed=count>0&&!all;
-  const action=children+' · '+(all?'Tüm işaretleri kaldır':'Tümünü işaretle');
-  return <label className="cargo-toggle" title={action}>
-    {children}
-    <input type="checkbox" checked={all} disabled={disabled||!rows.length} aria-label={action}
-      ref={node=>{if(node)node.indeterminate=mixed}}
-      onChange={event=>{
-        const value=event.target.checked;
-        setRows(previous=>previous.map(row=>row[field]===value?row:{...row,[field]:value}));
-      }}/>
-  </label>;
-}
 export function CargoManifestTable({ rows, setRows, updateRow, links, activeId, onLocate, blocked, viewOnly }) {
   const scroll=React.useRef(null);
   React.useEffect(()=>{
@@ -148,9 +133,6 @@ export function CargoManifestTable({ rows, setRows, updateRow, links, activeId, 
   const close=()=>{setTarget(null);target?.trigger?.focus({preventScroll:true});};
   const rowKeys=JSON.stringify(rows.map(r=>[r.id,r.quantity]));
   React.useEffect(()=>{setTarget(null)},[rowKeys]);
-  const toggleProps={rows,setRows,disabled:viewOnly||blocked};
-  const rotation=<ColumnToggle {...toggleProps} field="allowRotation">90° çevir</ColumnToggle>;
-  const stacking=<ColumnToggle {...toggleProps} field="stackable">Üstüne yük</ColumnToggle>;
   return <div className="permission-layout" ref={host}>
     <div className="manifest-data">
     {rows.length>0&&<div className="permission-bar">
@@ -164,15 +146,11 @@ export function CargoManifestTable({ rows, setRows, updateRow, links, activeId, 
       <thead><tr>
         <th>Parça</th><th className="cargo-name">Yük adı</th><th className="cargo-pallet">Palet</th><th className="awb-col">AWB</th><th className="arrival-col">Varış</th>
         {measurements.map(([key,,heading],i) => <th key={key} title={heading} aria-label={heading} className={key}>{['U','G','Y','Adet','kg'][i]}</th>)}
-        <th className="rotation" title="Yalnızca tabanda 90° döndürür. Yükseklik ve dik konum korunur.">{rotation}</th>
-        <th className="orientation" title="Satırdaki tüm parçaların izin verilen yönünü seçin.">Yön izni</th>
-        <th className="stack" title="İşaretli yük başka bir parçayı üstünde taşıyabilir. Ezilme dayanımı hesaplanmaz.">{stacking}</th>
         <th className="permissions-col" aria-label="İzinler" title="İzinler"><SlidersHorizontal size={15} aria-hidden="true"/></th>
         <th className="delete"><span className="pmc-sr-only">Sil</span></th>
       </tr></thead>
       <tbody>{rows.map((row,index) => {
         const prefix = 'Yük ' + (index + 1);
-        const custom = Object.keys(row.pieceOrientations ?? {}).length > 0;
         const editing=target?.id===row.id;
         const parts=links?.byRow.get(row.id)??[];
         const active=parts.some(p=>p.id===activeId);
@@ -198,14 +176,6 @@ export function CargoManifestTable({ rows, setRows, updateRow, links, activeId, 
             <input disabled={viewOnly} aria-label={prefix+' '+label} type="number" min={key === 'quantity' ? 1 : 0.01} step={key === 'quantity' ? 1 : 'any'}
               placeholder={key === 'weight' ? 'İsteğe bağlı' : ''} value={row[key] ?? ''} onChange={e => updateRow(row.id, key, e.target.value)}/>
           </td>)}
-          <td data-label="90° çevir"><input disabled={viewOnly||blocked} type="checkbox" aria-label={prefix+' 90° çevir'} checked={row.allowRotation}
-            onChange={e => updateRow(row.id, 'allowRotation', e.target.checked)}/></td>
-          <td data-label="Yön izni" className="orientation"><select disabled={viewOnly||blocked} aria-label={prefix+' satır yön izni'} value={custom ? 'saved' : row.orientationMode || 'upright'}
-            onChange={e=>updateRow(row.id, 'orientationMode', e.target.value)}>
-            {custom&&<option value="saved" disabled>Özel yönler (kayıtlı)</option>}<OrientationOptions/>
-          </select></td>
-          <td data-label="Üstüne yük"><input disabled={viewOnly||blocked} type="checkbox" aria-label={prefix+' üstüne yük'} checked={row.stackable}
-            onChange={e => updateRow(row.id, 'stackable', e.target.checked)}/></td>
           <td className="permissions-col"><button type="button" className="pmc-icon-button" aria-label={prefix+' izinleri'}
             aria-expanded={editing} title="Yük izinlerini aç" disabled={blocked}
             onClick={e=>editing?close():setTarget({id:row.id,code:parts.length>1?row.id+':1–'+parts.length:parts[0]?.id??row.id,trigger:e.currentTarget})}>

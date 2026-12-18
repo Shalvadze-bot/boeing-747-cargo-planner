@@ -497,29 +497,9 @@
 .pmc-input-table tbody tr.pmc-linked-row td,.pmc-input-table tbody tr.pmc-linked-row{background:#343021}
 .pmc-input-table tbody tr.pmc-linked-row td:first-child{box-shadow:inset 3px 0 #ffca32}
 .pmc-input-table .pmc-piece-link:focus-visible,.pmc-find-row:focus-visible{outline:2px solid #ffca32;outline-offset:1px}
-
-/* Inline cargo permissions */
-.pmc-input-table th.rotation{width:68px}
-.pmc-input-table th.orientation{width:108px}
-.pmc-input-table th.stack{width:78px}
-.pmc-input-table .cargo-toggle{display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;color:inherit;cursor:pointer}
-.pmc-input-table input[type=checkbox]{width:16px;height:16px;margin:0;vertical-align:middle;accent-color:#ffc337;cursor:pointer}
-.pmc-input-table .orientation select{display:block;width:100%;min-width:0;font:inherit;padding:6px 3px}
-@container rows (min-width:830px) and (max-width:1050px){
- .pmc-input-table th:first-child{width:90px}
- .pmc-input-table th.cargo-pallet{width:82px}
- .pmc-input-table th.awb-col{width:9%}
- .pmc-input-table th.arrival-col{width:46px}
- .pmc-input-table th:is(.length,.width,.height){width:45px}
- .pmc-input-table th.quantity{width:39px}
- .pmc-input-table th.weight{width:58px}
- .pmc-input-table th:is(.permissions-col,.delete){width:34px}
- .pmc-input-table th.rotation{width:58px}
- .pmc-input-table th.stack{width:66px}
- .pmc-input-table th.orientation{width:98px}
- .pmc-input-table :is(th.rotation,th.stack){font-size:11px}
- .pmc-planner .manifest-data .pmc-input-table td.orientation select{font-size:12px;padding-inline:1px}
-}
-@container rows (min-width:500px) and (max-width:829px){
- .pmc-input-table tbody tr td.orientation{grid-column:span 4}
+@container rows (min-width:1051px) {
+  .pmc-input-table th.awb-col {width:15%}
+  .pmc-input-table th:is(.length,.width,.height) {width:6%}
+  .pmc-input-table th.quantity {width:5%}
+  .pmc-input-table th.weight {width:8%}
 }
