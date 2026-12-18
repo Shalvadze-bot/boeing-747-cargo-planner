@@ -177,7 +177,7 @@ function probeDeck(deck,piece,config,policy,opts,budget,lookAhead) {
   return best;
 }
 
-function placed(option,deck,piece) {
+export function placed(option,deck,piece) {
   const {point,supportIds}=option;
   const {item}=piece;
   return {...point,id:item.instanceId,rowId:item.id,name:item.name,color:item.color,weight:piece.kg,

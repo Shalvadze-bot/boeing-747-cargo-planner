@@ -32,6 +32,10 @@ const field=label=>document.querySelector(`[aria-label="${label}"]`);
 const change=async(node,value)=>act(async()=>{const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(node),'value').set;setter.call(node,value);node.dispatchEvent(new dom.window.Event('input',{bubbles:true}));node.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await pause();});
 
 test('PMC import confirmation, cancellation, duplicate rejection and saved-plan reload',async()=>{
+ // New manifests start empty. Exercise transfer with explicit test cargo.
+ const {freshRows}=await import('../src/features/pmc/use-cargo-manifest.mjs');
+ const {DEFAULT_CONFIG}=await import('../src/pmc-engine.mjs');
+ localStorage.setItem('cargo-pmc-v1',JSON.stringify({version:1,rows:freshRows(),config:DEFAULT_CONFIG}));
  await act(async()=>{root.render(React.createElement(App));await pause();});await act(pause);
  const original=JSON.parse(localStorage.getItem('cargo-demo-a330-v1'));const pmcSaved=localStorage.getItem('cargo-pmc-v1');
  await click(button('PMC · 3D paletleme'));

@@ -1,3 +1,4 @@
+import {repeatedLayout} from './repeated-patterns.mjs';
 import {emptyDeckIssue,explainMissing} from './unplaced.mjs';
 import {automaticStudy} from '../p04/balance.mjs';
 import {preparePacking,assemblePacking} from '../../pmc-engine.mjs';
@@ -102,7 +103,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   const gate=result=>evaluateCandidate({originalRows,currentConfiguration,result,action:'accept-standard'});
   const seen=new Set(),pool=[],trace=[];
   let best=null,reference=null;
-  function inspect(id,result) {
+  function inspect(id,result,accept) {
     counters.trials++;
     const key=keyFor(result);
     if(seen.has(key)){counters.duplicate++;return;}
@@ -118,6 +119,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
     const check=gate(result);
     if(!check.permitted||check.simulationGeometryStatus!=='PASS')return reject();
     if(mechanics(result,{rows}).violations.length)return reject();
+    if(accept&&!accept(metrics))return reject();
     const candidate={id,result,metrics};
     pool.push(candidate);
     // Send only independently checked layouts to the local shipment study.
@@ -522,6 +524,43 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
       }
     }
   }
+  // Whole-pattern alternative for repeated cargo. Preserve the exact set
+  // already placed, and keep the previous winner until every check passes.
+  const patterns={accepted:false};
+  if(opts.patterns!==false&&opts.quality!==false&&opts.stack&&!locked.size&&!opts.shipments&&
+     options.work==null&&!options.incumbent&&!options.verifiedAnchor&&best.metrics.pmcs>1){
+    const placedIds=new Set(best.result.placements.map(b=>b.id));
+    const candidates=fresh.filter(p=>placedIds.has(p.item.instanceId));
+    const known=candidates.filter(p=>p.kg!=null).length;
+    // Mixed mass data cannot safely compare the old and new deck offsets.
+    // With no masses at all this is explicitly a geometry-only simulation.
+    patterns.mass=known===0?'UNKNOWN':known===candidates.length?'KNOWN':'PARTIAL';
+    const raw=patterns.mass==='PARTIAL'?null:repeatedLayout(candidates,best,basis,patterns);
+    if(raw){
+      let result=rebuild(raw);
+      for(const translate of [centerLayout,balanceStacks]){
+        const placements=translate(result,basis);
+        if(placements)result=rebuild({...raw,placements});
+      }
+      const old=best.metrics;
+      const candidate=inspect('foundation-patterns',result,m=>{
+        patterns.proposed=m.pmcs;
+        if(known>0&&['worstOffset','meanOffset','meanHeight'].some(key=>
+            !Number.isFinite(old[key])||!Number.isFinite(m[key])||m[key]>old[key]+EPS)){
+          patterns.balanceRejected=true;
+          return false;
+        }
+        return m.placed===old.placed&&m.pmcs<old.pmcs&&m.top<=old.top+EPS&&
+          protects(m,old)&&protects(m,reference?.metrics)&&
+          m.bilateral>=old.bilateral;
+      });
+      if(candidate){
+        best=candidate;
+        patterns.accepted=true;
+        best.metrics.redistribution=redistributionQuality(best.result,potentialFor(fresh));
+      }
+    }
+  }
   const max=best.metrics.placed;
   const eligible=pool.filter(p=>p.metrics.placed===max);
   const goals={recommended:best,count:goalWinner(eligible,'count'),compact:goalWinner(eligible,'compact'),
@@ -531,7 +570,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   const summaries=Object.fromEntries(Object.entries(goals).map(([k,c])=>[k,c?compact(c):null]));
   const termination=originalWorkLimited||globalFloor.limited||layerCandidates.some(c=>c.limited)||foundationCandidates.some(c=>c.limited)||redistributionCandidates.some(c=>c.limited)?'WORK_LIMIT':stale>=opts.stale?'STAGNATION':
     !opts.lns?'STARTS_COMPLETE':!best.result.placements.length?'NO_PLACEMENTS':'ITERATION_LIMIT';
-  const diagnostic={reserve,startWork,repairWork,winner:best.id,counters,termination,foundationCandidates,layerCandidates,redistributionCandidates,redistributionBaseline,globalFloor,seed:opts.seed,trace,destroy:adapt.destroy,repair:adapt.repair,
+  const diagnostic={patterns,reserve,startWork,repairWork,winner:best.id,counters,termination,foundationCandidates,layerCandidates,redistributionCandidates,redistributionBaseline,globalFloor,seed:opts.seed,trace,destroy:adapt.destroy,repair:adapt.repair,
     distinct:new Set(Object.values(goals).filter(Boolean)).size,valid:pool.length,goals:summaries,
     reference:reference?compact(reference):null};
   // Optional display geometry stays outside the result and its snapshots.
