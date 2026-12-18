@@ -82,7 +82,7 @@ test('a smaller pattern plan loses to the balanced plan when mass metrics regres
   const rows=example.map(r=>({...r,weight:100}));
   const opts={priority:'balance',goal:'recommended'};
   const prev=solveStudy(rows,config,{...opts,patterns:false});
-  const actual=solveStudy(rows,config,opts);
+  const actual=solveStudy(rows,config,{...opts,reduction:false});
   const stats=actual.diagnostics.next.patterns;
   assert.equal(stats.mass,'KNOWN');
   assert.ok(stats.proposed<prev.result.pallets.length);
@@ -93,4 +93,55 @@ test('a smaller pattern plan loses to the balanced plan when mass metrics regres
   const mixed=solveStudy(rows,config,opts);
   assert.equal(mixed.diagnostics.next.patterns.mass,'PARTIAL');
   assert.equal(mixed.diagnostics.next.patterns.accepted,false);
+  assert.equal(mixed.diagnostics.next.reduction.attempts,0);
+  assert.deepEqual(mixed.diagnostics.next.reduction.searches,[]);
+});
+
+test('automatic reduction drops two PMCs or preserves the V119 incumbent when the shape guard binds',()=>{
+  for(const mirrored of [false,true]){
+    const cfg={...config,mirrored};
+    const opts={priority:'balance',goal:'recommended'};
+    const prev=solveStudy(example,cfg,{...opts,reduction:false});
+    const actual=solveStudy(example,cfg,opts);
+    assert.equal(prev.diagnostics.next.reduction.attempts,0);
+    if(mirrored){
+      // The mirrored incumbent has a much lower slenderness ceiling.
+      assert.ok(prev.diagnostics.next.goals.recommended.peak<1);
+      assert.equal(actual.diagnostics.next.reduction.accepted,0);
+      assert.deepEqual(actual.result,prev.result);
+    }else{
+      assert.equal(prev.result.pallets.length,15);
+      assert.equal(actual.diagnostics.next.reduction.accepted,1);
+      assert.equal(actual.result.pallets.length,13);
+    }
+    assert.deepEqual(actual.result.placements.map(b=>b.id).sort(),prev.result.placements.map(b=>b.id).sort());
+    assert.deepEqual(actual.result.unplaced,prev.result.unplaced);
+    assert.equal(actual.diagnostics.next.goals.recommended.meanHeight,null);
+    assert.equal(actual.evaluation.permitted,true);
+    assert.deepEqual(mechanics(actual.result,{rows:example}).violations,[]);
+    validateTrial({rows:example,config:cfg},actual.result);
+    witnessFor({rows:example,config:cfg},actual.result);
+  }
+});
+
+test('a regrouped subset can reduce the weighted plan after vetoing a less balanced global plan',()=>{
+  const rows=example.map(r=>({...r,weight:100}));
+  const opts={priority:'balance',goal:'recommended'};
+  for(const mirrored of [false,true]){
+    const cfg={...config,mirrored};
+    const prev=solveStudy(rows,cfg,{...opts,reduction:false});
+    const actual=solveStudy(rows,cfg,opts);
+    const old=prev.diagnostics.next.goals.recommended,m=actual.diagnostics.next.goals.recommended;
+    assert.ok(actual.diagnostics.next.reduction.balanceRejected>0);
+    assert.equal(actual.diagnostics.next.reduction.accepted,1);
+    assert.ok(m.pmcs<old.pmcs);
+    assert.equal(m.placed,old.placed);
+    assert.ok(m.bilateral>=old.bilateral);
+    for(const field of ['meanHeight','meanOffset','worstOffset','peak','inversions']){
+      assert.ok(Number.isFinite(m[field])&&m[field]<=old[field]+1e-6);
+    }
+    validateTrial({rows,config:cfg},actual.result);
+    witnessFor({rows,config:cfg},actual.result);
+    assert.deepEqual(mechanics(actual.result,{rows}).violations,[]);
+  }
 });

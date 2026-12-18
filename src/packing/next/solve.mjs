@@ -1,3 +1,4 @@
+import {evacuations,regroup,keepsBalance} from './pallet-reduction.mjs';
 import {repeatedLayout} from './repeated-patterns.mjs';
 import {emptyDeckIssue,explainMissing} from './unplaced.mjs';
 import {automaticStudy} from '../p04/balance.mjs';
@@ -527,6 +528,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   // Whole-pattern alternative for repeated cargo. Preserve the exact set
   // already placed, and keep the previous winner until every check passes.
   const patterns={accepted:false};
+  const reduction={accepted:0,attempts:0,work:0,searches:[],balanceRejected:0};
   if(opts.patterns!==false&&opts.quality!==false&&opts.stack&&!locked.size&&!opts.shipments&&
      options.work==null&&!options.incumbent&&!options.verifiedAnchor&&best.metrics.pmcs>1){
     const placedIds=new Set(best.result.placements.map(b=>b.id));
@@ -545,8 +547,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
       const old=best.metrics;
       const candidate=inspect('foundation-patterns',result,m=>{
         patterns.proposed=m.pmcs;
-        if(known>0&&['worstOffset','meanOffset','meanHeight'].some(key=>
-            !Number.isFinite(old[key])||!Number.isFinite(m[key])||m[key]>old[key]+EPS)){
+        if(known>0&&!keepsBalance(m,old)){
           patterns.balanceRejected=true;
           return false;
         }
@@ -560,6 +561,36 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
         best.metrics.redistribution=redistributionQuality(best.result,potentialFor(fresh));
       }
     }
+    // Every reduction is reversible until the entire candidate passes the
+    // independent gateway, full support, identity and balance checks.
+    if(opts.reduction!==false&&patterns.mass!=='PARTIAL'&&best.metrics.pmcs>1){
+      function attempt(raw,kind){
+        if(raw.placements.length!==placedIds.size||raw.placements.some(b=>!placedIds.has(b.id))||
+            new Set(raw.placements.map(b=>b.id)).size!==placedIds.size)return false;
+        let result=rebuild(raw);
+        if(known)for(const translate of [centerLayout,balanceStacks]){
+          const placements=translate(result,basis);
+          if(placements)result=rebuild({...raw,placements});
+        }
+        const old=best.metrics;
+        const candidate=inspect('foundation-reduce-'+kind+'-'+raw.allocated,result,m=>{
+          if(known&&!keepsBalance(m,old)){
+            reduction.balanceRejected++;
+            return false;
+          }
+          return m.placed===old.placed&&m.pmcs<old.pmcs&&m.bilateral>=old.bilateral&&
+            protects(m,old)&&protects(m,reference?.metrics);
+        });
+        if(!candidate)return false;
+        best=candidate;
+        reduction.accepted++;
+        best.metrics.redistribution=redistributionQuality(best.result,potentialFor(fresh));
+        return true;
+      }
+      for(const raw of evacuations(best,kernel,reduction))if(attempt(raw,'evacuate'))break;
+      if(best.metrics.pmcs>1)
+        for(const raw of regroup(best,candidates,basis,reduction))if(attempt(raw,'group'))break;
+    }
   }
   const max=best.metrics.placed;
   const eligible=pool.filter(p=>p.metrics.placed===max);
@@ -570,7 +601,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   const summaries=Object.fromEntries(Object.entries(goals).map(([k,c])=>[k,c?compact(c):null]));
   const termination=originalWorkLimited||globalFloor.limited||layerCandidates.some(c=>c.limited)||foundationCandidates.some(c=>c.limited)||redistributionCandidates.some(c=>c.limited)?'WORK_LIMIT':stale>=opts.stale?'STAGNATION':
     !opts.lns?'STARTS_COMPLETE':!best.result.placements.length?'NO_PLACEMENTS':'ITERATION_LIMIT';
-  const diagnostic={patterns,reserve,startWork,repairWork,winner:best.id,counters,termination,foundationCandidates,layerCandidates,redistributionCandidates,redistributionBaseline,globalFloor,seed:opts.seed,trace,destroy:adapt.destroy,repair:adapt.repair,
+  const diagnostic={patterns,reduction,reserve,startWork,repairWork,winner:best.id,counters,termination,foundationCandidates,layerCandidates,redistributionCandidates,redistributionBaseline,globalFloor,seed:opts.seed,trace,destroy:adapt.destroy,repair:adapt.repair,
     distinct:new Set(Object.values(goals).filter(Boolean)).size,valid:pool.length,goals:summaries,
     reference:reference?compact(reference):null};
   // Optional display geometry stays outside the result and its snapshots.
