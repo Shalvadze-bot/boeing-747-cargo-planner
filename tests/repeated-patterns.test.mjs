@@ -165,3 +165,20 @@ test('global optimization improves a weighted mirrored plan without degrading th
   validateTrial({rows,config:cfg},next.result);
   witnessFor({rows,config:cfg},next.result);
 });
+
+test('void filling improves total deck height on an unchanged manifest with no fabricated mass',()=>{
+  const rows=example.map((r,i)=>i===example.length-1?{...r,quantity:2}:r);
+  const opts={priority:'balance',goal:'recommended'};
+  const prev=solveStudy(rows,config,{...opts,voids:false});
+  const next=solveStudy(rows,config,opts);
+  const before=prev.diagnostics.next.goals.recommended,after=next.diagnostics.next.goals.recommended;
+  assert.equal(next.diagnostics.next.voids.accepted,true);
+  assert.ok(next.diagnostics.next.voids.heightSaved>0);
+  assert.equal(after.placed,41);
+  assert.equal(after.meanHeight,null);
+  assert.equal(after.pmcs,before.pmcs);
+  assert.ok(after.height<=before.height&&after.bilateral>=before.bilateral);
+  assert.deepEqual(next.result.unplaced,prev.result.unplaced);
+  validateTrial({rows,config},next.result);
+  witnessFor({rows,config},next.result);
+});

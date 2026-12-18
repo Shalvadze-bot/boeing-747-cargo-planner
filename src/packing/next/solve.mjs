@@ -1,3 +1,4 @@
+import {betterFill,heightSum} from './voids.mjs';
 import {globalLayouts} from './global-pallets.mjs';
 import {evacuations,regroup,keepsBalance} from './pallet-reduction.mjs';
 import {repeatedLayout} from './repeated-patterns.mjs';
@@ -529,6 +530,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   // Whole-pattern alternative for repeated cargo. Preserve the exact set
   // already placed, and keep the previous winner until every check passes.
   const globalPallets={accepted:false};
+  const voids={accepted:false};
   const patterns={accepted:false};
   const reduction={accepted:0,attempts:0,work:0,searches:[],balanceRejected:0};
   if(opts.patterns!==false&&opts.quality!==false&&opts.stack&&!locked.size&&!opts.shipments&&
@@ -575,17 +577,18 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
           if(placements)result=rebuild({...raw,placements});
         }
         const old=best.metrics;
+        const fill=kind==='voids';
         const candidate=inspect('foundation-reduce-'+kind+'-'+raw.allocated,result,m=>{
           if(known&&!keepsBalance(m,old)){
             reduction.balanceRejected++;
             return false;
           }
-          return m.placed===old.placed&&m.pmcs<old.pmcs&&m.bilateral>=old.bilateral&&
+          return m.placed===old.placed&&(fill?m.top<=old.top+EPS&&betterFill(result,best.result):m.pmcs<old.pmcs)&&m.bilateral>=old.bilateral&&
             protects(m,old)&&protects(m,reference?.metrics);
         });
         if(!candidate)return false;
         best=candidate;
-        if(kind!=='global')reduction.accepted++;
+        if(!fill&&kind!=='global')reduction.accepted++;
         best.metrics.redistribution=redistributionQuality(best.result,potentialFor(fresh));
         return true;
       }
@@ -600,6 +603,16 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
           globalPallets.saved=prior.pmcs-best.metrics.pmcs;
           break;
         }
+        if(opts.voids!==false&&best.metrics.pmcs>1){
+          const before=best.result;
+          for(const raw of globalLayouts(candidates,best,basis,voids,true)){
+            if(!attempt(raw,'voids'))continue;
+            voids.accepted=true;
+            voids.saved=before.pallets.length-best.metrics.pmcs;
+            voids.heightSaved=heightSum(before)-heightSum(best.result);
+            break;
+          }
+        }
       }
     }
   }
@@ -612,7 +625,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   const summaries=Object.fromEntries(Object.entries(goals).map(([k,c])=>[k,c?compact(c):null]));
   const termination=originalWorkLimited||globalFloor.limited||layerCandidates.some(c=>c.limited)||foundationCandidates.some(c=>c.limited)||redistributionCandidates.some(c=>c.limited)?'WORK_LIMIT':stale>=opts.stale?'STAGNATION':
     !opts.lns?'STARTS_COMPLETE':!best.result.placements.length?'NO_PLACEMENTS':'ITERATION_LIMIT';
-  const diagnostic={patterns,reduction,globalPallets,reserve,startWork,repairWork,winner:best.id,counters,termination,foundationCandidates,layerCandidates,redistributionCandidates,redistributionBaseline,globalFloor,seed:opts.seed,trace,destroy:adapt.destroy,repair:adapt.repair,
+  const diagnostic={patterns,reduction,globalPallets,voids,reserve,startWork,repairWork,winner:best.id,counters,termination,foundationCandidates,layerCandidates,redistributionCandidates,redistributionBaseline,globalFloor,seed:opts.seed,trace,destroy:adapt.destroy,repair:adapt.repair,
     distinct:new Set(Object.values(goals).filter(Boolean)).size,valid:pool.length,goals:summaries,
     reference:reference?compact(reference):null};
   // Optional display geometry stays outside the result and its snapshots.

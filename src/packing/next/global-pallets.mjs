@@ -1,3 +1,4 @@
+import {heightSum} from './voids.mjs';
 import {families,enumerate,coordinates,materialize,relax} from './repeated-patterns.mjs';
 import {PMC,contourHeight} from '../../pmc-engine.mjs';
 import {balanceStacks,centerLayout,measureLayout} from '../p04/stability.mjs';
@@ -7,12 +8,12 @@ import {EPS} from './spatial.mjs';
 // Search coefficients diversify candidates only. Admission checks are mandatory.
 const HEIGHT_FACTOR=1.01, MAX_PROBES=100000;
 const prices=[[.20,.5],[.25,.5],[.25,.25],[.15,.25],[.2,.75]];
-export function* globalLayouts(pieces,{result,metrics:m},basis,stats){
+export function* globalLayouts(pieces,{result,metrics:m},basis,stats,voids=false){
   const groups=families(pieces);
   if(groups.length>24)return;
   const counts=groups.map(g=>g.length);
-  const top=Math.min(PMC.maxHeight,m.top*HEIGHT_FACTOR);
-  const patterns=enumerate(groups,{...m,top},basis,stats,true,true);
+  const top=Math.min(PMC.maxHeight,m.top*(voids?1:HEIGHT_FACTOR));
+  const patterns=enumerate(groups,{...m,top},basis,stats,true,true,voids);
   const weighted=m.meanHeight!=null;
   const available=[];
   for(const p of patterns){
@@ -46,27 +47,41 @@ export function* globalLayouts(pieces,{result,metrics:m},basis,stats){
       {ids:[id],artificial:true});
   }
   const scale=weighted?m.decks.reduce((s,d)=>s+d.estimate.total,0)/m.pmcs*PMC.maxHeight:1;
+  const totalHeight=heightSum(result);
   const plans=[];
-  for(const [bonus,z] of weighted?prices:[[0,0]]){
+  // Try the pure pallet objective first, then charge for unused space
+  // under each deck's top. Loaded volume stays constant across plans.
+  const trials=weighted?prices:voids?[[0,0],[0,.5],[0,.3]]:[[0,0]];
+  for(const [bonus,z] of trials){
     const st={pivots:0,probes:0};
     stats.runs.push(st);
-    const cost=weighted?available.map(p=>1-(p.both?bonus:0)+p.offset/PMC.length+z*p.z/scale):null;
+    const cost=weighted?available.map(p=>1-(p.both?bonus:0)+p.offset/PMC.length+z*p.z/scale):
+      z?available.map(p=>1+z*(p.top??0)/PMC.maxHeight):null;
     const dual=relax(counts,available,st,cost);
     if(!dual)continue;
-    const plan=repair(available,counts,dual,m,m.pmcs-1,st,!weighted);
+    // A plan with the same deck count must improve the total height.
+    // Convert the relaxed objective back into a lower bound on count
+    // at that height budget. A pure count pass also tries smaller plans.
+    if(!weighted&&z){
+      const units=dual.rhs.reduce((a,b)=>a+b,0);
+      const low=dual.rhs.reduce((sum,x,i)=>sum+x*cost[dual.basis[i]],0);
+      dual.adjust=low-units-z*totalHeight/PMC.maxHeight;
+    }
+    const plan=repair(available,counts,dual,m,voids?m.pmcs:m.pmcs-1,st,!weighted);
     if(plan)plans.push(plan);
   }
   const worst=plan=>Math.max(...plan.map(p=>p.offset));
-  plans.sort((a,b)=>a.length-b.length||worst(a)-worst(b));
+  const height=plan=>plan.reduce((sum,p)=>sum+p.top,0);
+  plans.sort((a,b)=>a.length-b.length||(voids?height(a)-height(b):0)||worst(a)-worst(b));
   for(const plan of plans)yield materialize(groups,plan,result);
 }
 
 // In a count-only search reduced costs bound the remaining number of decks.
 // With mass data, first keep the integral portion of the priced solution,
 // then cover the residual exactly while tracking offset and vertical moments.
-function repair(patterns,counts,{basis,gain,rhs,tol},m,limit,stats,countOnly){
+function repair(patterns,counts,{basis,gain,rhs,tol,adjust=0},m,limit,stats,countOnly){
   const left=counts.slice(),fixed=[];
-  const bound=rhs.reduce((a,b)=>a+b,0);
+  const bound=rhs.reduce((a,b)=>a+b,0)+adjust;
   if(countOnly&&bound>limit+tol)return null;
   if(!countOnly)for(let i=0;i<basis.length;i++){
     if(!Number.isFinite(rhs[i])||rhs[i]< -tol||rhs[i]>limit+tol)return null;

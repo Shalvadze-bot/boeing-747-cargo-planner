@@ -1,3 +1,4 @@
+import {fillStrips} from './voids.mjs';
 // An optional, bounded alternative to the incumbent. No manifest names, ids
 // or particular package dimensions participate in the search.
 import {PMC,contourHeight} from '../../pmc-engine.mjs';
@@ -23,7 +24,7 @@ export function families(pieces){
 
 // Build single-base towers. A pair of boxes can share the top
 // surface. Both must be supported by the same base, with no bridging.
-export function enumerate(groups,limits,basis,stats,reduce,mixed=false){
+export function enumerate(groups,limits,basis,stats,reduce,mixed=false,voids=false){
   const faces=[];
   for(const [id,[piece]] of groups.entries())for(const face of piece.faces){
     const {w,l,h}=face;
@@ -97,6 +98,7 @@ export function enumerate(groups,limits,basis,stats,reduce,mixed=false){
     if(room < -EPS||maxGross!=null&&kg+(tare??0)>maxGross+EPS)return;
     const key=ids.sort((i,j)=>i-j).join(',');
     const previous=patterns.get(key);
+    if(!previous&&voids&&patterns.size>=MAX_PATTERNS){stats.truncated=true;return;}
     if(!previous||top<previous.top)
       patterns.set(key,{a,b,dx,dy,c,cx,cy,ids,top,room});
   }
@@ -127,6 +129,11 @@ export function enumerate(groups,limits,basis,stats,reduce,mixed=false){
         if(patterns.size>MAX_PATTERNS){stats.limited=true;return [];}
       }
     }
+  }
+  if(voids){
+    const n=patterns.size;
+    fillStrips(towers,spans,record,stats);
+    stats.extra=patterns.size-n;
   }
   return [...patterns.values()];
 }
