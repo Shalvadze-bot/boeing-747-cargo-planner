@@ -145,3 +145,23 @@ test('a regrouped subset can reduce the weighted plan after vetoing a less balan
     assert.deepEqual(mechanics(actual.result,{rows}).violations,[]);
   }
 });
+
+test('global optimization improves a weighted mirrored plan without degrading the V120 balance metrics',()=>{
+  const rows=example.map(r=>({...r,weight:100}));
+  const cfg={...config,mirrored:true};
+  const opts={priority:'balance',goal:'recommended'};
+  const prev=solveStudy(rows,cfg,{...opts,globalPallets:false});
+  const next=solveStudy(rows,cfg,opts);
+  const before=prev.diagnostics.next.goals.recommended,after=next.diagnostics.next.goals.recommended;
+  assert.equal(before.pmcs,15);
+  assert.equal(after.pmcs,14);
+  assert.equal(next.diagnostics.next.globalPallets.saved,1);
+  assert.ok(after.bilateral>=before.bilateral);
+  for(const k of ['meanHeight','meanOffset','worstOffset','inversions','peak'])
+    assert.ok(Number.isFinite(after[k])&&after[k]<=before[k]+1e-6);
+  assert.equal(after.placed,40);
+  assert.deepEqual(next.result.unplaced,prev.result.unplaced);
+  assert.deepEqual(mechanics(next.result,{rows}).violations,[]);
+  validateTrial({rows,config:cfg},next.result);
+  witnessFor({rows,config:cfg},next.result);
+});

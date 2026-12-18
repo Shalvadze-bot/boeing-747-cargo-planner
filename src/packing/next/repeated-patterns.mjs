@@ -11,7 +11,7 @@ const MAX_PIVOTS=96, MAX_PROBES=100000;
 
 // A group can span source rows, but only when every geometry, load and
 // permission is interchangeable. Keep the actual instances for the final pass.
-function families(pieces){
+export function families(pieces){
   const groups=new Map();
   for(const p of pieces){
     const key=JSON.stringify([p.faces,p.kg,p.canSupport,p.item.stackable,p.item.maxStackLoadKg]);
@@ -21,9 +21,9 @@ function families(pieces){
   return [...groups.values()];
 }
 
-// Build single-base towers. A pair of identical boxes can share the top
+// Build single-base towers. A pair of boxes can share the top
 // surface. Both must be supported by the same base, with no bridging.
-function enumerate(groups,limits,basis,stats,reduce){
+export function enumerate(groups,limits,basis,stats,reduce,mixed=false){
   const faces=[];
   for(const [id,[piece]] of groups.entries())for(const face of piece.faces){
     const {w,l,h}=face;
@@ -49,6 +49,18 @@ function enumerate(groups,limits,basis,stats,reduce){
       if(!roof||face.w>roof.right-PMC.margin+EPS)continue;
       const slot={id,face,z,top,y:0,room:roof.right-PMC.margin-face.w,parent:boxes.length-1};
       extend([...boxes,slot]);
+      if(mixed&&boxes.length===1&&towers.length<MAX_TOWERS){
+        for(const other of faces){
+          if(towers.length>=MAX_TOWERS)break;
+          if(other.id===id||other.face.w>parent.face.w+EPS||other.face.l+face.l>parent.face.l+EPS)continue;
+          if(other.id===parent.id&&groups[other.id].length<2)continue;
+          const high=z+other.face.h;
+          if(high>limits.top+EPS)continue;
+          const span=roofRange(high);
+          if(!span||other.face.w>span.right-PMC.margin+EPS)continue;
+          towers.push([...boxes,slot,{...other,z,y:face.l,top:high,room:span.right-PMC.margin-other.face.w,parent:0}]);
+        }
+      }
       if(remaining>=2&&2*face.l<=parent.face.l+EPS&&towers.length<MAX_TOWERS)
         towers.push([...boxes,slot,{...slot,y:face.l}]);
     }
@@ -123,39 +135,9 @@ function enumerate(groups,limits,basis,stats,reduce){
 // pattern by the number of singletons saved. Basis columns stay nonnegative
 // through the ratio test. Fractional solutions NEVER become physical cargo.
 function choose(counts,patterns,cap,stats,minBoth=null){
-  const m=counts.length,n=patterns.length;
-  const basis=counts.map((_,i)=>patterns.findIndex(p=>p.ids.length===1&&p.ids[0]===i));
-  if(basis.includes(-1))return null;
-  const matrix=counts.map(()=>new Float64Array(n));
-  const gain=new Float64Array(n),rhs=counts.slice();
-  patterns.forEach(({ids},j)=>{
-    gain[j]=ids.length-1;
-    for(const i of ids)matrix[i][j]++;
-  });
-  const tol=1e-8;
-  for(;stats.pivots<MAX_PIVOTS;stats.pivots++){
-    let enter=-1,value=tol;
-    for(let i=0;i<n;i++)if(gain[i]>value){enter=i;value=gain[i];}
-    if(enter<0)break;
-    let leave=-1,ratio=Infinity;
-    for(let i=0;i<m;i++){
-      const x=matrix[i][enter];
-      if(x>tol&&rhs[i]/x<ratio){leave=i;ratio=rhs[i]/x;}
-    }
-    if(leave<0||ratio< -tol)return null;
-    const pivot=matrix[leave],scale=pivot[enter];
-    basis[leave]=enter;
-    rhs[leave]=ratio;
-    for(let i=0;i<n;i++)pivot[i]/=scale;
-    for(let h=0;h<=m;h++){
-      if(h===leave)continue;
-      const row=h===m?gain:matrix[h],factor=row[enter];
-      if(Math.abs(factor)<tol)continue;
-      if(h<m)rhs[h]-=rhs[leave]*factor;
-      for(let i=0;i<n;i++)row[i]-=pivot[i]*factor;
-    }
-  }
-  if(stats.pivots===MAX_PIVOTS){stats.limited=true;return null;}
+  const dual=relax(counts,patterns,stats);
+  if(!dual)return null;
+  const {basis,gain,rhs,tol}=dual,m=counts.length;
   const left=counts.slice(),chosen=[];
   for(let i=0;i<m;i++){
     if(!Number.isFinite(rhs[i])||rhs[i]< -tol||rhs[i]>cap+tol)return null;
@@ -198,6 +180,43 @@ function choose(counts,patterns,cap,stats,minBoth=null){
   return null;
 }
 
+export function relax(counts,patterns,stats,cost=null){
+  const m=counts.length,n=patterns.length;
+  const basis=counts.map((_,i)=>patterns.findIndex(p=>p.ids.length===1&&p.ids[0]===i));
+  if(basis.includes(-1))return null;
+  const matrix=counts.map(()=>new Float64Array(n));
+  const gain=new Float64Array(n),rhs=counts.slice();
+  patterns.forEach(({ids},j)=>{
+    gain[j]=cost?ids.reduce((sum,id)=>sum+cost[basis[id]],0)-cost[j]:ids.length-1;
+    for(const i of ids)matrix[i][j]++;
+  });
+  const tol=1e-8;
+  for(;stats.pivots<MAX_PIVOTS;stats.pivots++){
+    let enter=-1,value=tol;
+    for(let i=0;i<n;i++)if(gain[i]>value){enter=i;value=gain[i];}
+    if(enter<0)break;
+    let leave=-1,ratio=Infinity;
+    for(let i=0;i<m;i++){
+      const x=matrix[i][enter];
+      if(x>tol&&rhs[i]/x<ratio){leave=i;ratio=rhs[i]/x;}
+    }
+    if(leave<0||ratio< -tol)return null;
+    const pivot=matrix[leave],scale=pivot[enter];
+    basis[leave]=enter;
+    rhs[leave]=ratio;
+    for(let i=0;i<n;i++)pivot[i]/=scale;
+    for(let h=0;h<=m;h++){
+      if(h===leave)continue;
+      const row=h===m?gain:matrix[h],factor=row[enter];
+      if(Math.abs(factor)<tol)continue;
+      if(h<m)rhs[h]-=rhs[leave]*factor;
+      for(let i=0;i<n;i++)row[i]-=pivot[i]*factor;
+    }
+  }
+  if(stats.pivots===MAX_PIVOTS){stats.limited=true;return null;}
+  return {basis,gain,rhs,tol};
+}
+
 export function repeatedLayout(pieces,incumbent,basis,stats,reduce=false){
   const groups=families(pieces);
   Object.assign(stats,{groups:groups.length,towers:0,patterns:0,pivots:0,probes:0,limited:false});
@@ -211,22 +230,26 @@ export function repeatedLayout(pieces,incumbent,basis,stats,reduce=false){
   const plan=choose(groups.map(g=>g.length),patterns,incumbent.metrics.pmcs-1,stats,
     reduce?incumbent.metrics.bilateral:null);
   if(!plan)return null;
+  return materialize(groups,plan,incumbent.result);
+}
+
+export function materialize(groups,plan,result){
   const placements=[],used=groups.map(()=>0);
   for(const [index,pattern] of plan.entries()){
     const ids=[];
     for(const {id,point,parent} of coordinates(pattern,index)){
       const piece=groups[id][used[id]++];
-      const x=incumbent.result.config.mirrored?PMC.width-point.x-point.w:point.x;
+      const x=result.config.mirrored?PMC.width-point.x-point.w:point.x;
       const supportIds=parent<0?[]:[ids[parent]];
       const box={...point,x};
       placements.push(placed({point:box,supportIds},{index},piece));
       ids.push(piece.item.instanceId);
     }
   }
-  return {placements,allocated:plan.length,unplaced:incumbent.result.unplaced};
+  return {placements,allocated:plan.length,unplaced:result.unplaced};
 }
 
-function coordinates({a,b,dx,dy,c,cx,cy,room},index){
+export function coordinates({a,b,dx,dy,c,cx,cy,room},index){
   const slots=[];
   const w=Math.max(a[0].face.w,dx+(b?.[0].face.w??0),cx+(c?.[0].face.w??0));
   const l=Math.max(a[0].face.l,dy+(b?.[0].face.l??0),cy+(c?.[0].face.l??0));
