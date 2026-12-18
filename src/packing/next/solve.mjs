@@ -1,3 +1,4 @@
+import {emptyDeckIssue,explainMissing} from './unplaced.mjs';
 import {automaticStudy} from '../p04/balance.mjs';
 import {preparePacking,assemblePacking} from '../../pmc-engine.mjs';
 import {normalizePmcInput} from '../../pmc-search-strategies.mjs';
@@ -151,17 +152,33 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   // number of ordinary starts. Repeated-width packing is tested separately.
   const starts=['best-fit','low-top','mass','cavity','count','cluster'];
   if(opts.shipments)starts.unshift(...opts.shipments.policies);
+  const issues=new Map();
+  if(!opts.shipments)for(const p of fresh){
+    const issue=emptyDeckIssue(p);
+    if(issue)issues.set(p.item.instanceId,issue);
+  }
+  // Share counters and the hard ceiling. On large automatic searches leave
+  // 30% for repair. Small jobs and explicit benchmark limits keep their policy.
+  const reserve=opts.lns&&opts.iterations&&opts.stale&&options.work==null&&
+    !opts.shipments&&!locked.size&&fresh.length>=60&&best?.result.placements.length
+    ?Math.floor(budget.limit*0.30):0;
+  const initial=reserve?{
+    counters, get exhausted(){return counters.work>=budget.limit-reserve;},
+    spend(kind){return !this.exhausted&&budget.spend(kind);}
+  }:budget;
   for(const policy of starts) {
-    if(budget.exhausted)break;
-    submit(policy,buildLayout({...kernel,fixed:pinned,policy,pieces:fresh}));
+    if(initial.exhausted)break;
+    submit(policy,buildLayout({...kernel,budget:initial,fixed:pinned,policy,pieces:fresh}));
   }
   if(opts.paired&&!locked.size)for(const mode of ['tall','balance'])
-    submit('paired-'+mode,pairedLayout({...kernel,pieces},mode));
+    submit('paired-'+mode,pairedLayout({...kernel,budget:initial,pieces},mode));
+  const startWork=counters.work;
   let stale=0;
   if(opts.lns)for(let i=0;i<opts.iterations&&best?.result.placements.length&&!budget.exhausted&&stale<opts.stale;i++) {
     const before=best;
     const plan=before.result;
-    const missing=plan.unplaced.map(b=>byIdMap.get(b.id));
+    const excluded=plan.unplaced.filter(b=>issues.has(b.id));
+    const missing=plan.unplaced.filter(b=>!issues.has(b.id)).map(b=>byIdMap.get(b.id));
     const op=adapt.next(i);
     const {removed,cap}=removeGroup({plan,missing,byIdMap,locked,name:op.d,random:adapt.random,probe:()=>budget.spend('probes')});
     counters.iterations++;
@@ -169,6 +186,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
       const fixed=plan.placements.filter(b=>!removed.has(b.id));
       const repair=[...missing,...[...removed].map(id=>byIdMap.get(id))];
       const raw=buildLayout({...kernel,fixed,pieces:repair,policy:op.r,cap});
+      if(raw)raw.unplaced.push(...excluded);
       if(raw&&!raw.unplaced.some(b=>frozen.has(b.id)))submit('repair-'+i,raw);
     }
     const gain=best===before?0:best.metrics.placed>before.metrics.placed?10:
@@ -177,6 +195,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
     trace.push({destroy:op.d,repair:op.r,removed:removed.size,gain});
     if(gain){stale=0;counters.improvements++;}else stale++;
   }
+  const repairWork=counters.work-startWork;
   // Run extra floor-only candidates after the original starts and repairs.
   // They use the same remaining budget and never alter anchor/permission rules.
   if(opts.quality!==false&&opts.stack&&pieces.some(p=>p.canSupport)&&!opts.shipments)
@@ -512,7 +531,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   const summaries=Object.fromEntries(Object.entries(goals).map(([k,c])=>[k,c?compact(c):null]));
   const termination=originalWorkLimited||globalFloor.limited||layerCandidates.some(c=>c.limited)||foundationCandidates.some(c=>c.limited)||redistributionCandidates.some(c=>c.limited)?'WORK_LIMIT':stale>=opts.stale?'STAGNATION':
     !opts.lns?'STARTS_COMPLETE':!best.result.placements.length?'NO_PLACEMENTS':'ITERATION_LIMIT';
-  const diagnostic={winner:best.id,counters,termination,foundationCandidates,layerCandidates,redistributionCandidates,redistributionBaseline,globalFloor,seed:opts.seed,trace,destroy:adapt.destroy,repair:adapt.repair,
+  const diagnostic={reserve,startWork,repairWork,winner:best.id,counters,termination,foundationCandidates,layerCandidates,redistributionCandidates,redistributionBaseline,globalFloor,seed:opts.seed,trace,destroy:adapt.destroy,repair:adapt.repair,
     distinct:new Set(Object.values(goals).filter(Boolean)).size,valid:pool.length,goals:summaries,
     reference:reference?compact(reference):null};
   // Optional display geometry stays outside the result and its snapshots.
@@ -526,6 +545,9 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   const selected=Object.hasOwn(goals,goal)&&goals[goal];
   if(!selected)return {error:goal==='balance'?'Denge için her parçanın ağırlığı gerekli.':'Yerleşim hedefi kullanılamıyor.'};
   const result={...selected.result,engineVersion:'pmc-p15-r1',warnings:[...selected.result.warnings]};
+  if(!opts.shipments)result.unplaced=result.unplaced.map(b=>({
+    ...b,reason:explainMissing(byIdMap.get(b.id),issues.get(b.id),basis,config,result,termination==='WORK_LIMIT',locked.size)
+  }));
   result.warnings[2]='Denge tahmini, kutu merkezlerine ve girilen ağırlıklara dayanır. Eksik veriler bilinmiyor olarak kalır.';
   result.warnings[3]='Tam yüzey desteği ve girilen istif sınırları denetlendi. Ambalaj dayanımı ve sabitleme doğrulanmadı.';
   const evaluation=gate(result);
