@@ -4,7 +4,7 @@ import {repeatedLayout} from './repeated-patterns.mjs';
 import {EPS} from './spatial.mjs';
 
 const volume=p=>p.items.reduce((sum,b)=>sum+b.w*b.l*b.h,0);
-const move=(b,index)=>index===b.palletIndex?b:{...b,palletIndex:index,touchedPallets:[index],
+export const move=(b,index)=>index===b.palletIndex?b:{...b,palletIndex:index,touchedPallets:[index],
   y:b.y+(index-b.palletIndex)*PMC.length};
 
 // Dismantle the least occupied decks first. A failed insertion can never

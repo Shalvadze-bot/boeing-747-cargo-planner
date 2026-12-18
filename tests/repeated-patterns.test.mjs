@@ -100,7 +100,9 @@ test('a smaller pattern plan loses to the balanced plan when mass metrics regres
 test('automatic reduction drops two PMCs or preserves the V119 incumbent when the shape guard binds',()=>{
   for(const mirrored of [false,true]){
     const cfg={...config,mirrored};
-    const opts={priority:'balance',goal:'recommended'};
+    // Isolate the count pass. The later LNS can redistribute the same
+    // cargo across the same decks without changing the slenderness cap.
+    const opts={rebuildLns:false,priority:'balance',goal:'recommended'};
     const prev=solveStudy(example,cfg,{...opts,reduction:false});
     const actual=solveStudy(example,cfg,opts);
     assert.equal(prev.diagnostics.next.reduction.attempts,0);
@@ -181,4 +183,25 @@ test('void filling improves total deck height on an unchanged manifest with no f
   assert.deepEqual(next.result.unplaced,prev.result.unplaced);
   validateTrial({rows,config},next.result);
   witnessFor({rows,config},next.result);
+});
+
+test('mirrored LNS reduces peak-height decks under the original shape ceiling',()=>{
+  const cfg={...config,mirrored:true};
+  const opts={priority:'balance',goal:'recommended'};
+  const prev=solveStudy(example,cfg,{...opts,rebuildLns:false});
+  const next=solveStudy(example,cfg,opts);
+  const a=prev.diagnostics.next.goals.recommended,b=next.diagnostics.next.goals.recommended;
+  assert.ok(next.diagnostics.next.rebuildLns.accepted>0);
+  assert.equal(b.placed,40);
+  assert.equal(b.pmcs,a.pmcs);
+  assert.ok(b.peak<=a.peak&&b.height<=a.height&&b.bilateral>=a.bilateral);
+  const tops=d=>d.result.pallets.map(p=>Math.max(...p.items.map(x=>x.z+x.h)));
+  const count=d=>tops(d).filter(h=>h>=a.height).length;
+  assert.ok(count(next)<count(prev));
+  assert.ok(tops(next).reduce((x,y)=>x+y)<=tops(prev).reduce((x,y)=>x+y));
+  assert.deepEqual(next.result.unplaced,prev.result.unplaced);
+  assert.equal(b.meanHeight,null);
+  assert.deepEqual(mechanics(next.result,{rows:example}).violations,[]);
+  validateTrial({rows:example,config:cfg},next.result);
+  witnessFor({rows:example,config:cfg},next.result);
 });

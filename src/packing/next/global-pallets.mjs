@@ -8,7 +8,7 @@ import {EPS} from './spatial.mjs';
 // Search coefficients diversify candidates only. Admission checks are mandatory.
 const HEIGHT_FACTOR=1.01, MAX_PROBES=100000;
 const prices=[[.20,.5],[.25,.5],[.25,.25],[.15,.25],[.2,.75]];
-export function* globalLayouts(pieces,{result,metrics:m},basis,stats,voids=false){
+export function* globalLayouts(pieces,{result,metrics:m},basis,stats,voids=false,cache){
   const groups=families(pieces);
   if(groups.length>24)return;
   const counts=groups.map(g=>g.length);
@@ -26,6 +26,8 @@ export function* globalLayouts(pieces,{result,metrics:m},basis,stats,voids=false
       if(!q||!Number.isFinite(q.meanHeight)||q.worstOffset>m.worstOffset+EPS||q.inversions>m.inversions)continue;
       p.both=q.bilateral===1;
       p.offset=q.meanOffset;
+      p.mass=q.decks[0].estimate.total;
+      p.centerZ=q.meanHeight;
       p.z=(q.meanHeight-m.meanHeight)*q.decks[0].estimate.total;
       p.inv=q.inversions;
     }else{
@@ -36,6 +38,7 @@ export function* globalLayouts(pieces,{result,metrics:m},basis,stats,voids=false
   }
   if(!available.length)return;
   stats.patterns=available.length;
+  if(cache)Object.assign(cache,{groups,patterns:available.slice()});
   stats.runs=[];
   // An auxiliary demand row reserves at least the existing number of
   // two-sided pallets. A column may consume one unit only if it fits both.
