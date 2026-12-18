@@ -1,3 +1,4 @@
+import benchmarkHistory from './benchmark-history.json' with {type:'json'};
 import {rememberName,lifetime,claims,seal,openRemember} from './remember.mjs';
 const cookieName='__Host-cargo-session';
 const challengeName='__Host-cargo-otp';
@@ -158,10 +159,11 @@ export async function authRoute(request,env){
    return await signedIn(request,env,result,member,remember);
   }catch{return fail()}
  }
- if(path==='/api/auth/admin'){
+ if(path==='/api/auth/admin'||path==='/api/auth/benchmarks'){
   const member=await identity(env,token);
   if(!member||!matchesAccount(request,member.id))return fail();
   if(member.role!=='admin')return denied();
+  if(path==='/api/auth/benchmarks')return request.method==='GET'?respond(benchmarkHistory):denied();
   if(request.method==='GET'){
    const users=await identity(env,token,'members');
    return Array.isArray(users)?respond({users}):denied();

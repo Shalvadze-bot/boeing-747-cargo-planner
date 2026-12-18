@@ -28,7 +28,7 @@ const fake=(role='subscriber',verify=true)=>async(url,opts)=>{
 };
 test('guest denied projects, members and writes even with forged Sites headers',async()=>{
  const headers={'oai-authenticated-user-id':'victim','oai-authenticated-user-email':'admin@example.com'};
- for(const path of ['/api/projects','/api/projects/11111111-1111-4111-8111-111111111111?members','/api/auth/admin']){
+ for(const path of ['/api/projects','/api/projects/11111111-1111-4111-8111-111111111111?members','/api/auth/admin','/api/auth/benchmarks']){
   const response=await call(path,{headers});assert.equal(response.status,401,path);
  }
  assert.equal((await call('/api/projects',{method:'POST',headers:{...headers,Origin:endpoint}})).status,401);
@@ -42,13 +42,20 @@ test('spoofed identity overwritten, subscriber can only access own gateway, admi
   const r=await call('/api/projects',{headers});assert.equal(r.status,200);assert.deepEqual(await r.json(),{projects:[]});
   assert.equal((await call('/api/ai/status',{headers})).status,404);
   assert.equal((await call('/api/auth/admin',{headers})).status,403);
+  assert.equal((await call('/api/auth/benchmarks',{headers})).status,403);
  }finally{globalThis.fetch=original}
 });
 test('unverified token fails closed; admin role only from verified RPC',async()=>{
  const original=globalThis.fetch; globalThis.fetch=fake('admin',false);
  try{
   assert.equal((await call('/api/projects',{headers:{Cookie:cookie}})).status,401);
+  assert.equal((await call('/api/auth/benchmarks',{headers:{Cookie:cookie}})).status,401);
   globalThis.fetch=fake('admin');
+  const history=await call('/api/auth/benchmarks',{headers:{Cookie:cookie}});
+  assert.equal(history.status,200);
+  assert.match(history.headers.get('cache-control'),/no-store/);
+  assert.ok((await history.json()).cases.full);
+  assert.equal((await call('/api/auth/benchmarks',{method:'POST',headers:{Cookie:cookie,Origin:endpoint}})).status,403);
   const r=await call('/api/auth/admin',{headers:{Cookie:cookie}});
   assert.equal(r.status,200);assert.equal((await r.json()).users[0].role,'admin');
  }finally{globalThis.fetch=original}

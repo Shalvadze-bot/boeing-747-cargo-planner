@@ -10,7 +10,9 @@ const api=async(path,body)=>{
  return data;
 };
 const notice=<footer className="cloud-simulation-note">SİMÜLASYON — Uçuş operasyonları için onaylı değildir. Gerçek yükleme için onaylı uçak ve operatör limitleri gerekir.</footer>;
+const Benchmarks=React.lazy(()=>import('./benchmark/Benchmarks.jsx'));
 function AdminPanel({close}){
+ const [bench,setBench]=useState(false);
  const [users,setUsers]=useState([]),[email,setEmail]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const refresh=()=>api('admin').then(r=>setUsers(r.users)).catch(e=>setError(e.message));
  useEffect(()=>{void refresh()},[]);
@@ -18,7 +20,13 @@ function AdminPanel({close}){
   setBusy(true);setError('');
   try{await api('admin',{email:address,enabled});setEmail('');await refresh()}catch(e){setError(e.message)}finally{setBusy(false)}
  }
- return <div className="overlay"><section className="dialog" role="dialog" aria-modal="true" aria-label="Kullanıcı yönetimi" style={{maxHeight:'85vh',overflow:'auto'}}><h2>Kullanıcı yönetimi</h2>
+ if(bench)return <div className="overlay"><section className="dialog bench-dialog" role="dialog" aria-modal="true" aria-label="Algoritma testleri">
+   <div className="bench-head"><button className="text-btn" type="button" onClick={()=>setBench(false)}>Kullanıcı yönetimi</button>
+   <button className="text-btn" type="button" onClick={close}>Kapat</button></div>
+   <React.Suspense fallback={<p role="status">Testler açılıyor…</p>}><Benchmarks/></React.Suspense>
+ </section></div>;
+ return <div className="overlay"><section className="dialog" role="dialog" aria-modal="true" aria-label="Kullanıcı yönetimi" style={{maxHeight:'85vh',overflow:'auto'}}><div className="bench-head"><h2>Kullanıcı yönetimi</h2>
+ <button className="bench-launch" type="button" onClick={()=>setBench(true)}>Algoritma testleri</button></div>
  <p>Abone erişimi oluşturun veya kapatın. Yük listeleri ve sahiplik değişmez.</p>
  {error&&<p role="alert">{error}</p>}
  <form onSubmit={e=>{e.preventDefault();void update(email,true)}}><label>Abone e-posta adresi<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><button className="primary" disabled={busy}>Abone erişimi ekle</button></form>

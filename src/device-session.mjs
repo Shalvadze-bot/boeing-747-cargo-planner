@@ -58,7 +58,7 @@ export async function accountFetch(url,options={}){
 }
 export async function authFetch(path,options){
  const url='/api/auth/'+path;
- if(path==='admin')return accountFetch(url,options);
+ if(path==='admin'||path==='benchmarks')return accountFetch(url,options);
  if(path==='logout'||path==='otp/verify'){
   return lock(async()=>{
    const headers=new Headers(options.headers);
