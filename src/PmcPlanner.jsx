@@ -1,3 +1,4 @@
+import StackSettings from './features/pmc/StackSettings.jsx';
 import {palletBounds,coordinateText} from './features/pmc/pallet-readings.mjs';
 import {pieceLinks,dimensionConflict} from './features/pmc/piece-links.mjs';
 import {matchesCargo} from './persistence/cargo-identity.mjs';
@@ -378,6 +379,8 @@ export default function PmcPlanner({onImportAircraft, viewOnly = false, cloudBac
               </select>
             </label>}
           </div>
+          {!specialMode&&<StackSettings {...{config,setConfig,rows,result,stale,busy,selectedPallet,selectedItemId}}/>}
+          {specialMode&&config.mechanicalLimits&&<p className="placement-warning">Standart PMC istif sınırları bu modda uygulanmaz.</p>}
         </fieldset>
         {activityPanel}
         </div>

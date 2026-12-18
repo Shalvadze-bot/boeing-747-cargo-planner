@@ -1,3 +1,4 @@
+import {stackLimits} from './stack-limits.mjs';
 import {PMC} from '../../pmc-engine.mjs';
 import {roofRange} from './mep.mjs';
 import {EPS} from './spatial.mjs';
@@ -27,9 +28,17 @@ export function explainMissing(piece,issue,basis,config,plan,limited,locked){
     if(piece.kg==null)return 'Brüt ağırlık sınırı etkin. Parça ağırlığı bilinmediği için sınır kontrol edilemiyor.';
     if(piece.kg+(tare??0)>maxGross+EPS)return 'Parça ve palet darası toplamı brüt ağırlık sınırını aşıyor.';
   }
+  const limits=stackLimits(config);
+  if(limits?.maxFloorKgM2!=null&&piece.kg==null)
+    return 'Taban yükü sınırı için parça ağırlığı gerekli.';
   const hints=[];
+  if(limits){
+    if(limits.maxLayers!=null)hints.push('Kat sınırı '+limits.maxLayers+'.');
+    if(limits.maxFloorKgM2!=null)hints.push('Taban sınırı '+limits.maxFloorKgM2+' kg/m².');
+    if(limits.maxContactKgM2!=null)hints.push('Temas sınırı '+limits.maxContactKgM2+' kg/m².');
+  }
   if(config.maxPallets!=null&&plan.pallets.length>=config.maxPallets)hints.push('Palet sınırına ulaşıldı.');
   if(locked)hints.push('Kilitli konumlar korundu.');
   if(limited)hints.push('Arama işlem sınırına ulaştı.');
-  return ['Boş palete sığabiliyor. Bu planda uygun yer bulunamadı.',...hints].join(' ');
+  return [limits?'Girilen sınırlarla uygun yer bulunamadı.':'Boş palete sığabiliyor. Bu planda uygun yer bulunamadı.',...hints].join(' ');
 }

@@ -503,3 +503,13 @@
   .pmc-input-table th.quantity {width:5%}
   .pmc-input-table th.weight {width:8%}
 }
+
+.pmc-settings .stack-settings{grid-column:1/-1;margin:12px 0 0;border-top:1px solid #304156;padding:12px 0 2px;min-width:0}
+.stack-settings summary{cursor:pointer;color:#ffca55;font-size:.9rem;font-weight:600}
+.stack-settings p,.stack-settings dl{font-size:.875rem;line-height:1.45;color:#bdccdc;margin:10px 0}
+.stack-settings p[role=alert]{color:#ffca55}
+.pmc-settings .stack-settings label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:7px 0;font-size:.875rem}
+.pmc-settings .stack-settings input,.pmc-planner .permission-panel .capacity-input{width:5.2rem;min-width:0;max-width:42%;border:1px solid #465b72;border-radius:6px;color:#edf4ff;background:#0c1520;padding:7px;font:inherit}
+.stack-settings section{border-block:1px solid #304156;padding:10px 0;margin-top:12px;font-size:.875rem}
+.stack-settings dl{display:grid;grid-template-columns:1fr auto;gap:6px}
+.stack-settings dd{margin:0;text-align:right;color:#edf4ff;font-variant-numeric:tabular-nums}

@@ -1,3 +1,4 @@
+import {limitNumber} from '../../packing/next/stack-limits.mjs';
 import React from 'react';
 import { Trash, SlidersHorizontal, X, CaretDown } from '@phosphor-icons/react';
 import { defaultCargoColor } from './use-cargo-manifest.mjs';
@@ -80,6 +81,11 @@ function PermissionPanel({rows,target,setRows,close,disabled,host}) {
     if(!node.classList.contains('floating'))node.scrollIntoView?.({block:'nearest'});
     return ()=>{observer?.disconnect();node.close?.();};
   },[host]);
+  const mixedCapacity=scope.some(r=>r.maxStackLoadKg!==scope[0].maxStackLoadKg);
+  const capacity=Object.hasOwn(changes,'maxStackLoadKg')?changes.maxStackLoadKg:
+    mixedCapacity?'':scope[0].maxStackLoadKg??'';
+  const kg=limitNumber(capacity);
+  const invalid=kg!=null&&(!Number.isFinite(kg)||kg<0);
   const toggle=(key,label,description)=>{
     const checked=value(key);
     return <label title={description}>{label}
@@ -89,10 +95,14 @@ function PermissionPanel({rows,target,setRows,close,disabled,host}) {
     </label>;
   };
   function apply(){
-    if(disabled)return;
+    if(disabled||invalid)return;
     setRows(prev=>prev.map(row=>{
       if(!bulk&&row.id!==target.id)return row;
       const next={...row,...changes};
+      if(Object.hasOwn(changes,'maxStackLoadKg')){
+        if(kg==null)delete next.maxStackLoadKg;
+        else next.maxStackLoadKg=kg;
+      }
       if(Object.hasOwn(changes,'orientationMode'))next.pieceOrientations={};
       return next;
     }));
@@ -109,11 +119,16 @@ function PermissionPanel({rows,target,setRows,close,disabled,host}) {
         <option value="mixed" disabled>Farklı yönler</option>
         <option value="saved" disabled>Özel yönler (kayıtlı)</option><OrientationOptions/>
       </select></label>
+      <label>Azami üst yük (kg)<input className="capacity-input" aria-label={prefix+' azami üst yük (kg)'}
+        type="text" inputMode="decimal" placeholder={mixedCapacity&&!Object.hasOwn(changes,'maxStackLoadKg')?'Farklı':'Boş'}
+        value={capacity} onChange={e=>update('maxStackLoadKg',e.target.value)}/></label>
+      {invalid&&<p role="alert">Sıfır veya pozitif bir ağırlık girin.</p>}
+      <p>Parça başına üst yük sınırı. Boşsa kapasite bilinmiyor. 0 kg üstüne yük konmasını engeller.</p>
       {toggle('stackable','Üstüne yük','Bu yükün üstüne başka yük konmasına izin verir. Ezilme dayanımı hesaplanmaz.')}
     </fieldset>
     {changes.orientationMode&&scope.some(r=>Object.keys(r.pieceOrientations??{}).length>0)&&
       <p role="status">Yeni yön izni, parçaların özel yön ayarlarının yerini alacak.</p>}
-    {!disabled&&<footer><button type="button" className="primary" disabled={!Object.keys(changes).length} onClick={apply}>Uygula</button></footer>}
+    {!disabled&&<footer><button type="button" className="primary" disabled={invalid||!Object.keys(changes).length} onClick={apply}>Uygula</button></footer>}
   </dialog>;
 }
 

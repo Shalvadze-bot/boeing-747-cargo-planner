@@ -675,3 +675,35 @@ test('3D contour is visible before a result, on worker download failure, and aft
  assert.ok(document.querySelector('.pmc-scene-box'));
  assert.ok(!document.querySelector('.pmc-preview-state,.pmc-errors'));
 });
+
+test('standard stacking settings, per-row capacity, recalculation and clearing',async()=>{
+ localStorage.clear();
+ const rows=[{id:'R1',name:'Kutu',quantity:3,width:170,length:250,height:50,
+   allowRotation:false,orientationMode:'upright',weight:425,stackable:true,color:'#aaccee'}];
+ localStorage.setItem('cargo-pmc-v1',JSON.stringify({version:1,rows,config:{mirrored:false}}));
+ await mountManifest('stack-settings');
+ await click(button('Ayarlar'));
+ await click(document.querySelector('.stack-settings summary'));
+ const report=()=>document.querySelector('[aria-label="İstif özeti"]');
+ assert.match(report().textContent,/300 kg/);
+ await change(field('En fazla kat'),'1.2');
+ assert.match(document.querySelector('.stack-settings [role=alert]').textContent,/tam sayı/);
+ await change(field('En fazla kat'),'2');
+ assert.equal(report(),null);
+ await click(field('Yük 1 izinleri'));
+ const capacity=field('Yük 1 azami üst yük (kg)');
+ await change(capacity,'-2');
+ assert.ok(document.querySelector('.permission-panel .primary').disabled);
+ await change(capacity,'424,5');
+ await click(document.querySelector('.permission-panel .primary'));
+ assert.equal(manifest().rows[0].maxStackLoadKg,424.5);
+ await click(button('Paletlere yerleştir'));await act(pause);
+ assert.equal(calls.at(-1).config.mechanicalLimits.maxLayers,'2');
+ assert.match(report().textContent,/Kat sayısı1/);
+ await change(field('En fazla kat'),'');
+ assert.equal(manifest().config.mechanicalLimits,undefined);
+ await click(field('Yük 1 izinleri'));
+ await change(field('Yük 1 azami üst yük (kg)'),'');
+ await click(document.querySelector('.permission-panel .primary'));
+ assert.equal(manifest().rows[0].maxStackLoadKg,undefined);
+});

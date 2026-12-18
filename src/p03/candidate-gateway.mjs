@@ -1,3 +1,5 @@
+import {stackLimits} from '../packing/next/stack-limits.mjs';
+import {mechanics} from '../packing/next/mechanics.mjs';
 import {validatePlannerResult} from './planner-validation.mjs';
 import {normalizePmcInput} from '../pmc-search-strategies.mjs';
 import {canonicalHash,resolveProfile} from './geometry/profile-registry.mjs';
@@ -30,6 +32,21 @@ export function evaluateCandidate({originalRows,result,currentConfiguration,acti
   if(!resolveProfile(result?.geometryProfile))reasons.push('PROFILE_UNVERIFIED');
   if(freshnessStatus!=='CURRENT')reasons.push('INPUTS_'+freshnessStatus);
   if(requireComplete&&report?.completeness!=='COMPLETE')reasons.push('MANIFEST_INCOMPLETE');
+  // Recheck the current inputs on replay, export and transfer as well as
+  // generation. A valid geometry alone cannot waive a declared load limit.
+  if(geometry==='PASS'&&!result?.config?.longCargo){
+    try{
+      const limits=stackLimits(currentConfiguration??result.config);
+      if(limits||originalRows.some(r=>r.maxStackLoadKg!=null)){
+        const {rows}=normalizePmcInput(originalRows,{});
+        const source=new Map(rows.map(r=>[r.id,r]));
+        if(result.placements.some(b=>!source.has(b.rowId)||
+           (source.get(b.rowId).weight??null)!==(b.weight??null)))reasons.push('STACK_MASS_MISMATCH');
+        const assessment=mechanics(result,{rows,...limits});
+        for(const code of new Set(assessment.violations.map(v=>v.code)))reasons.push('STACK_'+code);
+      }
+    }catch{reasons.push('STACK_INPUT_INVALID');}
+  }
   if(action==='transfer'){
     if(result?.config?.longCargo)reasons.push('LONG_TRANSFER_UNSUPPORTED');
     if(report?.targetReport?.status!=='PASS')reasons.push('TARGET_'+(report?.targetReport?.status??'UNKNOWN'));

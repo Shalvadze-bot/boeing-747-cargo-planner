@@ -1,3 +1,4 @@
+import {loadPath,commitPath} from './stack-limits.mjs';
 import {PMC,supportCoverage} from '../../pmc-engine.mjs';
 import {palletSearchLimit} from '../pallet-limit.mjs';
 import {rank} from '../p04/search.mjs';
@@ -72,13 +73,14 @@ function ancestry(deck,ids,kg) {
   return all;
 }
 
-function insert(deck,piece,box,ancestors,counters) {
+function insert(deck,piece,box,ancestors,counters,path) {
+  commitPath(deck,path,piece.kg);
   const next=cutSpaces(deck.spaces,box,160);
   if(next.length===160)counters.pruned++;
   deck.spaces=next;
   deck.boxes.push(box);
   deck.grid?.insert(box);
-  deck.links.set(box.id,{above:0,ancestors,canSupport:piece.canSupport,weight:piece.kg,limit:piece.item.maxStackLoadKg,
+  deck.links.set(box.id,{path,above:0,ancestors,canSupport:piece.canSupport,weight:piece.kg,limit:piece.item.maxStackLoadKg,
     layer:1+Math.max(0,...box.supportIds.map(id=>deck.links.get(id)?.layer??0))});
   if(piece.canSupport) {
     const z=round(box.z+box.h);
@@ -118,13 +120,15 @@ function evaluatePoint(deck,point,piece,opts,counters) {
       return lower!=null&&piece.kg!=null&&piece.kg>lower+EPS;
     }));
   }
+  const path=opts.stackLimits&&loadPath(deck,point,supportIds,piece.kg,opts.stackLimits);
+  if(opts.stackLimits&&!path)return null;
   counters.feasible++;
   const contact=opts.vcs?(opts.stack?faceContact:footprintContact)(point,nearby,deck.boundary).normalized:0;
   const kg=piece.kg??0;
   const mass=deck.kg+kg;
   const offset=opts.redistributionProbe&&mass>0?Math.hypot(deck.mx+kg*(point.x+point.w/2-PMC.width/2),
     deck.my+kg*(point.y+point.l/2-deck.index*PMC.length-PMC.length/2))/mass:0;
-  return {point,supportIds,ancestors,inversion,contact,offset};
+  return {point,supportIds,ancestors,inversion,contact,offset,path};
 }
 
 function pointKey(option,space,deck,policy,mirrored) {
@@ -201,7 +205,9 @@ export function buildLayout({pieces,fixed=[],cap,policy,byIdMap,config,basis,opt
     const deck=getDeck(box.palletIndex),piece=byIdMap.get(box.id);
     const ancestors=piece&&ancestry(deck,box.supportIds,piece.kg);
     if(!ancestors)return null;
-    insert(deck,piece,box,ancestors,budget.counters);
+    const path=opts.stackLimits&&loadPath(deck,box,box.supportIds,piece.kg,opts.stackLimits);
+    if(opts.stackLimits&&!path)return null;
+    insert(deck,piece,box,ancestors,budget.counters,path);
   }
   for(const [idx,piece] of ordered.entries()) {
     const lookAhead=opts.stack&&piece.canSupport&&policy==='cluster'?ordered[idx+1]?.height??0:0;
@@ -224,7 +230,7 @@ export function buildLayout({pieces,fixed=[],cap,policy,byIdMap,config,basis,opt
     if(winner) {
       const {deck,option}=winner;
       decks[deck.index]=deck;
-      insert(deck,piece,placed(option,deck,piece),option.ancestors,budget.counters);
+      insert(deck,piece,placed(option,deck,piece),option.ancestors,budget.counters,option.path);
     } else {
       const {instanceId:id,id:rowId,name}=piece.item;
       unplaced.push({id,rowId,name,quantity:1,reason:'İzin verilen yüzey, kontur, destek ve palet sınırları içinde yer bulunamadı.'});

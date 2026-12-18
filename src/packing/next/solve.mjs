@@ -1,3 +1,4 @@
+import {stackLimits} from './stack-limits.mjs';
 import {rebuildGroups,sparseRepairs,improves} from './rebuild-lns.mjs';
 import {betterFill,heightSum} from './voids.mjs';
 import {globalLayouts} from './global-pallets.mjs';
@@ -79,6 +80,9 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   const budget=workBudget(opts.work),{counters}=budget;
   const adapt=adaptation(opts.seed,opts.adaptive);
   const {rows,config}=normalizePmcInput(originalRows,currentConfiguration);
+  try{opts.stackLimits=stackLimits(config);}catch(error){return {error:error.message};}
+  if(opts.stackLimits&&(config.allowOverhang||config.manualXAnchors||config.highEdgeAnchors))
+    return {error:'İstif sınırları için standart PMC modunu kullanın.'};
   if(config.longCargo)throw Error('Use special mode');
   const base=options.incumbent?{result:structuredClone(options.incumbent)}:automaticStudy(originalRows,currentConfiguration);
   if(config.allowOverhang||config.manualXAnchors||config.highEdgeAnchors) {
@@ -122,7 +126,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
     if(!valid.valid||((basis.hasCgLimit||basis.input.maxGross!=null)&&valid.distribution.some(d=>!d.fullyChecked)))return reject();
     const check=gate(result);
     if(!check.permitted||check.simulationGeometryStatus!=='PASS')return reject();
-    if(mechanics(result,{rows}).violations.length)return reject();
+    if(mechanics(result,{rows,...opts.stackLimits}).violations.length)return reject();
     if(accept&&!accept(metrics))return reject();
     const candidate={id,result,metrics};
     pool.push(candidate);
@@ -210,6 +214,10 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
       submit('floor-first-'+policy,buildLayout({...kernel,opts:{...opts,stack:false},
         fixed:pinned,pieces:fresh,policy}));
     }
+  if(!best&&opts.stackLimits?.maxFloorKgM2!=null){
+    if(pieces.some(p=>p.kg==null))return {error:'Taban yükü sınırı etkin. Eksik parça ağırlıklarını girin. Mevcut plan korundu.'};
+    return {error:'Taban yükü ve diğer sınırlarla uygun bir plan bulunamadı. Mevcut plan korundu.'};
+  }
   if(!best)return {error:base.error??'İzinli yönlerde ve girilen sınırlar içinde uygun yerleşim bulunamadı. Mevcut plan korundu.'};
   if(opts.quality!==false) {
     // Compare after the original search. Floor metrics cannot steer the
@@ -669,6 +677,7 @@ export function solveStudy(originalRows,currentConfiguration={},options={}) {
   }));
   result.warnings[2]='Denge tahmini, kutu merkezlerine ve girilen ağırlıklara dayanır. Eksik veriler bilinmiyor olarak kalır.';
   result.warnings[3]='Tam yüzey desteği ve girilen istif sınırları denetlendi. Ambalaj dayanımı ve sabitleme doğrulanmadı.';
+  if(opts.stackLimits)result.warnings.push('Girilen istif sınırları yalnızca yerleşen parçalar için denetlendi. Yüzey yükleri alan ortalamasıdır.');
   const evaluation=gate(result);
   return {result,evaluation,diagnostics:{next:diagnostic},previews};
 }

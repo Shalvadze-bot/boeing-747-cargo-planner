@@ -1,3 +1,4 @@
+import {stackLimits} from './stack-limits.mjs';
 import {mechanics} from '../next/mechanics.mjs';
 import {dunnageStudy} from '../next/dunnage.mjs';
 import {measureLong} from '../next/long.mjs';
@@ -11,7 +12,7 @@ export function inspectPlan(plan,{includeAircraft=true}={}) {
   if(!gate.permitted)return {error:'Güncel plan doğrulanamadı. İnceleme bekliyor.'};
   if(plan.config.longCargo)return {long:measureLong(plan)};
   if(plan.config.allowOverhang)return {special:true};
-  const mechanical=mechanics(plan);
+  const mechanical=mechanics(plan,stackLimits(plan.config)??{});
   const stack=mechanical.pieces.filter(b=>b.layer>1);
   const maxLayer=Math.max(0,...mechanical.pieces.map(b=>b.layer));
   const byId=new Map(plan.placements.map(b=>[b.id,b]));
